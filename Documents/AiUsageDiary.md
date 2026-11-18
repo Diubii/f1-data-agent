@@ -1,0 +1,82 @@
+
+# AI-Use and Error-Analysis 
+
+## 1. Executive Summary of AI Tools Used
+In accordance with academic integrity and reproducibility standards, this document logs our team's use of generative AI tools throughout the project lifecycle, our verification protocols, and an analysis of model errors and limitations.
+
+(da template)
+| Tool / Model | Primary Purpose | Project Phase(s) |
+| :--- | :--- | :--- |
+| **[Gemini Hydrogen]** | Brainstorming research questions, structuring report sections, drafting boilerplate text | Ideation, Writing |
+
+---
+
+## 2. Project Diary: Chronological AI Usage Log
+*This diary documents our high-level workflow and how AI assistance was integrated across each stage of the project.*
+
+### Phase 1: Ideation & Literature Exploration
+* **Timeframe:** [nov 12 – October 19]
+* **What we did :** Used AI conversational assistants to refine our initial research question, identify potential public datasets, and summarize key concepts in agentic pipelines and Data Agents specialized in F1 data.
+* **Human vs. AI contribution:** AI provided broad topic overviews and keyword suggestions; the team independently formulated the final research hypothesis and selected the primary data sources.
+* **Verification:** 
+* **Daily Report:**
+   - 18/11/2026 
+      - Exploratory analysis by asking Gemini (Hydrogen and Flash-lite) various natural language prompts about f1 data: historic, recent race, specific, general (such as which team is more efficient in bringing updates) Observed that the models differ by a lot and Retrival of recent information and analysis methodology is lacking in Flash-Lite when compared to other model.
+      - Initial formatting of the documents (this and Readme) using Gemini to create a template
+      - Script for downloading the FIA documents on upgrades ( to be reviewed)
+
+   - dasdas
+
+
+
+# (da template rivedere)
+
+### Phase 2: Data Collection & Preprocessing
+* **Timeframe:** [e.g., October 15 – November 2]
+* **What we did (broadly speaking):** Leveraged AI coding assistants to generate boilerplate scripts for parsing raw files, handling missing values, and writing regular expressions for text/date normalization.
+* **Human vs. AI contribution:** We designed the data schema and cleaning rules; AI accelerated the syntax writing for `pandas` and data validation checks.
+* **Verification:** Ran unit assertions, inspected summary statistics (`df.describe()`, null counts) before and after transformations, and manually spot-checked random subsets of cleaned rows against raw records.
+
+### Phase 3: Modeling, Analysis & Visualization
+* **Timeframe:** [e.g., November 3 – November 24]
+* **What we did (broadly speaking):** Used AI to troubleshoot library errors, optimize slow loops, and generate initial `matplotlib`/`seaborn` chart layouts for exploratory data analysis.
+* **Human vs. AI contribution:** All model selection decisions, hyperparameter tuning strategies, and statistical interpretations were executed by the team.
+* **Verification:** Cross-checked all AI-suggested evaluation metric implementations against official `scikit-learn` / `scipy` documentation and verified plotted values directly against raw summary tables.
+
+### Phase 4: Report Writing, Documentation & Presentation
+* **Timeframe:** [e.g., November 25 – December 16]
+* **What we did (broadly speaking):** Used AI for grammar checking, improving clarity and flow in our own draft paragraphs, formatting LaTeX tables, and structuring the `README.md` file.
+* **Human vs. AI contribution:** All analytical claims, results discussions, and conclusions were written by team members first; AI acted strictly as a copy-editor and formatting assistant.
+* **Verification:** Read every edited paragraph line-by-line to ensure no unintended factual changes, overstated claims, or tone shifts were introduced.
+
+---
+
+## 3. Error Analysis & AI Limitations
+During the project, we observed several recurring failure modes in AI-generated outputs. Below is a breakdown of the errors encountered and how we resolved them.
+
+### 3.1 Categorization of Observed Errors
+1. **Hallucinated References & API Methods:**
+   * *Context:* During literature search and coding with newer library versions.
+   * *Issue:* The model occasionally cited plausible-sounding papers that did not exist or suggested deprecated function arguments.
+   * *Resolution:* Enforced a strict rule to never cite a source without reading the primary PDF and always check official library docs when encountering warnings.
+2. **Subtle Data Leakage in Preprocessing:**
+   * *Context:* Generating a train/test split and feature scaling pipeline.
+   * *Issue:* An AI-suggested snippet applied normalization across the entire dataset prior to splitting into train and test sets.
+   * *Resolution:* Caught during code review; refactored the pipeline using `sklearn.pipeline.Pipeline` so scalers fit strictly on training folds.
+3. **Overconfident Statistical Interpretation:**
+   * *Context:* Asking for feedback on preliminary correlation results.
+   * *Issue:* The AI framed weak correlations as causal relationships.
+   * *Resolution:* Rewrote the Results and Limitations sections to reflect strict statistical caveats and potential confounding variables.
+
+### 3.2 Overall Limitations of AI in Our Workflow
+* **Context Window & Project Scope:** AI tools struggled to maintain awareness across multiple files in our repository, requiring us to break tasks into isolated, well-scoped subproblems.
+* **Domain Nuance:** While effective at standard coding patterns, AI could not judge whether an outlier in our specific dataset was a measurement error or a meaningful domain anomaly—requiring human domain judgment throughout.
+
+---
+
+## 4. Verification Checklist (Team Protocol)
+Before committing AI-assisted code or text to the repository, we applied the following checks:
+- [x] **Code Execution:** All AI-assisted code runs cleanly from scratch in a fresh virtual environment.
+- [x] **Data Integrity:** Input/output row counts and data types are explicitly verified after every transformation.
+- [x] **Citation Audit:** 100% of external references have been opened and verified by a team member.
+- [ ] **Authorship:** Team members can explain every line of code and every analytical claim during the December 17 presentation.
