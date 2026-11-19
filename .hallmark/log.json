@@ -1,0 +1,28 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "manifesto",
+  "axes": "dark/display-condensed/warm",
+  "hero": "none (app)",
+  "nav": "top bar, wordmark and two actions",
+  "footer": "none (app)",
+  "imagery": "none",
+  "photos": [],
+  "entry": "none",
+  "fingerprint": "top bar + full-width metric strip + resizable config/output split",
+  "sections": [
+   "header",
+   "metrics strip",
+   "config panel",
+   "output record"
+  ],
+  "signature": "numbered run record with folded reasoning",
+  "waived": [
+   "38iii"
+  ],
+  "prompt": "F1 upgrade data agent evaluation dashboard, STEP 0",
+  "date": "2026-11-19",
+  "mode": "build"
+ }
+]

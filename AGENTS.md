@@ -1,0 +1,268 @@
+# AGENTS.md: guide for coding agents
+
+This file is for coding agents (Claude Code, Codex, Cursor…) and for anyone joining the project. `CLAUDE.md` imports it: edit **only this file**.
+
+## The project
+
+A **data agent for Formula 1 teams**. It answers natural-language questions with **objective, verifiable** information about the **technical upgrades** each team declared in the **2024, 2025 and 2026** seasons. We only have data for these three seasons: a question outside that range must be declared out of scope, never answered with an invented value.
+
+The data source is the FIA **Car Presentation Submissions** documents: at every Grand Prix, teams declare the updated components and the reason (performance, circuit specific, reliability…).
+
+### The original brief and how we adapt it
+
+> Build a data agent that allows users to query business data in natural language and generate analyses, key performance indicators (KPIs), and insights. Use a defined dataset and document the meaning of its fields and business metrics.
+> Focus and evaluation. Evaluate the agent on questions with verified queries and answers. Assess numerical correctness, interpretation of ambiguous requests, and the traceability of results to the underlying data. Compare approaches such as direct query generation and a workflow with explicit validation steps.
+
+| Brief | In our domain |
+| --- | --- |
+| Business data | Dataset of F1 upgrades 2024–2026, extracted from the FIA PDFs |
+| KPIs and insights | Upgrades per team, per Grand Prix, per component, per reason; development pace through the season |
+| Verified questions | `web/src/data/queries.json`, field `expected` (gold answer, SQL, minimum steps, sources) |
+| Numerical correctness | `executionAccuracy` metric |
+| Ambiguous requests | Queries in the `ambiguous` category (e.g. "Which team is the most active?"): the agent must state its interpretation |
+| Traceability | Every answer carries `sources` (FIA document, path, page) |
+| Direct query vs validation | **Approach** selector in the dashboard: `direct` / `validated` |
+
+We compare several LLMs on **end-to-end latency, token usage, execution accuracy, step efficiency**, and more metrics later.
+
+## Repository layout
+
+```text
+├── AGENTS.md                 # this guide (CLAUDE.md imports it)
+├── CLAUDE.md                 # just "@AGENTS.md"
+├── README.md                 # course README (template, to be completed)
+├── Documents/
+│   └── AiUsageDiary.md       # AI-use diary, a course deliverable: keep it updated
+├── Scripts/
+│   └── DownloadCarPresentationSubmissions/   # Python + Playwright scraper for the FIA PDFs (see its Documentation.md)
+├── Data/UpdateData/<year>/   # PDFs downloaded by the script, ignored by git
+├── web/                      # evaluation dashboard (STEP 0), see below
+├── .claude/skills/hallmark   # design skill (symlink to .agents/skills/hallmark)
+├── .hallmark/                # Hallmark build log
+└── skills-lock.json
+```
+
+Downloaded PDFs are named `YYYY-MM-DD-RR - <Grand Prix> - Doc N - Car Presentation Submissions.pdf`, inside `Data/UpdateData/<season>/`.
+
+## Roadmap
+
+- **STEP 0, this branch (`Diubii/website`)**: "Automatically take a set of prompts, submit them to the agent and save the output somewhere." The dashboard in `web/` runs the preset queries (one at a time or all as a batch), shows reasoning and answer, saves the outputs in `localStorage` and exports them as JSON. The agent is a **mock**.
+- **Model branch** (to do): choose the model or models and implement a real `AgentClient` (see below). No UI changes.
+- **Dataset** (to do): extract the PDFs into a documented table (fields and their meaning), add verified answers to `queries.json`.
+- **Charts** (to do): one view per metric comparing the models. The data is already shaped for it, see "Metrics".
+
+### Out of scope on this branch
+
+- Integrating a real LLM or a backend.
+- Model comparison charts.
+- A real execution-accuracy evaluator (today there is a provisional text match).
+- Server-side saving to disk: outputs live in the browser and in the JSON export.
+
+## The dashboard (`web/`)
+
+### Stack
+
+- **SolidJS** 1.9 + **Vite** 8 + **TypeScript** 6 (not 7: typescript-eslint does not support TS 7 yet)
+- **Kobalte** (`@kobalte/core`) for accessible components: Select, RadioGroup, TextField, Collapsible, AlertDialog
+- **TanStack Query** (`@tanstack/solid-query`): `useQuery` for the model list, `useMutation` for every run
+- **Tailwind CSS v4** (`@tailwindcss/vite` plugin, no `tailwind.config`: tokens live in CSS)
+- **ESLint** 10 flat config + `typescript-eslint` + `eslint-plugin-solid`
+- Package manager: **pnpm**
+
+There is no TanStack Router yet: there is a single screen. Model and approach live in the query string (`?model=…&approach=validated`, see `src/lib/settings.ts`). When the charts page arrives, add `@tanstack/solid-router` and move these into the route's typed search params.
+
+### Commands
+
+All from `web/`:
+
+```bash
+pnpm install       # dependencies
+pnpm dev           # dev server on http://localhost:5173
+pnpm build         # tsc -b + vite build into web/dist
+pnpm lint          # eslint
+pnpm typecheck     # tsc -b only
+pnpm preview       # serve the build
+```
+
+Before finishing any work in `web/`, run `pnpm lint` and `pnpm build`: both must pass with no errors.
+
+### Layout
+
+```text
+┌──────────────────────────────────────────────────────────────┐
+│ F1 UPGRADE AGENT                        [Export JSON] [Clear] │  AppHeader
+├══════════════════════════════════════════════════════════════┤  4px ink bar
+│ METRICS  latency | tokens in | tokens out | steps | …         │  MetricsStrip
+├───────────────────┬┬─────────────────────────────────────────┤
+│ Model (Select)    ││ OUTPUT                                    │
+│ Approach (Radio)  ││ 01  question                              │
+│ Free query        ││     ▸ Reasoning, N steps (collapsed)      │
+│ Preset queries    ││     Answer, Sources, row metrics          │
+│ [Run all]         ││ 02  …                                     │
+└───────────────────┴┴─────────────────────────────────────────┘
+   ConfigPanel      ↑ draggable divider         OutputPanel
+```
+
+- **Divider** (`ResizableSplit`): drag it with mouse or touch; with the keyboard use the arrows (Shift for big steps), Home and End; double-click resets to 400px. Minimums: 300px left, 420px right. The width is kept in `localStorage` (`f1-agent.split.left`). Below 60rem the panels stack and the divider goes away.
+- **Metrics on top**, across the full width: they stay visible whatever the panel widths, do not compete with the output scroll, and always have the same height. Each output row repeats its own metrics in small type, so no value is lost during a batch.
+- Every region that loads data has its states: **loading** (skeleton), **empty** (what will appear and the button that fills it), **error** (message + Retry), **full**.
+
+### File map
+
+| File | Role |
+| --- | --- |
+| `src/agent/types.ts` | **The contract** `AgentClient` and the request and response types |
+| `src/agent/index.ts` | The single place that picks the implementation (the mock today) |
+| `src/agent/mockClient.ts` | Fake agent: simulated latency, placeholder steps, no invented F1 data. Put `[error]` in the query text to simulate an error |
+| `src/data/queries.json` | Preset queries (schema in `queries.schema.json`) |
+| `src/data/queries.ts` | Loads and validates `queries.json` |
+| `src/data/models.json` | Mock model list |
+| `src/metrics/definitions.ts` | **Metric registry** (`METRICS`) |
+| `src/metrics/evaluate.ts` | Computes the metrics of one run (`computeMetrics`) |
+| `src/metrics/aggregate.ts` | Per-metric, per-model series, ready for charts |
+| `src/store/runs.ts` | Run history (Solid store + `localStorage`), JSON export |
+| `src/lib/runner.ts` | `useRunner`: single and batch runs through `useMutation`, abort |
+| `src/lib/settings.ts` | Model and approach in the query string |
+| `src/components/*` | UI: `AppHeader`, `MetricsStrip`, `ConfigPanel`, `OutputPanel`, `RunEntry`, `ResizableSplit`, `icons` |
+| `src/styles/tokens.css`, `base.css` | Generated by Hallmark (Manifesto theme). Do not edit by hand |
+| `src/styles/app.css` | Hallmark stamp, token→Tailwind bridge, `.btn`, `.field`, `.label`, `.panel-head` classes |
+
+## Preset queries (`web/src/data/queries.json`)
+
+```json
+{
+  "$schema": "./queries.schema.json",
+  "version": 1,
+  "queries": [
+    {
+      "id": "q08",
+      "text": "Which team is the most active?",
+      "category": "ambiguous",
+      "seasons": [],
+      "teams": [],
+      "notes": "Deliberately ambiguous: …",
+      "expected": null
+    }
+  ]
+}
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `id` | yes | Stable identifier (`[a-z0-9-]+`), unique. Links every output to its question: do not rename it once results are saved |
+| `text` | yes | The question sent to the agent, as is |
+| `category` | yes | `count`, `ranking`, `comparison`, `distribution`, `trend`, `kpi`, `ambiguous`, `traceability` |
+| `seasons`, `teams` | no | Metadata to filter and analyse results |
+| `notes` | no | Why the question is in the set; shown as a tooltip |
+| `expected` | yes, may be `null` | Verified answer: `answer`, `sql`, `minSteps`, `sources`. Stays `null` until someone has checked it by hand against the PDFs |
+
+**Never put an unverified value in `expected`.** Without `expected`, accuracy and step efficiency read `n/a`: that is the correct behaviour.
+
+The order in the file is the batch order. `queries.ts` checks on load that `version` is 1 and that every `id` is present and unique.
+
+## The agent interface
+
+```ts
+// web/src/agent/types.ts
+interface AgentClient {
+  listModels(): Promise<ModelInfo[]>;
+  run(request: AgentRequest): Promise<AgentResponse>;
+}
+
+interface AgentRequest {
+  query: string;
+  modelId: string;
+  approach: "direct" | "validated";
+  signal?: AbortSignal;          // must be honoured: the Stop button relies on it
+}
+
+interface AgentResponse {
+  reasoning: AgentStep[];        // { kind: "thought" | "query" | "result" | "validation", title, content }
+  answer: string;
+  sources: SourceRef[];          // { label, path?, page?, excerpt? }
+  usage: { inputTokens: number | null; outputTokens: number | null };
+  stepCount?: number;            // LLM + tool calls; falls back to reasoning.length
+  raw?: unknown;                 // saved as-is in the export
+}
+```
+
+The UI measures **end-to-end latency** around `run()` (`src/lib/runner.ts`): the client must not measure it.
+
+### Replacing the mock with a real model
+
+1. Create `web/src/agent/<name>Client.ts` implementing `AgentClient`. Never call an LLM from the browser with a plain-text key: go through a backend (FastAPI, Node…) and read its URL from an environment variable (`import.meta.env.VITE_AGENT_URL`, declared in `web/.env.local`, which git ignores).
+2. In `src/agent/index.ts` change **one line**: `export const agentClient = createHttpAgentClient(import.meta.env.VITE_AGENT_URL);`
+3. `listModels()` returns the real models: the selector updates on its own.
+4. Map the provider's chain of thought onto `reasoning`, tokens onto `usage` (`null` when the provider does not expose them, never silently estimated) and the documents used onto `sources`.
+5. Throw an error with a readable message: the UI shows it on the row, with Retry.
+
+Components, store, metrics and export stay untouched.
+
+## Evaluation metrics
+
+| id | Name | Unit | Better | Origin | Meaning |
+| --- | --- | --- | --- | --- | --- |
+| `e2eLatencyMs` | E2E latency | ms | lower | measured by the UI | From sending the query to the complete answer |
+| `inputTokens` | Input tokens | tokens | lower | reported by the provider | Prompt: instructions, schema, question, context |
+| `outputTokens` | Output tokens | tokens | lower | reported by the provider | Generated tokens, reasoning included |
+| `steps` | Steps | count | lower | reported by the provider | Model and tool calls |
+| `stepEfficiency` | Step efficiency | 0–1 | higher | evaluated | `min(1, expected.minSteps / steps)`; `n/a` without `minSteps` |
+| `executionAccuracy` | Execution accuracy | 0–1 | higher | evaluated | 1 when the answer matches `expected.answer`, otherwise 0. The mean is the share of correct answers |
+
+`isCorrect()` in `src/metrics/evaluate.ts` is **provisional**: it checks that the answer contains the expected value. The final evaluator will compare the query result with the verified SQL's result, with numeric tolerances; the signature stays the same.
+
+### Adding a metric
+
+1. Add the id to `METRIC_IDS` in `src/metrics/definitions.ts`.
+2. Add the definition to `METRICS` (label, description, unit, `better`, `origin`, `format`).
+3. Compute it in `computeMetrics` (`src/metrics/evaluate.ts`).
+
+The top strip, the output rows and the export show it with no other change. Never hard-code metrics in components.
+
+### Ready for charts
+
+`seriesByMetric(runs, metricId)` in `src/metrics/aggregate.ts` returns one series per model (`{ modelId, modelLabel, points: [{ runId, queryId, at, value }], runs, mean }`): one metric, one chart, one series per model. `better` in `METRICS` tells which way to read the axis. For the charts page, also read the `dataviz` skill if it is available.
+
+## Saving and export
+
+- Each run is a `RunRecord` (`src/store/runs.ts`): `id`, `batchId` (shared by the runs of one batch), `queryId` (`null` for free queries), `query`, `modelId`, `modelLabel`, `approach`, `startedAt`, `finishedAt`, `status` (`running`/`ok`/`error`), `reasoning`, `answer`, `sources`, `metrics`, `error`, `raw`.
+- The history lives in `localStorage` under the key `f1-agent.runs.v1`. Runs left `running` (page closed mid-run) are dropped on load.
+- **Export JSON** downloads `f1-agent-runs-<date>.json`:
+
+  ```json
+  { "schema": "f1-agent-runs/v1", "exportedAt": "…", "metricDefinitions": [ … ], "runs": [ … ] }
+  ```
+
+  If you change the shape of `RunRecord` in an incompatible way, bump the version of both the `localStorage` key and `schema`.
+
+## Theme and components: Hallmark, Manifesto theme
+
+The UI follows the **Hallmark** skill (`.claude/skills/hallmark`) with the **Manifesto** theme, in *app screen* mode. For a major design change invoke the skill (`/hallmark`); small changes follow the rules below.
+
+- **Tokens, never literal values.** Colours and fonts come from `tokens.css` (generated with `node .claude/skills/hallmark/scripts/theme.mjs scaffold manifesto --scope app --dir web/src/styles`). `app.css` exposes them to Tailwind via `@theme inline`: use `bg-paper`, `bg-paper-2`, `bg-paper-3`, `text-ink`, `text-ink-2`, `text-muted`, `border-rule`, `bg-accent`, `text-accent-text`, `text-error`, `font-display`, `font-body`. Tailwind's default palette is switched off. No hex or `oklch()` in components.
+- **Spacing**: Tailwind's scale (multiples of 4px) matches the `--space-*` tokens (`p-2` = 8px, `p-4` = 16px, `p-6` = 24px, `p-16` = 64px).
+- **Palette**: warm near-black ground, warm off-white ink, **one red**. Red marks only the primary action, selection, focus and the "F1" in the wordmark: under 5% of the screen.
+- **Type**: Anton (`font-display`) in capitals for the wordmark, panel heads (`.panel-head`) and the record numbering; Public Sans (`font-body`) for everything else. Values and figures in Public Sans with `tabular-nums`, never in Anton.
+- **Labels**: body face, one step smaller, sentence case, no letter-spacing, no small caps.
+- **Surfaces**: radius 0 everywhere, no shadows, no card inside a card. Sections are divided by 1px rules (`border-rule`); one 4px bar under the header.
+- **Buttons**: `.btn` + `.btn-primary` (solid red, **one per screen**: "Run all and save"), `.btn-secondary` (outline), `.btn-quiet` (text only). Always `type="button"` or `type="submit"`.
+- **Fields**: `.field` (constant 1px border, inset focus ring).
+- **States**: every control has hover, visible focus, active, disabled (`opacity: .55` + `cursor: not-allowed` + `disabled` attribute), loading and error.
+- **Motion**: only `transform`, `opacity` or colours, durations `--dur-micro`/`--dur-short`. Never `transition: all`. `base.css` honours `prefers-reduced-motion`.
+- **Copy**: no dashes as punctuation, typographic apostrophes (’) in UI text, no middle dots between metadata.
+- **Kobalte**: unstyled components, styled with classes and `data-*` attributes (`data-expanded`, `data-checked`, `data-highlighted`, `data-disabled`). Watch out: `AlertDialog.CloseButton` forces `aria-label="Dismiss"`, so for buttons with visible text use a plain `<button>` and a controlled dialog (see `AppHeader.tsx`).
+- **Solid**: do not destructure props; inside `<Show>{(x) => …}</Show>` return JSX, not a computed string, or the value will not update.
+
+Before handing over visual changes:
+
+```bash
+node .claude/skills/hallmark/scripts/sloplint.mjs web/src web/index.html --genre editorial --scope app
+```
+
+It must report `0 FAIL`. The `--render` tier needs `puppeteer-core`, which is not installed.
+
+## Conventions
+
+- **Everything in English**: code, comments, UI copy, queries, documentation and commit messages.
+- Small, descriptive commits; never commit `web/node_modules`, `web/dist`, the PDFs in `Data/`, or `.env*`.
+- Update `Documents/AiUsageDiary.md` whenever AI is used in a meaningful way: it is a course deliverable.

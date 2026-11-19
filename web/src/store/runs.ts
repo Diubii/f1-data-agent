@@ -1,0 +1,98 @@
+import { createRoot, createEffect } from "solid-js";
+import { createStore, produce } from "solid-js/store";
+import type { AgentStep, Approach, SourceRef } from "../agent";
+import { METRICS, type MetricValues } from "../metrics/definitions";
+
+/** One agent run: the unit that is saved and exported (STEP 0). */
+export interface RunRecord {
+  id: string;
+  /** Runs launched together with "Run all" share the batchId. */
+  batchId: string | null;
+  /** Preset query id, null for free-form queries. */
+  queryId: string | null;
+  query: string;
+  modelId: string;
+  modelLabel: string;
+  approach: Approach;
+  startedAt: string;
+  finishedAt: string | null;
+  status: "running" | "ok" | "error";
+  reasoning: AgentStep[];
+  answer: string | null;
+  sources: SourceRef[];
+  metrics: MetricValues;
+  error: string | null;
+  raw?: unknown;
+}
+
+const STORAGE_KEY = "f1-agent.runs.v1";
+export const EXPORT_SCHEMA = "f1-agent-runs/v1";
+
+function load(): RunRecord[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
+    // Runs left "running" (page closed mid-run) have no result: drop them.
+    return Array.isArray(parsed) ? (parsed as RunRecord[]).filter((r) => r.status !== "running") : [];
+  } catch {
+    return [];
+  }
+}
+
+const store = createRoot(() => {
+  const [runs, setRuns] = createStore<RunRecord[]>(load());
+  createEffect(() => {
+    const finished = runs.filter((r) => r.status !== "running");
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(finished));
+    } catch {
+      // Quota full: the JSON export is still available.
+    }
+  });
+  return { runs, setRuns };
+});
+
+export const runs = store.runs;
+
+export function addRun(run: RunRecord) {
+  store.setRuns(produce((list) => void list.push(run)));
+}
+
+export function updateRun(id: string, patch: Partial<RunRecord>) {
+  store.setRuns((r) => r.id === id, patch);
+}
+
+export function clearRuns() {
+  store.setRuns([]);
+}
+
+export function lastFinishedRun(): RunRecord | null {
+  for (let i = runs.length - 1; i >= 0; i--) if (runs[i].status === "ok") return runs[i];
+  return null;
+}
+
+export function buildExport() {
+  return {
+    schema: EXPORT_SCHEMA,
+    exportedAt: new Date().toISOString(),
+    metricDefinitions: METRICS.map(({ id, label, unit, better, origin, description }) => ({
+      id,
+      label,
+      unit,
+      better,
+      origin,
+      description,
+    })),
+    runs: runs.filter((r) => r.status !== "running"),
+  };
+}
+
+export function downloadExport() {
+  const blob = new Blob([JSON.stringify(buildExport(), null, 2)], { type: "application/json" });
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `f1-agent-runs-${stamp}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}

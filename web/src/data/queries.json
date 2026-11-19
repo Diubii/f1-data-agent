@@ -1,0 +1,87 @@
+{
+  "$schema": "./queries.schema.json",
+  "version": 1,
+  "queries": [
+    {
+      "id": "q01",
+      "text": "How many upgrades did Ferrari declare in the 2024 season?",
+      "category": "count",
+      "seasons": [2024],
+      "teams": ["Ferrari"],
+      "expected": null
+    },
+    {
+      "id": "q02",
+      "text": "Which team introduced the most upgrades in 2025?",
+      "category": "ranking",
+      "seasons": [2025],
+      "teams": [],
+      "expected": null
+    },
+    {
+      "id": "q03",
+      "text": "Compare the number of upgrades brought by McLaren and Red Bull in 2024 and 2025.",
+      "category": "comparison",
+      "seasons": [2024, 2025],
+      "teams": ["McLaren", "Red Bull Racing"],
+      "expected": null
+    },
+    {
+      "id": "q04",
+      "text": "At which 2024 Grand Prix were the most upgrades presented in total?",
+      "category": "ranking",
+      "seasons": [2024],
+      "teams": [],
+      "expected": null
+    },
+    {
+      "id": "q05",
+      "text": "Which car components were updated most often in 2025?",
+      "category": "distribution",
+      "seasons": [2025],
+      "teams": [],
+      "expected": null
+    },
+    {
+      "id": "q06",
+      "text": "How many 2026 upgrades list performance as the primary reason, and how many are circuit specific?",
+      "category": "distribution",
+      "seasons": [2026],
+      "teams": [],
+      "expected": null
+    },
+    {
+      "id": "q07",
+      "text": "How did Aston Martin’s upgrade pace change between the first and second half of 2025?",
+      "category": "trend",
+      "seasons": [2025],
+      "teams": ["Aston Martin"],
+      "expected": null
+    },
+    {
+      "id": "q08",
+      "text": "Which team is the most active?",
+      "category": "ambiguous",
+      "seasons": [],
+      "teams": [],
+      "notes": "Deliberately ambiguous: no season and no metric (number of upgrades, Grands Prix with at least one upgrade, distinct components). The agent should state the interpretation it picked.",
+      "expected": null
+    },
+    {
+      "id": "q09",
+      "text": "List the 2026 floor upgrades and name the FIA document each one comes from.",
+      "category": "traceability",
+      "seasons": [2026],
+      "teams": [],
+      "expected": null
+    },
+    {
+      "id": "q10",
+      "text": "What is each team’s average number of upgrades per Grand Prix in 2024?",
+      "category": "kpi",
+      "seasons": [2024],
+      "teams": [],
+      "expected": null
+    }
+  ]
+}

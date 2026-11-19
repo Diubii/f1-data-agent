@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "mock-direct",
+      "label": "Mock fast",
+      "provider": "mock",
+      "description": "Fake model: answers quickly with few reasoning steps.",
+      "latencyMs": [500, 1400]
+    },
+    {
+      "id": "mock-deliberate",
+      "label": "Mock deliberate",
+      "provider": "mock",
+      "description": "Fake model: slower, longer reasoning, more tokens.",
+      "latencyMs": [1400, 3200]
+    }
+  ]
+}
