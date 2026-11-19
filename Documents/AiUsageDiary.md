@@ -24,6 +24,9 @@ In accordance with academic integrity and reproducibility standards, this docume
       - Exploratory analysis by asking Gemini (Hydrogen and Flash-lite) various natural language prompts about f1 data: historic, recent race, specific, general (such as which team is more efficient in bringing updates) Observed that the models differ by a lot and Retrival of recent information and analysis methodology is lacking in Flash-Lite when compared to other model.
       - Initial formatting of the documents (this and Readme) using Gemini to create a template
       - Script for downloading the FIA documents on upgrades ( to be reviewed)
+   - 19/11/2026
+      - Used Claude Code (Claude Opus 5.5) to connect real models to the dashboard: a Python backend in `agent/` (FastAPI + LangChain/LangGraph, following the course notebooks) with a ReAct agent for the direct approach and a Solver/Validator graph for the validated one, remote Gemini and local Ollama (Gemma) models, a Remote/Local badge in the model picker, `.env`/`.env.example`.
+      - Verification: graphs tested with a scripted fake model (steps, tokens, retry loop), backend endpoints smoke-tested, `bun run lint` and `bun run build` pass; real model runs still to be checked once the API key and the PDFs are in place.
 
    - dasdas
 
