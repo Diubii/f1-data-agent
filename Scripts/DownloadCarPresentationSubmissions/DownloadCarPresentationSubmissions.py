@@ -1,5 +1,4 @@
 import argparse
-from datetime import datetime
 import re
 from pathlib import Path
 from urllib.parse import urljoin
@@ -128,21 +127,14 @@ def download_pdfs_from_page(
     return downloaded_count, matched_existing
 
 
-def find_event_dropdown(page):
-    """Locate the Grand Prix dropdown even if option values are IDs instead of '/event/' URLs."""
-    for select in page.locator("select").all():
-        options_text = " ".join(select.locator("option").all_inner_texts()).lower()
-        if "grand prix" in options_text and "season" not in options_text:
-            return select
-    return None
-
-
 def main() -> None:
     args = parse_args()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    current_year = datetime.now().year
 
-    mode_str = "INCREMENTAL BACKWARD (--latest)" if args.latest else "FULL SYNC"
+    total_downloaded = 0
+    total_skipped = 0
+
+    mode_str = "INCREMENTAL BACKWARD (--latest)" if args.latest else "FULL VERIFIED SYNC"
     print(f"Output directory: {OUTPUT_DIR}")
     print(f"Run mode: {mode_str}")
 
@@ -159,7 +151,7 @@ def main() -> None:
 
         seasons: dict[str, str] = {}
 
-        # Extract seasons from <select> dropdown options
+        # Method A: Extract seasons from <select> dropdown options
         for option in page.locator("select option").all():
             val = option.get_attribute("value") or ""
             label = (option.inner_text() or "").strip()
@@ -168,7 +160,7 @@ def main() -> None:
                 if year:
                     seasons[year] = urljoin(BASE_URL, val)
 
-        # Fallback to <a> links containing '/season/'
+        # Method B: Fallback to <a> links containing '/season/'
         if not seasons:
             for anchor in page.locator("a[href*='/season/']").all():
                 href = anchor.get_attribute("href") or ""
@@ -187,42 +179,32 @@ def main() -> None:
                 continue
 
             season_folder = OUTPUT_DIR / season_year_str
-
-            # In full mode, skip past seasons if their folder already exists and contains files
-            if (
-                not args.latest
-                and season_year < current_year
-                and season_folder.exists()
-                and any(season_folder.iterdir())
-            ):
-                print(f"\n--- Skipping Completed Season: {season_year_str} (already populated) ---")
-                continue
-
             print(f"\n--- Processing Season: {season_year_str} ---")
             season_folder.mkdir(parents=True, exist_ok=True)
 
             if page.url != season_url:
                 page.goto(season_url, wait_until="domcontentloaded", timeout=60000)
-                page.wait_for_timeout(3000)
+                page.wait_for_timeout(2500)
 
-            event_select = find_event_dropdown(page)
+            # Original reliable selector for the Event <select> dropdown
+            event_select = page.locator("select").filter(
+                has=page.locator("option[value*='/event/']")
+            ).first
 
-            if event_select is not None:
+            if event_select.count() > 0:
                 invalid_labels = {"event", "all", "all events", "select", "select event"}
+                options = event_select.locator("option").all()
                 events = []
-                for opt in event_select.locator("option").all():
-                    val = (opt.get_attribute("value") or "").strip()
-                    lbl = sanitize_filename(opt.inner_text() or "")
-                    full_opt_url = urljoin(BASE_URL, val).rstrip("/")
 
+                for opt in options:
+                    val = opt.get_attribute("value") or ""
+                    lbl = sanitize_filename(opt.inner_text() or "")
                     if (
-                        not val
-                        or lbl.lower() in invalid_labels
-                        or "testing" in lbl.lower()
-                        or full_opt_url == season_url.rstrip("/")
+                        "/event/" in val
+                        and lbl.lower() not in invalid_labels
+                        and "testing" not in lbl.lower()
                     ):
-                        continue
-                    events.append((lbl, val))
+                        events.append((lbl, urljoin(BASE_URL, val)))
 
                 # Assign chronological race numbers BEFORE reversing the order
                 numbered_events = list(enumerate(events, start=1))
@@ -230,43 +212,55 @@ def main() -> None:
                     numbered_events.reverse()
 
                 print(f"  Found {len(numbered_events)} races in dropdown.")
-                for race_num, (event_name, opt_val) in numbered_events:
+                for race_num, (event_name, event_url) in numbered_events:
                     print(f"  Checking [{race_num:02d} - {event_name}]")
+                    page.goto(event_url, wait_until="domcontentloaded", timeout=60000)
+                    page.wait_for_timeout(1500)
 
-                    if opt_val.startswith("/") or opt_val.startswith("http"):
-                        page.goto(urljoin(BASE_URL, opt_val), wait_until="domcontentloaded", timeout=60000)
-                    else:
-                        current_select = find_event_dropdown(page)
-                        if current_select:
-                            current_select.select_option(value=opt_val)
-
-                    page.wait_for_timeout(2000)
-                    _, existing = download_pdfs_from_page(
+                    downloaded, existing = download_pdfs_from_page(
                         page,
                         season_folder,
                         season_year,
                         race_num=race_num,
                         event_name=event_name,
                     )
+                    total_downloaded += downloaded
+                    total_skipped += existing
 
                     # Stop immediately once we reach a race whose document is already saved locally
                     if args.latest and existing > 0:
-                        print("\n[STOP] Reached already-downloaded race. Up to date!")
+                        print(
+                            f"\n[STOP] Reached already-downloaded race. Summary: {total_downloaded} downloaded, {total_skipped} verified."
+                        )
                         browser.close()
                         return
             else:
-                print("  No event dropdown found; scanning season page...")
-                found, existing = download_pdfs_from_page(page, season_folder, season_year)
-                if found == 0 and existing == 0:
-                    print(f"  [INFO] 0 matching PDFs found on {season_year_str} page.")
+                # Original fallback if events are listed inline without a dropdown
+                toggles = page.locator(
+                    ".event-title, .views-row .field-content, button[aria-expanded='false']"
+                ).all()
+                for toggle in toggles:
+                    try:
+                        toggle.click(timeout=1000)
+                    except Exception:
+                        pass
+
+                page.wait_for_timeout(1500)
+                downloaded, existing = download_pdfs_from_page(page, season_folder, season_year)
+                total_downloaded += downloaded
+                total_skipped += existing
 
                 if args.latest and existing > 0:
-                    print("\n[STOP] Reached already-downloaded files. Up to date!")
+                    print(
+                        f"\n[STOP] Reached already-downloaded files. Summary: {total_downloaded} downloaded, {total_skipped} verified."
+                    )
                     browser.close()
                     return
 
         browser.close()
-        print("\nDone!")
+        print(
+            f"\nDone! Sync complete: {total_downloaded} new files downloaded, {total_skipped} existing files verified."
+        )
 
 
 if __name__ == "__main__":
