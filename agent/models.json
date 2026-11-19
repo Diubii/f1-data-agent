@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "gemini-3.5-flash",
+      "label": "Gemini 3.5 Flash",
+      "provider": "google",
+      "location": "remote",
+      "model": "gemini-3.5-flash",
+      "description": "Google Gemini through the Gemini API, the model used in class."
+    },
+    {
+      "id": "gemma4-e4b",
+      "label": "Gemma 4 E4B",
+      "provider": "ollama",
+      "location": "local",
+      "model": "gemma4:e4b",
+      "description": "Open-weights Gemma running on this machine through Ollama."
+    }
+  ]
+}

@@ -1,4 +1,9 @@
 .DS_Store
-.env*
+.env
+
+# Python backend
+.venv/
+__pycache__/
+
 #Ignore the original PDFs can be DOWNLOADED via the script from the FIA website
 Data/UpdateData/
