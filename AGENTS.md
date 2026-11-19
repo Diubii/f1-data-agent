@@ -67,7 +67,7 @@ Downloaded PDFs are named `YYYY-MM-DD-RR - <Grand Prix> - Doc N - Car Presentati
 - **TanStack Query** (`@tanstack/solid-query`): `useQuery` for the model list, `useMutation` for every run
 - **Tailwind CSS v4** (`@tailwindcss/vite` plugin, no `tailwind.config`: tokens live in CSS)
 - **ESLint** 10 flat config + `typescript-eslint` + `eslint-plugin-solid`
-- Package manager: **pnpm**
+- Package manager: **Bun** (`bun.lock` is the lockfile; do not use npm, pnpm or yarn in `web/`)
 
 There is no TanStack Router yet: there is a single screen. Model and approach live in the query string (`?model=…&approach=validated`, see `src/lib/settings.ts`). When the charts page arrives, add `@tanstack/solid-router` and move these into the route's typed search params.
 
@@ -76,15 +76,15 @@ There is no TanStack Router yet: there is a single screen. Model and approach li
 All from `web/`:
 
 ```bash
-pnpm install       # dependencies
-pnpm dev           # dev server on http://localhost:5173
-pnpm build         # tsc -b + vite build into web/dist
-pnpm lint          # eslint
-pnpm typecheck     # tsc -b only
-pnpm preview       # serve the build
+bun install        # dependencies
+bun run dev        # dev server on http://localhost:5173
+bun run build      # tsc -b + vite build into web/dist
+bun run lint       # eslint
+bun run typecheck  # tsc -b only
+bun run preview    # serve the build
 ```
 
-Before finishing any work in `web/`, run `pnpm lint` and `pnpm build`: both must pass with no errors.
+Before finishing any work in `web/`, run `bun run lint` and `bun run build`: both must pass with no errors.
 
 ### Layout
 
