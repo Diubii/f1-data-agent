@@ -7,35 +7,25 @@ from playwright.sync_api import sync_playwright
 
 BASE_URL = "https://www.fia.com"
 START_URL = "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14"
+MIN_SEASON_YEAR = 2024
 
 # Save files one level up from 'Scripts' -> <repo>/Data/UpdateData
 SCRIPT_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = SCRIPT_DIR.parent.parent / "Data" / "UpdateData"
 
-# Strict keywords for 2024+ seasons (consistent "Car Presentation Submissions" naming)
-MODERN_DOC_KEYWORDS = (
+# Keywords targeting official structured Car Presentation Submissions (2024+)
+DOC_KEYWORDS = (
     "car presentation",
     "car_presentation",
     "presentation submission",
     "presentation_submission",
-)
-
-# Broader keywords for 2022-2023 seasons (early FIA naming variations)
-LEGACY_DOC_KEYWORDS = (
-    "car presentation",
-    "car_presentation",
-    "presentation submission",
-    "presentation_submission",
-    "car display",
-    "car_display",
-    "show and tell",
 )
 
 
 def parse_args() -> argparse.Namespace:
     """Parse command-line arguments."""
     parser = argparse.ArgumentParser(
-        description="Download FIA F1 Car Presentation Submissions PDFs."
+        description="Download FIA F1 Car Presentation Submissions PDFs (2024+)."
     )
     parser.add_argument(
         "-l",
@@ -58,20 +48,18 @@ def extract_season_year(label: str, url: str = "") -> str | None:
     return match.group(1) if match else None
 
 
-def is_target_document(text: str, href: str, season_year: int) -> bool:
-    """Apply season-specific nomenclature rules while excluding 'Car Display Procedure'."""
+def is_target_document(text: str, href: str) -> bool:
+    """Match Car Presentation Submissions while excluding 'Car Display Procedure'."""
     combined = f"{text} {href}".lower()
 
-    # Always exclude pit-lane schedule/procedure notices
     if "procedure" in combined:
         return False
 
-    keywords = LEGACY_DOC_KEYWORDS if season_year in (2022, 2023) else MODERN_DOC_KEYWORDS
-    return any(keyword in combined for keyword in keywords)
+    return any(keyword in combined for keyword in DOC_KEYWORDS)
 
 
 def download_pdfs_from_page(
-    page, season_folder: Path, season_year: int, event_prefix: str = ""
+    page, season_folder: Path, event_prefix: str = ""
 ) -> tuple[int, int]:
     """
     Find and download all matching PDFs currently visible on the page.
@@ -79,7 +67,6 @@ def download_pdfs_from_page(
     """
     downloaded_count = 0
     matched_existing = 0
-    candidate_docs: list[str] = []
     links = page.locator("a").all()
 
     for link in links:
@@ -89,18 +76,11 @@ def download_pdfs_from_page(
         except Exception:
             continue
 
-        if not href:
-            continue
-
-        clean_text = sanitize_filename(text)
-        if clean_text.lower().startswith("doc "):
-            candidate_docs.append(clean_text)
-
-        if not is_target_document(text, href, season_year):
+        if not href or not is_target_document(text, href):
             continue
 
         full_url = urljoin(BASE_URL, href)
-        clean_title = clean_text if clean_text else "Car_Presentation_Submissions"
+        clean_title = sanitize_filename(text) if text else "Car_Presentation_Submissions"
 
         if event_prefix:
             filename = f"{event_prefix} - {clean_title}.pdf"
@@ -120,11 +100,6 @@ def download_pdfs_from_page(
             downloaded_count += 1
         else:
             print(f"    [ERROR] HTTP {response.status} for {full_url}")
-
-    # Helpful debug log for 2022-2023 if no matching file was found on an event page
-    if season_year in (2022, 2023) and downloaded_count == 0 and matched_existing == 0:
-        sample = ", ".join(candidate_docs[:8]) if candidate_docs else "No 'Doc' links visible"
-        print(f"    [DEBUG {season_year}] 0 matches found. Sample docs on page: {sample}")
 
     return downloaded_count, matched_existing
 
@@ -183,8 +158,8 @@ def main() -> None:
         for season_year_str, season_url in sorted(seasons.items(), reverse=True):
             season_year = int(season_year_str)
 
-            # Car Presentation Submissions were introduced in 2022
-            if season_year < 2022:
+            # Skip seasons prior to 2024 (structured upgrade PDFs start in 2024)
+            if season_year < MIN_SEASON_YEAR:
                 continue
 
             season_folder = OUTPUT_DIR / season_year_str
@@ -199,8 +174,7 @@ def main() -> None:
                 print(f"\n--- Skipping Completed Season: {season_year_str} (already populated) ---")
                 continue
 
-            mode_label = "LEGACY 2022-2023" if season_year in (2022, 2023) else "MODERN 2024+"
-            print(f"\n--- Processing Season: {season_year_str} [{mode_label}] ---")
+            print(f"\n--- Processing Season: {season_year_str} ---")
             season_folder.mkdir(parents=True, exist_ok=True)
 
             if page.url != season_url:
@@ -245,7 +219,7 @@ def main() -> None:
 
                     page.wait_for_timeout(2000)
                     _, existing = download_pdfs_from_page(
-                        page, season_folder, season_year, event_prefix=numbered_prefix
+                        page, season_folder, event_prefix=numbered_prefix
                     )
 
                     # Stop immediately once we reach a race whose document is already saved locally
@@ -254,20 +228,8 @@ def main() -> None:
                         browser.close()
                         return
             else:
-                # Fallback: expand collapsible event blocks on legacy pages
-                print("  No event dropdown found; expanding inline event accordions...")
-                accordion_headers = page.locator(
-                    ".event-wrapper .event-title, .views-row .field-content, .accordion-toggle"
-                ).all()
-                for header in accordion_headers:
-                    try:
-                        header.click(timeout=1500)
-                        page.wait_for_timeout(400)
-                    except Exception:
-                        pass
-
-                page.wait_for_timeout(2000)
-                found, existing = download_pdfs_from_page(page, season_folder, season_year)
+                print("  No event dropdown found; scanning season page...")
+                found, existing = download_pdfs_from_page(page, season_folder)
                 if found == 0 and existing == 0:
                     print(f"  [INFO] 0 matching PDFs found on {season_year_str} page.")
 

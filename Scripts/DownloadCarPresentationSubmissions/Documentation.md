@@ -9,11 +9,8 @@ Automated scraper built with **Python** and **Playwright** to download official 
 Because the FIA documents portal dynamically populates season and Grand Prix dropdowns via JavaScript/AJAX and blocks standard HTTP clients, this script uses a headless Chromium browser to navigate the archive:
 
 1. **Season & Event Discovery:** Extracts all available championship seasons from 2022 onward and iterates through each Grand Prix in official calendar order (excluding pre-season testing and placeholder options).
-2. **Chronological Race Prefixing:** Prefixes every downloaded file with its zero-padded round number (`01`, `02`, `03`, ...) so files sort chronologically in your file explorer.
-3. **Season-Specific Nomenclature Filtering:**
-   - **2024+ Seasons (`MODERN`):** Targets `"Car Presentation Submissions"` while explicitly excluding `"Car Display Procedure"` notices.
-   - **2022–2023 Seasons (`LEGACY`):** Uses broader matching rules (`"Car Presentation"`, `"Car Display"`, `"Presentation Submissions"`) to account for inconsistent FIA document titles during the first two years of the regulation.
-4. **Smart Caching & Incremental Updates:**
+2. **Chronological Race Prefixing:** Prefixes every downloaded file with its zero-padded round number (`01`, `02`, `03`, ...) (Ordered in alphabetical order because in FIA website the Dropdown filter is this way!)
+3. **Smart Caching & Incremental Updates:**
    - Skips any PDF that already exists locally.
    - In standard mode, automatically skips completed past seasons (`< current year`) once their local folder is populated.
    - Supports an incremental backward scan (`--latest`) for fast race-weekend updates.
@@ -26,8 +23,6 @@ Files are saved relative to the script's location at `../Data/UpdateData/`:
 f1-data-agent/
 ├── Data/
 │   └── UpdateData/
-│       ├── 2022/
-│       ├── 2023/
 │       ├── 2024/
 │       ├── 2025/
 │       └── 2026/

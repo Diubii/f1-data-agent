@@ -1,3 +1,4 @@
 .DS_Store
 .env*
-
+#Ignore the original PDFs can be DOWNLOADED via the script from the FIA website
+Data/UpdateData/
