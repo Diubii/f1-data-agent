@@ -7,12 +7,20 @@
 /** Answering strategy, as the brief asks: direct query generation or a workflow with validation. */
 export type Approach = "direct" | "validated";
 
+/** Where the model runs: a provider's API, this machine (Ollama), or the mock. */
+export type ModelLocation = "remote" | "local" | "simulated";
+
 export interface ModelInfo {
   id: string;
   label: string;
-  /** E.g. "mock", "anthropic", "openai", "ollama". */
+  /** E.g. "mock", "google", "ollama". */
   provider: string;
+  location: ModelLocation;
   description?: string;
+  /** False when the model cannot run now (missing API key, Ollama down, model not pulled). Defaults to true. */
+  available?: boolean;
+  /** Why the model is unavailable, shown in the picker. */
+  unavailableReason?: string | null;
 }
 
 export type AgentStepKind = "thought" | "query" | "result" | "validation";
