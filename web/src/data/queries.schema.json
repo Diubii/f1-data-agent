@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Preset queries for the F1 data agent",
+  "type": "object",
+  "required": ["version", "queries"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "queries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "category"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Stable identifier that links every output to its query." },
+          "text": { "type": "string", "minLength": 1, "description": "The natural-language question sent to the agent." },
+          "category": { "type": "string", "description": "Question type: count, ranking, comparison, distribution, trend, kpi, ambiguous, traceability." },
+          "seasons": { "type": "array", "items": { "enum": [2024, 2025, 2026] } },
+          "teams": { "type": "array", "items": { "type": "string" } },
+          "notes": { "type": "string", "description": "Why the question is in the set (e.g. deliberate ambiguity)." },
+          "expected": {
+            "description": "Verified (gold) answer. null until someone has checked it by hand against the data.",
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "answer": { "type": ["string", "number", "null"], "description": "Expected value or text." },
+                  "sql": { "type": ["string", "null"], "description": "Verified query that produces the answer." },
+                  "minSteps": { "type": ["integer", "null"], "minimum": 1, "description": "Reasonable minimum number of steps, for step efficiency." },
+                  "sources": { "type": "array", "items": { "type": "string" }, "description": "FIA documents that contain the answer." }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

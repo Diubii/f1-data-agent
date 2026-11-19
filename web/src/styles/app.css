@@ -1,0 +1,95 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Manifesto (by request)
+ * nav: top bar with wordmark and two actions · signature: the run record, numbered rows of question, folded reasoning, answer and figures · states: loading, empty, error, full
+ * axes: dark/display-condensed/warm · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, an app shell is a familiar top bar plus split; kept it and spent the identity on the numbered Anton record and the ink bar */
+/* Hallmark · waive 38iii · the red sits only on "F1" in the h1 wordmark, nowhere else on the screen · Manifesto spends its one red word in the main head, here the wordmark */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
+/* Tailwind reads the Hallmark tokens: no literal colour or font past tokens.css. */
+@theme inline {
+  --color-*: initial;
+  --font-*: initial;
+  --color-paper: var(--color-paper);
+  --color-paper-2: var(--color-paper-2);
+  --color-paper-3: var(--color-paper-3);
+  --color-ink: var(--color-ink);
+  --color-ink-2: var(--color-ink-2);
+  --color-muted: var(--color-muted);
+  --color-rule: var(--color-rule);
+  --color-accent: var(--color-accent);
+  --color-accent-deep: var(--color-accent-deep);
+  --color-accent-text: var(--color-accent-text);
+  --color-accent-ink: var(--color-accent-ink);
+  --color-error: var(--color-error);
+  --color-success: var(--color-success);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+/* App scope: a fixed 1.2 scale, the poster sizes stay out of the tool. */
+:root {
+  --text-display: 1.728rem;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+@layer base {
+  html, body { height: 100%; }
+  body { color: var(--color-ink-2); }
+  h1, h2, h3 { text-transform: uppercase; color: var(--color-ink); line-height: 1.02; }
+  pre, code { font-family: var(--mono); }
+}
+
+@layer components {
+  /* Buttons: square, ruler-drawn. One filled primary on the screen. */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    min-height: 40px; padding: 0 var(--space-md);
+    border: var(--rule-hair) solid transparent; border-radius: 0; background: none;
+    font-weight: 600; font-size: var(--text-sm); line-height: 1; color: var(--color-ink);
+    cursor: pointer; white-space: nowrap; user-select: none;
+    transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--color-accent); color: var(--color-accent-ink); }
+  .btn-secondary { border-color: var(--color-ink-2); }
+  .btn-quiet { color: var(--color-ink-2); padding-inline: var(--space-sm); }
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) { background: var(--color-accent-deep); }
+    .btn-secondary:hover:not(:disabled) { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+    .btn-quiet:hover:not(:disabled) { color: var(--color-ink); background: var(--color-paper-3); }
+  }
+
+  /* Fields: constant 1px border, inset ring. */
+  .field {
+    width: 100%; border: var(--rule-hair) solid var(--color-muted); border-radius: 0;
+    background: var(--color-paper); color: var(--color-ink);
+    outline: 2px solid transparent; outline-offset: -3px;
+    transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  }
+  .field::placeholder { color: var(--color-muted); }
+  .field:focus-visible { outline-color: var(--color-focus); border-color: var(--color-ink-2); }
+  .field:disabled { opacity: 0.55; cursor: not-allowed; }
+  @media (hover: hover) { .field:hover:not(:disabled) { background: var(--color-paper-2); } }
+
+  .label { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+  .panel-head { font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.02; text-transform: uppercase; color: var(--color-ink); }
+}
+
+/* The drag handle between the two panels. */
+.splitter { position: relative; cursor: col-resize; touch-action: none; outline-offset: -2px; }
+.splitter::before { content: ""; position: absolute; inset-block: 0; left: 50%; width: 1px; background: var(--color-rule); transition: background-color var(--dur-micro) var(--ease-out); }
+.splitter::after { content: ""; position: absolute; inset-block: 0; inset-inline: -6px; }
+@media (hover: hover) { .splitter:hover::before { background: var(--color-ink-2); } }
+.splitter[data-dragging]::before, .splitter:focus-visible::before { background: var(--color-accent); }
+:root[data-resizing] { cursor: col-resize; user-select: none; }
+
+/* Kobalte collapsible: the chevron turns with the state, nothing else moves. */
+.chevron { transition: transform var(--dur-short) var(--ease-out); }
+[data-expanded] > .chevron { transform: rotate(90deg); }
+
+/* Chat composer: grows with its content up to max-height, where supported. */
+.composer { field-sizing: content; }

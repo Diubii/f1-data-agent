@@ -1,0 +1,18 @@
+/* @refresh reload */
+import { render } from "solid-js/web";
+import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
+import App from "./App";
+import "./styles/app.css";
+
+const queryClient = new QueryClient({
+  defaultOptions: { mutations: { retry: false } },
+});
+
+render(
+  () => (
+    <QueryClientProvider client={queryClient}>
+      <App />
+    </QueryClientProvider>
+  ),
+  document.getElementById("root")!,
+);

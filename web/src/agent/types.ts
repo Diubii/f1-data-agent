@@ -1,0 +1,64 @@
+/**
+ * Contract between the UI and the agent. The UI talks ONLY to `AgentClient`:
+ * the model branch replaces the mock by implementing this interface
+ * (see `src/agent/index.ts`) without touching any component.
+ */
+
+/** Answering strategy, as the brief asks: direct query generation or a workflow with validation. */
+export type Approach = "direct" | "validated";
+
+export interface ModelInfo {
+  id: string;
+  label: string;
+  /** E.g. "mock", "anthropic", "openai", "ollama". */
+  provider: string;
+  description?: string;
+}
+
+export type AgentStepKind = "thought" | "query" | "result" | "validation";
+
+/** One step of the agent's chain of thought / workflow. */
+export interface AgentStep {
+  kind: AgentStepKind;
+  /** Short step title. */
+  title: string;
+  /** Step text. For `kind: "query"` this is the code (SQL, pandas…). */
+  content: string;
+}
+
+/** Pointer to the data the answer comes from (traceability). */
+export interface SourceRef {
+  /** Human-readable name of the document or table. */
+  label: string;
+  /** Path in the repo, e.g. `Data/UpdateData/2025/...pdf`. */
+  path?: string;
+  page?: number;
+  excerpt?: string;
+}
+
+export interface AgentRequest {
+  query: string;
+  modelId: string;
+  approach: Approach;
+  signal?: AbortSignal;
+}
+
+export interface AgentResponse {
+  /** Chain of thought / workflow steps, in order. May be empty. */
+  reasoning: AgentStep[];
+  /** Final natural-language answer. */
+  answer: string;
+  sources: SourceRef[];
+  /** Tokens reported by the provider. null when the provider does not expose them. */
+  usage: { inputTokens: number | null; outputTokens: number | null };
+  /** LLM + tool calls performed. Falls back to `reasoning.length` when missing. */
+  stepCount?: number;
+  /** Whatever the provider returns, saved as-is in the export. */
+  raw?: unknown;
+}
+
+export interface AgentClient {
+  listModels(): Promise<ModelInfo[]>;
+  /** Must honour `signal` and throw a readable `Error` on failure. */
+  run(request: AgentRequest): Promise<AgentResponse>;
+}
