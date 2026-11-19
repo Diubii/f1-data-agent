@@ -264,5 +264,11 @@ It must report `0 FAIL`. The `--render` tier needs `puppeteer-core`, which is no
 ## Conventions
 
 - **Everything in English**: code, comments, UI copy, queries, documentation and commit messages.
-- Small, descriptive commits; never commit `web/node_modules`, `web/dist`, the PDFs in `Data/`, or `.env*`.
+- Commit messages follow **[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)**: `<type>(<optional scope>): <description>`, imperative mood, lower case, no trailing full stop, subject under 72 characters.
+  - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+  - Scopes in use: `web`, `agent`, `metrics`, `data`, `scripts`, `docs`.
+  - Breaking changes: `!` after the type/scope (`feat(agent)!: …`) and a `BREAKING CHANGE:` footer, e.g. when `RunRecord` or the export schema changes incompatibly.
+  - Examples: `feat(web): add per-metric comparison chart`, `fix(metrics): handle null token usage`, `docs: document the dataset fields`.
+- Small, focused commits; never commit `web/node_modules`, `web/dist`, the PDFs in `Data/`, or `.env*`.
+- Commits are signed (SSH): never bypass signing with `-c commit.gpgsign=false` or `--no-gpg-sign`.
 - Update `Documents/AiUsageDiary.md` whenever AI is used in a meaningful way: it is a course deliverable.
