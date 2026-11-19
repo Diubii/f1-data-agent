@@ -48,6 +48,20 @@ def extract_season_year(label: str, url: str = "") -> str | None:
     return match.group(1) if match else None
 
 
+def extract_iso_date(doc_text: str, fallback_year: int) -> str:
+    """
+    Extract publication date from FIA link text (e.g., 'Published on 06.03.26')
+    and format it as 'YYYY-MM-DD'. Falls back to 'YYYY-00-00' if absent.
+    """
+    match = re.search(r"Published on\s+(\d{2})\.(\d{2})\.(\d{2,4})", doc_text, re.IGNORECASE)
+    if match:
+        day, month, year = match.groups()
+        if len(year) == 2:
+            year = f"20{year}"
+        return f"{year}-{month}-{day}"
+    return f"{fallback_year}-00-00"
+
+
 def is_target_document(text: str, href: str) -> bool:
     """Match Car Presentation Submissions while excluding 'Car Display Procedure'."""
     combined = f"{text} {href}".lower()
@@ -59,10 +73,15 @@ def is_target_document(text: str, href: str) -> bool:
 
 
 def download_pdfs_from_page(
-    page, season_folder: Path, event_prefix: str = ""
+    page,
+    season_folder: Path,
+    season_year: int,
+    race_num: int | None = None,
+    event_name: str = "",
 ) -> tuple[int, int]:
     """
     Find and download all matching PDFs currently visible on the page.
+    Prefixes filenames with 'YYYY-MM-DD-RR - Event Name - ...'.
     Returns a tuple: (newly_downloaded_count, already_existing_count).
     """
     downloaded_count = 0
@@ -81,13 +100,18 @@ def download_pdfs_from_page(
 
         full_url = urljoin(BASE_URL, href)
         clean_title = sanitize_filename(text) if text else "Car_Presentation_Submissions"
+        iso_date = extract_iso_date(clean_title, season_year)
 
-        if event_prefix:
-            filename = f"{event_prefix} - {clean_title}.pdf"
+        if race_num is not None and event_name:
+            prefix = f"{iso_date}-{race_num:02d} - {event_name}"
+        elif event_name:
+            prefix = f"{iso_date} - {event_name}"
         else:
-            filename = f"{clean_title}.pdf"
+            prefix = iso_date
 
+        filename = f"{prefix} - {clean_title}.pdf"
         dest_path = season_folder / filename
+
         if dest_path.exists():
             print(f"    [SKIP] Already exists: {filename}")
             matched_existing += 1
@@ -207,8 +231,7 @@ def main() -> None:
 
                 print(f"  Found {len(numbered_events)} races in dropdown.")
                 for race_num, (event_name, opt_val) in numbered_events:
-                    numbered_prefix = f"{race_num:02d} - {event_name}"
-                    print(f"  Checking [{numbered_prefix}]")
+                    print(f"  Checking [{race_num:02d} - {event_name}]")
 
                     if opt_val.startswith("/") or opt_val.startswith("http"):
                         page.goto(urljoin(BASE_URL, opt_val), wait_until="domcontentloaded", timeout=60000)
@@ -219,7 +242,11 @@ def main() -> None:
 
                     page.wait_for_timeout(2000)
                     _, existing = download_pdfs_from_page(
-                        page, season_folder, event_prefix=numbered_prefix
+                        page,
+                        season_folder,
+                        season_year,
+                        race_num=race_num,
+                        event_name=event_name,
                     )
 
                     # Stop immediately once we reach a race whose document is already saved locally
@@ -229,7 +256,7 @@ def main() -> None:
                         return
             else:
                 print("  No event dropdown found; scanning season page...")
-                found, existing = download_pdfs_from_page(page, season_folder)
+                found, existing = download_pdfs_from_page(page, season_folder, season_year)
                 if found == 0 and existing == 0:
                     print(f"  [INFO] 0 matching PDFs found on {season_year_str} page.")
 
