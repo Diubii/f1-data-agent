@@ -48,3 +48,9 @@ export const Stop = (p: IconProps) => (
     <path d="M4 4h8v8H4z" fill="currentColor" stroke="none" />
   </svg>
 );
+
+export const Send = (p: IconProps) => (
+  <svg {...base} {...p} aria-hidden="true">
+    <path d="M2.5 8h10M9 4.5 12.5 8 9 11.5" />
+  </svg>
+);

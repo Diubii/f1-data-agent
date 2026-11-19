@@ -1,7 +1,6 @@
-import { For, Match, Show, Switch, createSignal } from "solid-js";
+import { For, Match, Show, Switch } from "solid-js";
 import { Select } from "@kobalte/core/select";
 import { RadioGroup } from "@kobalte/core/radio-group";
-import { TextField } from "@kobalte/core/text-field";
 import type { Approach, ModelInfo } from "../agent";
 import { PRESET_QUERIES } from "../data/queries";
 import { APPROACH_LABELS, approach, setApproach } from "../lib/settings";
@@ -22,14 +21,6 @@ interface Props {
 }
 
 export function ConfigPanel(props: Props) {
-  const [draft, setDraft] = createSignal("");
-  const submitDraft = (e?: Event) => {
-    e?.preventDefault();
-    const text = draft().trim();
-    if (!text || props.busy || !props.model) return;
-    props.onRun(text, null);
-    setDraft("");
-  };
   const blocked = () => props.busy || !props.model;
 
   return (
@@ -127,28 +118,6 @@ export function ConfigPanel(props: Props) {
             </For>
           </div>
         </RadioGroup>
-      </section>
-
-      <section class="flex flex-col gap-3 border-b border-rule p-6">
-        <form class="flex flex-col gap-3" onSubmit={submitDraft}>
-          <TextField class="flex flex-col gap-2" value={draft()} onChange={setDraft}>
-            <TextField.Label class="panel-head">Free query</TextField.Label>
-            <TextField.TextArea
-              class="field min-h-24 resize-y px-3 py-2.5"
-              name="query"
-              autocomplete="off"
-              rows={3}
-              placeholder="E.g. how many floor upgrades did Williams bring in 2025?"
-              onKeyDown={(e: KeyboardEvent) => {
-                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submitDraft(e);
-              }}
-            />
-            <TextField.Description class="text-sm text-muted">Ctrl+Enter to send.</TextField.Description>
-          </TextField>
-          <button type="submit" class="btn btn-secondary self-start" disabled={blocked() || !draft().trim()}>
-            Send query
-          </button>
-        </form>
       </section>
 
       <section class="flex flex-col gap-4 p-6">

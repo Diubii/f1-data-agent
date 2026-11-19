@@ -11,7 +11,7 @@ export function MetricsStrip() {
   const last = createMemo(() => lastFinishedRun());
 
   return (
-    <section class="border-b border-rule bg-paper" aria-labelledby="metrics-head">
+    <section class="shrink-0 border-b border-rule bg-paper" aria-labelledby="metrics-head">
       <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-8 pt-4">
         <h2 id="metrics-head" class="panel-head">
           Metrics
@@ -27,7 +27,7 @@ export function MetricsStrip() {
           </Show>
         </p>
       </div>
-      <dl class="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] px-8 pb-4">
+      <dl class="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-y-2 px-8 pb-4">
         <For each={METRICS}>
           {(m) => {
             const summary = createMemo(() => {
@@ -46,7 +46,7 @@ export function MetricsStrip() {
               <div class="flex min-w-0 flex-col gap-1 border-l border-rule py-3 pl-4 first:border-l-0 first:pl-0" title={m.description}>
                 <dt class="text-sm font-medium text-muted">{m.label}</dt>
                 <dd class="flex flex-col gap-0.5">
-                  <span class="text-2xl font-semibold leading-tight text-ink tabular-nums">
+                  <span class="text-xl font-semibold leading-tight text-ink tabular-nums">
                     {last() ? formatMetric(m.id, last()!.metrics[m.id]) : "n/a"}
                   </span>
                   <span class="text-sm text-muted tabular-nums">{subline()}</span>

@@ -90,3 +90,6 @@
 /* Kobalte collapsible: the chevron turns with the state, nothing else moves. */
 .chevron { transition: transform var(--dur-short) var(--ease-out); }
 [data-expanded] > .chevron { transform: rotate(90deg); }
+
+/* Chat composer: grows with its content up to max-height, where supported. */
+.composer { field-sizing: content; }

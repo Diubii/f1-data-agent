@@ -6,7 +6,6 @@ import { approach, modelId, setModelId } from "./lib/settings";
 import { useRunner } from "./lib/runner";
 import type { RunRecord } from "./store/runs";
 import { AppHeader } from "./components/AppHeader";
-import { MetricsStrip } from "./components/MetricsStrip";
 import { ConfigPanel } from "./components/ConfigPanel";
 import { OutputPanel } from "./components/OutputPanel";
 import { ResizableSplit } from "./components/ResizableSplit";
@@ -56,7 +55,6 @@ export default function App() {
   return (
     <div class="flex h-dvh flex-col max-[60rem]:h-auto">
       <AppHeader busy={runner.busy()} />
-      <MetricsStrip />
       <ResizableSplit
         storageKey="f1-agent.split.left"
         defaultLeft={400}
@@ -78,7 +76,14 @@ export default function App() {
           />
         }
         right={
-          <OutputPanel onRunAll={runAll} runAllDisabled={runner.busy() || !model()} onRetry={retry} busy={runner.busy()} />
+          <OutputPanel
+            onRunAll={runAll}
+            runAllDisabled={runner.busy() || !model()}
+            onRetry={retry}
+            busy={runner.busy()}
+            model={model()}
+            onSend={(q) => run(q, null)}
+          />
         }
       />
     </div>

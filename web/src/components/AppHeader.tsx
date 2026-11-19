@@ -13,7 +13,6 @@ export function AppHeader(props: { busy: boolean }) {
         <h1 class="font-display text-2xl leading-none whitespace-nowrap">
           <span class="text-accent-text">F1</span> Upgrade Agent
         </h1>
-        <p class="hidden truncate text-sm text-muted md:block">Test bench for 2024, 2025 and 2026 upgrades</p>
       </div>
 
       <div class="flex items-center gap-2">

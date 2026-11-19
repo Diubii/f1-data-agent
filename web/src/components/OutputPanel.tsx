@@ -1,5 +1,8 @@
 import { For, Show, createEffect, on } from "solid-js";
+import type { ModelInfo } from "../agent";
 import { runs, type RunRecord } from "../store/runs";
+import { ChatComposer } from "./ChatComposer";
+import { MetricsStrip } from "./MetricsStrip";
 import { RunEntry } from "./RunEntry";
 
 interface Props {
@@ -7,6 +10,8 @@ interface Props {
   runAllDisabled: boolean;
   onRetry: (run: RunRecord) => void;
   busy: boolean;
+  model: ModelInfo | null;
+  onSend: (query: string) => void;
 }
 
 export function OutputPanel(props: Props) {
@@ -26,6 +31,7 @@ export function OutputPanel(props: Props) {
 
   return (
     <section class="flex min-h-0 flex-col bg-paper" aria-labelledby="output-head">
+      <MetricsStrip />
       <div class="flex items-baseline justify-between gap-4 border-b border-rule px-8 py-4">
         <h2 id="output-head" class="panel-head">
           Output
@@ -47,8 +53,8 @@ export function OutputPanel(props: Props) {
             <div class="flex max-w-[52ch] flex-col items-start gap-4 py-16">
               <p class="font-display text-3xl uppercase leading-none text-ink">No runs yet</p>
               <p>
-                Each run’s question, reasoning, answer and metrics appear here. Pick a query on the left, write
-                one, or run the whole set.
+                Each run’s question, reasoning, answer and metrics appear here. Pick a query on the left, ask one
+                below, or run the whole set.
               </p>
               <button
                 type="button"
@@ -68,6 +74,8 @@ export function OutputPanel(props: Props) {
           </For>
         </Show>
       </div>
+
+      <ChatComposer model={props.model} busy={props.busy} onSend={props.onSend} />
     </section>
   );
 }
