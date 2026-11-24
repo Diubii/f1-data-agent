@@ -10,12 +10,36 @@
       "description": "Google Gemini through the Gemini API, the model used in class."
     },
     {
+      "id": "gemini-3.5-flash-lite",
+      "label": "Gemini 3.5 Flash Lite",
+      "provider": "google",
+      "location": "remote",
+      "model": "gemini-3.5-flash-lite",
+      "description": "Google Gemini through the Gemini API, the model used in class."
+    },
+    {
       "id": "gemma4-e4b",
       "label": "Gemma 4 E4B",
       "provider": "ollama",
       "location": "local",
       "model": "gemma4:e4b",
       "description": "Open-weights Gemma running on this machine through Ollama."
+    },
+    {
+      "id": "llama3.2-3b",
+      "label": "Llama 3.2 3B",
+      "provider": "ollama",
+      "location": "local",
+      "model": "llama3.2:3b",
+      "description": "Open-weights Llama running on this machine through Ollama."
+    },
+    {
+      "id": "qwen3.5-2b",
+      "label": "Qwen3.5 2B",
+      "provider": "ollama",
+      "location": "local",
+      "model": "qwen3.5:2b",
+      "description": "Qwen3.5 2B running on this machine through Ollama."
     }
   ]
 }

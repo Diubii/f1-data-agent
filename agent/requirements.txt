@@ -8,3 +8,4 @@ langgraph>=1.0
 langchain-google-genai>=4.0
 langchain-ollama>=1.0
 pypdf>=5.0
+ddgs>=9.0
