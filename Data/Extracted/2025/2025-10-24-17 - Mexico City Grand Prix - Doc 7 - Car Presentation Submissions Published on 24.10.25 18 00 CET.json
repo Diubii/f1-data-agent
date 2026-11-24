@@ -1,0 +1,226 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-10-24-17 - Mexico City Grand Prix - Doc 7 - Car Presentation Submissions Published on 24.10.25 18 00 CET.pdf",
+    "path": "Data/UpdateData/2025/2025-10-24-17 - Mexico City Grand Prix - Doc 7 - Car Presentation Submissions Published on 24.10.25 18 00 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 MEXICO CITY GRAND PRIX",
+  "eventDates": "24 - 26 October 2025",
+  "documentNumber": 7,
+  "publishedDate": "2025-10-24",
+  "publishedTime": "09:56",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        3,
+        4
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Cooling Louvres",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Additional bodywork exit louvres",
+          "description": "Specific to the requirements of the Mexico City circuit, these new bodywork exit louvres are extending the top end of the engine cooling capacity, at the expense of car efficiency",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 2,
+          "component": "Rear Corner",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Enlarged rear brake duct inboard exit",
+          "description": "As for the engine cooling options, this update targets an increased cooling capacity for the rear brakes to cope with the requirements of the Mexico City circuit",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        5,
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front corner",
+          "reason": "Reliability",
+          "geometricDifferences": "Enlarged front brake inlet and outlet ducting",
+          "description": "Given the rigours of brake cooling in the reduced atmospheric pressure of Mexico city, larger inlet and exit caps have been prepared for this race to simply recover air mass flow.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        },
+        {
+          "item": 2,
+          "component": "Engine Cover",
+          "reason": "Reliability",
+          "geometricDifferences": "Redistributed topbody exit areas",
+          "description": "In work carried out for the previous cooling revision, more benefit was found from redistributing the exit air and given scope to introduce via an update to existing tooling, this can be deployed in Mexico. In addition, a wider louvre exit panel is available to recover mass flow in the ambient conditions encountered.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        },
+        {
+          "item": 3,
+          "component": "Floor body",
+          "reason": "Local load",
+          "geometricDifferences": "Subtle revisions to the upper surface at the radiator duct inlet and to the sidepod split line",
+          "description": "As a make from the previous specification of floor, a new upper surface rearwards of the outer floor fence plus sidepod split line are offered, the latter to accommodate the sidepod revision. These offer the cooling benefit noted above a small increase in load.",
+          "reasonCategory": "Local load",
+          "reasonDetail": null
+        },
+        {
+          "item": 4,
+          "component": "Edge wing",
+          "reason": "Local load",
+          "geometricDifferences": "A subtle revision to the leading edge of the floor wing",
+          "description": "To draw benefit from the lowered upper floor surface and made from the previous edge wing specification, a revised leading edge region extracts a little more load whilst maintaining flow stability.",
+          "reasonCategory": "Local load",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        7
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        8
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        9,
+        10
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Addition of a lip to the bodywork exit",
+          "description": "Consequence of the high cooling demand of the Mexico City track, the bodywork exit has been updated to increase the air flow through the coolers.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MoneyGram Haas F1 Team",
+      "pages": [
+        11
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        12,
+        13
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Larger rear upper exit",
+          "description": "The main cooling exit at the rear of the bodywork has been enlarged, to increase the available engine cooling.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 2,
+          "component": "Cooling Louvres",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Larger louvre panel.",
+          "description": "The louvre panels used at circuits with high engine cooling requirements have been made larger to increase engine cooling.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS RACING",
+      "pages": [
+        14,
+        15
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Cooling Louvres",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Additional louvre panels are available for this event. The number of louvres is increased compared to past events. Versions are available with 'wide' and 'narrow' louvres.",
+          "description": "The increased number/size of louvres increases the flow of air through the cooling system, which helps compensate for the relatively low air density in Mexico City. The higher cooling panels have a negative effect on downforce and drag and therefore will only be used if necessary to cool the PU in the ambient conditions of this weekend.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "Stake F1 Team KICK Sauber",
+      "pages": [
+        16,
+        17
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Cooling Louvres",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Additional sidepod louvres",
+          "description": "An increased mass flow rate is required for the particular ambient conditions in Mexico City. This update is providing a higher maximum cooling level.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    }
+  ]
+}

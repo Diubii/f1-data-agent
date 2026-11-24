@@ -1,0 +1,256 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2026-11-19-14 - Las Vegas Grand Prix - Doc 9 - Car Presentation Submissions Published on 19.11.26 23 00 CET.pdf",
+    "path": "Data/UpdateData/2026/2026-11-19-14 - Las Vegas Grand Prix - Doc 9 - Car Presentation Submissions Published on 19.11.26 23 00 CET.pdf"
+  },
+  "season": 2026,
+  "event": "2026 LAS VEGAS GRAND PRIX",
+  "eventDates": "19 - 21 November 2026",
+  "documentNumber": 9,
+  "publishedDate": "2026-11-19",
+  "publishedTime": "13:54",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Mastercard F1 Team",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Furniture",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "New Board and Floor Edge",
+          "description": "A new floor board has been designed in conjunction with floor edge and diffuser, aiming at improved flow conditioning and aerodynamic load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Floor Furniture",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Modified Rear Floor Furniture",
+          "description": "A small modification to the rear floor furniture, manipulating rear corner and diffuser flow with the aim of increasing aerodynamic efficiency.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Various winglet devices removed from rear wing",
+          "description": "Removing the rear wing winglets reduces assembly camber shedding local downforce and drag at a ratio appropriate for Vegas L/D.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 2,
+          "component": "Front Bodywork",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Mirror rear stay trim",
+          "description": "The mirror stay trim reduces local camber and loading, shedding local downforce and drag at a ratio appropriate for Vegas L/D.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 3,
+          "component": "Rear Corner",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Rear corner winglets position and span",
+          "description": "Rear corner winglets position and span optimised around local load requirements, shedding local downforce and drag at a ratio appropriate for Vegas L/D.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 4,
+          "component": "Engine Cover",
+          "reason": "Cooling Range",
+          "geometricDifferences": "Narrower rear exit",
+          "description": "A narrower rear exit allows more cooling range, appropriate for the lower cooling requirements of Vegas.",
+          "reasonCategory": "Cooling Range",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Oracle Red Bull Racing",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing Endplate",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Re-positioned Front Wing Endplate Dive-plane",
+          "description": "In order to better protect the flow stability of the front wing endplate footplate as well as surfaces downstream, the dive-plane has been lowered and reduced in chord length.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "Scuderia Ferrari HP",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Board",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Front floor board elements optimisation, single vertical element",
+          "description": "The primary aim of these modifications has been to adapt to Las Vegas circuit peculiar characteristics and car aerodynamic efficiency requirements. It is targeting aerodynamic drag saving, coming along with downforce reduction as a natural consequence, but in a favourable ratio for this track.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "Williams",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        11,
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Board",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Shorter chord board elements",
+          "description": "A reduction in the amount of load generated by the Floor Board provides an improvement in overall efficiency and lap time around this circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 2,
+          "component": "Rear Corner",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Modifications to drum winglets",
+          "description": "An alternative winglet arrangement on the rear brake drums delivers an efficient load reduction, providing a net performance benefit at this track.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 3,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "Reduced chord & incidence flap",
+          "description": "A low-balance front wing flap, featuring chord and incidence changes, is available for this circuit to reduce the load generated by the front wing and extend the available balance range.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        13
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "TGR HAAS F1 Team",
+      "pages": [
+        14,
+        15
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Performance - Drag reduction",
+          "geometricDifferences": "Revised rear wing arrangement associated with the Straight Mode mechanism",
+          "description": "The revised arrangement is intended to evaluate an alternative rear wing Straight Mode deployment, with associated minor changes to accommodate the different configuration.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag reduction"
+        }
+      ]
+    },
+    {
+      "team": "audi",
+      "teamLabel": "Audi",
+      "teamNameAsPrinted": "Audi Revolut F1 Team",
+      "pages": [
+        16,
+        17
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Corner",
+          "reason": "Circuit Specific – Drag Range",
+          "geometricDifferences": "Updated rear brake duct deflector",
+          "description": "The revised rear brake duct deflector geometry was modified to match the specific aerodynamic efficiency requirements of the Las Vegas track.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        18
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "cadillac",
+      "teamLabel": "Cadillac",
+      "teamNameAsPrinted": "Cadillac",
+      "pages": [
+        19
+      ],
+      "noUpdates": true,
+      "updates": []
+    }
+  ]
+}

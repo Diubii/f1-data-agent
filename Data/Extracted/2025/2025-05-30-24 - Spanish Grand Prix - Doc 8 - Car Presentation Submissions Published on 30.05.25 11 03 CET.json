@@ -1,0 +1,304 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-05-30-24 - Spanish Grand Prix - Doc 8 - Car Presentation Submissions Published on 30.05.25 11 03 CET.pdf",
+    "path": "Data/UpdateData/2025/2025-05-30-24 - Spanish Grand Prix - Doc 8 - Car Presentation Submissions Published on 30.05.25 11 03 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 SPANISH GRAND PRIX",
+  "eventDates": "30 May - 01 June 2025",
+  "documentNumber": 8,
+  "publishedDate": "2025-05-30",
+  "publishedTime": "10:56",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        3,
+        4
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Update of chordwise and spanwise loading distribution of the wing elements, together with a revised endplate and outboard tip rolls",
+          "description": "Not track specific, this front wing introduction is phased with the update of the articles 3.15.4 and 3.15.5 of the technical regulations, effective from the Spanish Grand Prix onwards",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Redesign of the outboard tip and roll on the high downforce top rear wing",
+          "description": "The high downforce top rear wing, carried over from 2024 and made available in Imola, received a local update to the outboard tip and roll geometries. Local flow features are improved, returning an efficient load increase.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        5,
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "First and second elements revised primarily in section. Flap elements and tips are consequential to the first two elements.",
+          "description": "In order to comply with the revisions to the 2025 F1 Technical Regulations applicable from the Spanish GP, the front wing geometry has been revised to gain stiffness at minimal weight cost and then iterated to pursue the load characteristics sought.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        7,
+        8
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Edge",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Increased chord floor edge wing with additional vanes",
+          "description": "Additional vane elements and flap chord increases mass flow under forward floor, increasing vorticity shed from the fence system, increasing floor load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Floor Fences",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Reprofiled inboard fence",
+          "description": "New fence profile has improved local pressure distribution and position of vorticity, improving both local and downstream load through better onset flow.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Reprofiled mainplane and flap elements",
+          "description": "Circuit specific rear wing, with increased camber aimed at gaining local downforce and drag along an efficiency slope appropriate for Barcelona.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        9,
+        10
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised tip detail between the front wing elements and the endplate. Main wing sections also revised for compliance with TD018H.",
+          "description": "The revised tip detail improves the flowfield around the outboard end of the wing increasing the load generated in that area. Changes in section are for structural reasons.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        11,
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Fences",
+          "reason": "Performance – Local load",
+          "geometricDifferences": "Reprofiled floor fences",
+          "description": "The floor fences have been optimised locally to improve the quality of the underfloor structures. This results in an improved flow delivery to the entire floor and generates local load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
+        },
+        {
+          "item": 2,
+          "component": "Floor Body",
+          "reason": "Performance – Local load",
+          "geometricDifferences": "Local changes to the shape of the floor",
+          "description": "Local and subtle modifications have been done to the floor to maximise the effect of the updated fences and improve the flowfield quality.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        13,
+        14
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Mechanical Setup",
+          "geometricDifferences": "Updated Front Wing Construction",
+          "description": "The 2025 Technical Regulations were updated on April 7th to include more stringent FW flap deflection requirements, effective from May 28th. Consequently, a new FW construction was necessary to comply with these new requisites.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Mechanical Setup"
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        15,
+        16
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "The elements of the mainplane are new, featuring a lower central section.",
+          "description": "The centre section of the wing is loaded further relative to the outboard, modifying the downstream flow conditions. This update also addresses the increased FW stiffness requirements for race 09 onwards.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Front Wing Endplate",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "The connection between the tips & the FWEP has been updated.",
+          "description": "The flow around the FW tips is highly three- dimensional. The revised detail around the tips helps to reduce the losses created from this flow field.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Nose",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "The lower surface of the nose has been raised whilst the tip has been lowered.",
+          "description": "The nose tip drops down to meet the new FW sections, whilst the raised lower surface helps to increase the load generated by the centre section of the wing, which in turn modifies the downstream flow around the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS RACING",
+      "pages": [
+        17,
+        18
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "The front wing assembly is updated to satisfy the new deflection regulations. In addition, we have taken the opportunity to update the geometry of the rearward flap and FWEP. The outboard section of the rearward flap has a more backed-off profile, and the vertical section of the endplate has a revised camber geometry.",
+          "description": "The combined geometric and construction changes reduce the deflection to adhere to the latest regulations. The geometric updates alter the flow pattern off the front wing and change the performance of both the front brake duct furniture and the forward floor.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Rear Corner",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "There is a revised exit geometry for the rear brake duct, which constricts the flow through the brake duct.",
+          "description": "The revised exit geometry changes the flow rate through the brake duct and affects the brake cooling in a way that is suitable for the braking demands of Barcelona.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 3,
+          "component": "Cooling Louvres",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "A new optional cooling louvre panel is available for this event. It increases the number of large louvres to the maximum that the panel can accommodate.",
+          "description": "This update simply increases the flow through the radiators and therefore increases the PU cooling at the cost of downforce and drag. This will be our new maximum cooling setup, which may be of use in Barcelona, but is more likely to be needed later in the season.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "KICK Sauber F1 Team",
+      "pages": [
+        19,
+        20
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Changes to several areas of the floor: Floor fence, outboard floor edge and diffuser.",
+          "description": "Modifications are targeted at improved flow field conditions for the underfloor from front to back, gaining some efficient and balanced downforce.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Coke/Engine Cover",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Changes to engine cover design.",
+          "description": "Sidepod surfaces have been updated to adapt to the new floor developments and associated interactions, modifying floor top surface flow conditions.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Front Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Small change to the transition between the mainplane and the front wing endplate.",
+          "description": "Local front wing end plate developments to improve outboard front wing performance and efficiency and also encourage better downstream flow quality.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    }
+  ]
+}

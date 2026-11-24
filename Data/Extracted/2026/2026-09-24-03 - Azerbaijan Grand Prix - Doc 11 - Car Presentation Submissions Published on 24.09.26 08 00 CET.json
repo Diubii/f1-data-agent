@@ -1,0 +1,524 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2026-09-24-03 - Azerbaijan Grand Prix - Doc 11 - Car Presentation Submissions Published on 24.09.26 08 00 CET.pdf",
+    "path": "Data/UpdateData/2026/2026-09-24-03 - Azerbaijan Grand Prix - Doc 11 - Car Presentation Submissions Published on 24.09.26 08 00 CET.pdf"
+  },
+  "season": 2026,
+  "event": "2026 AZERBAIJAN GRAND PRIX",
+  "eventDates": "24 - 26 September 2026",
+  "documentNumber": 11,
+  "publishedDate": "2026-09-24",
+  "publishedTime": "09:50",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Mastercard F1 Team",
+      "pages": [
+        2,
+        3,
+        4
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Sidepod Inlet",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Revised Sidepod Inlet Shape",
+          "description": "The sidepod inlet has been revised aiming at improved flow conditioning towards the rear of the car for improved aerodynamic performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Coke/Engine Cover",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Revised Engine Cover and Coke Line",
+          "description": "The engine cover and coke line have been revised in conjunction with the new sidepod inlet enhancing the flow conditioning downstream.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Coke/Engine Cover",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Alternative Sidepod Shape",
+          "description": "An alternative sidepod shape is available as an option for the aforementioned bodywork, resulting in a change of resultant aerodynamic properties.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 4,
+          "component": "Cooling Louvres",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "New Louvre Layout",
+          "description": "As part of the new bodywork package, cooling louvre layout and position have been altered for maximum aerodynamic performance at various cooling levels.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 5,
+          "component": "Floor Edge",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Revised Floor Edge Shape",
+          "description": "The flow conditioning changes from the bodywork are utilised by a revised floor edge design, resulting in improved aerodynamic performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 6,
+          "component": "Diffuser",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Revised Diffuser Layout",
+          "description": "In conjunction with the floor edge, the diffuser has been revised, aiming at extracting more aerodynamic performance from the new flow topology.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 7,
+          "component": "Rear Suspension",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Revised Rear Suspension Fairings",
+          "description": "The changes in upstream aerodynamic flow conditions incentivise a modification to the rear suspension fairings to maximise aerodynamic performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 8,
+          "component": "Rear Wing",
+          "reason": "Performance - Drag reduction",
+          "geometricDifferences": "Alternative Straight Line Mode Flap Position",
+          "description": "The medium isochronal rear wing has been modified to deploy the flap to an alternative position in straight line mode, resulting in a larger reduction in drag.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag reduction"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        5
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Oracle Red Bull Racing",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Body & Diffuser",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised floor and diffuser geometries.",
+          "description": "The realisation of development iterations sees a new floor geometry with subtle changes within the permitted geometry to extract more local load whilst maintaining flow stability.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Sidepod",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised split line to the floor",
+          "description": "Accompanying the new floor, the sidepod has been revised with a new junction or split line to the floor, to supplement the floor changes yielding more local load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Cooling louvres",
+          "reason": "Reliability",
+          "geometricDifferences": "Revised to suit the sidepod",
+          "description": "To blend the new sidepod to existing surrounding geometry, the cooling louvres have been revised whilst maintaining the range of cooling levels offered previously.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        },
+        {
+          "item": 4,
+          "component": "Mirrors",
+          "reason": "Flow Conditioning",
+          "geometricDifferences": "Revised mirror geometry",
+          "description": "Also accompanying the floor and sidepod, the mirror assembly geometry has been revised to aid the downstream conditioning and supplement the local load increase.",
+          "reasonCategory": "Flow Conditioning",
+          "reasonDetail": null
+        },
+        {
+          "item": 5,
+          "component": "Halo",
+          "reason": "Flow Conditioning",
+          "geometricDifferences": "Revised halo fairing geometry",
+          "description": "A small change to revise a turning vane on the fairing to better serve downstream components, the flow stability and therefore load generation.",
+          "reasonCategory": "Flow Conditioning",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        8
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "Williams",
+      "pages": [
+        9,
+        10
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "An updated Floor Bodywork Assembly has been introduced, including new Floor Leading Edge devices, Floor Body and Floor Corner geometry.",
+          "description": "We have modified the forward and outboard regions of the floor to extract more performance both locally and across the main underfloor surfaces.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Tail",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "A revised Tail geometry has been introduced to suit the new Floor update.",
+          "description": "The new surfaces work together with the new floor to generate increased performance locally around the RIS.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Front Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Reprofiled surfaces have been applied to the Front Brake Duct flow conditioning devices.",
+          "description": "The forward and rearward regions of the Front Wheel Bodywork have been updated to offer both improved interaction with the Front Wing and an improved downstream flow field with the rest of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 4,
+          "component": "Rear Suspension",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "A change in suspension cladding orientation.",
+          "description": "To suit the new onset flow, the surfaces on the rear suspension have been realigned to offer additional performance in the rear corner.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 5,
+          "component": "Rear Corner",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The Rear Brake Duct furniture has been modified with new leading edge features.",
+          "description": "The previously described geometry changes have unlocked a new flow field opportunity in the rear corner and we have been able to extract additional performance in this region by retuning these devices.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        11,
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance – Flow Conditioning",
+          "geometricDifferences": "New front wing assembly",
+          "description": "The new front wing geometry helps establish a clean flow field, which leads to improved performance from the components downstream of it.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Front Corner",
+          "reason": "Performance – Flow Conditioning",
+          "geometricDifferences": "New brake duct and front lip",
+          "description": "Working in conjunction with the new front wing, the front corner & suspension updates help manage the flow downstream and around the car, allowing the floor to perform effectively.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Front Suspension",
+          "reason": "Performance – Flow Conditioning",
+          "geometricDifferences": "Profile changes to suspension legs",
+          "description": "Working in conjunction with the new front wing, the front corner & suspension updates help manage the flow downstream and around the car, allowing the floor to perform effectively.",
+          "mergedFrom": {
+            "description": 2
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        13
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "TGR HAAS F1 TEAM",
+      "pages": [
+        14
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "audi",
+      "teamLabel": "Audi",
+      "teamNameAsPrinted": "Audi Revolut F1 Team",
+      "pages": [
+        15,
+        16,
+        17
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance – Flow conditioning",
+          "geometricDifferences": "Full FW + Nose Fairing",
+          "description": "A full new front wing is introduced alongside an update nose fairing to deliver a better flow to the rest of the car while covering the balance levels of the new package.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Front Wing Endplate",
+          "reason": "Performance – Flow conditioning",
+          "mergedFrom": {
+            "reason": 1,
+            "geometricDifferences": 1,
+            "description": 1
+          },
+          "geometricDifferences": "Full FW + Nose Fairing",
+          "description": "A full new front wing is introduced alongside an update nose fairing to deliver a better flow to the rest of the car while covering the balance levels of the new package.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Nose",
+          "reason": "Performance – Flow conditioning",
+          "mergedFrom": {
+            "reason": 1,
+            "geometricDifferences": 1,
+            "description": 1
+          },
+          "geometricDifferences": "Full FW + Nose Fairing",
+          "description": "A full new front wing is introduced alongside an update nose fairing to deliver a better flow to the rest of the car while covering the balance levels of the new package.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow conditioning"
+        },
+        {
+          "item": 4,
+          "component": "Front Suspension",
+          "reason": "Performance – Flow conditioning",
+          "geometricDifferences": "New front suspensions covers",
+          "description": "The front suspension fairings were revised to complement the revised front wing and nose and support the aerodynamic intent of the new package.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow conditioning"
+        },
+        {
+          "item": 5,
+          "component": "Floor Body",
+          "reason": "Performance – Local load",
+          "geometricDifferences": "New floor",
+          "description": "A new floor is introduced for this event. All surfaces are new and designed to deliver a consistent load increase.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
+        },
+        {
+          "item": 6,
+          "component": "Floor leading edge devices",
+          "reason": "Performance – Local load",
+          "mergedFrom": {
+            "reason": 5,
+            "geometricDifferences": 5,
+            "description": 5
+          },
+          "geometricDifferences": "New floor",
+          "description": "A new floor is introduced for this event. All surfaces are new and designed to deliver a consistent load increase.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
+        },
+        {
+          "item": 7,
+          "component": "Diffuser",
+          "reason": "Performance – Local load",
+          "mergedFrom": {
+            "reason": 5,
+            "geometricDifferences": 5,
+            "description": 5
+          },
+          "geometricDifferences": "New floor",
+          "description": "A new floor is introduced for this event. All surfaces are new and designed to deliver a consistent load increase.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
+        },
+        {
+          "item": 8,
+          "component": "Halo",
+          "reason": "Performance – Flow conditioning",
+          "geometricDifferences": "New bodywork and halo fairing",
+          "description": "Revised bodywork and associated cooling options are introduced to work with the updated package and improve management of the downstream flow structures.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow conditioning"
+        },
+        {
+          "item": 9,
+          "component": "Coke/Engine Cover",
+          "reason": "Performance – Flow conditioning",
+          "mergedFrom": {
+            "reason": 8,
+            "geometricDifferences": 8,
+            "description": 8
+          },
+          "geometricDifferences": "New bodywork and halo fairing",
+          "description": "Revised bodywork and associated cooling options are introduced to work with the updated package and improve management of the downstream flow structures.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow conditioning"
+        },
+        {
+          "item": 10,
+          "component": "Rear Suspension",
+          "reason": "Performance – Local load",
+          "geometricDifferences": "New Rear suspension covers and rear brake duct furniture",
+          "description": "The rear suspension covers and brake duct elements have been revised to complement the updated rear end flow field and improve aerodynamic performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
+        },
+        {
+          "item": 11,
+          "component": "Rear Corner",
+          "reason": "Performance – Local load",
+          "mergedFrom": {
+            "reason": 10,
+            "geometricDifferences": 10,
+            "description": 10
+          },
+          "geometricDifferences": "New Rear suspension covers and rear brake duct furniture",
+          "description": "The rear suspension covers and brake duct elements have been revised to complement the updated rear end flow field and improve aerodynamic performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
+        },
+        {
+          "item": 12,
+          "component": "Beam Wing",
+          "reason": "Performance – Local load",
+          "geometricDifferences": "New rear wing assembly",
+          "description": "A revised rear wing assembly is introduced featuring updated elements designed to operate as part of the overall aerodynamic package.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
+        },
+        {
+          "item": 13,
+          "component": "Rear Wing",
+          "reason": "Performance – Local load",
+          "mergedFrom": {
+            "reason": 12,
+            "geometricDifferences": 12,
+            "description": 12
+          },
+          "geometricDifferences": "New rear wing assembly",
+          "description": "A revised rear wing assembly is introduced featuring updated elements designed to operate as part of the overall aerodynamic package.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
+        },
+        {
+          "item": 14,
+          "component": "Rear Wing Endplate",
+          "reason": "Performance – Local load",
+          "mergedFrom": {
+            "reason": 12,
+            "geometricDifferences": 12,
+            "description": 12
+          },
+          "geometricDifferences": "New rear wing assembly",
+          "description": "A revised rear wing assembly is introduced featuring updated elements designed to operate as part of the overall aerodynamic package.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        18
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "cadillac",
+      "teamLabel": "Cadillac",
+      "teamNameAsPrinted": "Cadillac",
+      "pages": [
+        19,
+        20
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Performance – Brake Cooling",
+          "geometricDifferences": "Updated brake cooling inlet and exit duct profiles",
+          "description": "The front corner geometry has been revised to increase the available brake cooling capacity, whilst maintaining flow quality to the rear of the car",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Brake Cooling"
+        },
+        {
+          "item": 2,
+          "component": "Front Suspension",
+          "reason": "Performance – Flow Conditioning",
+          "geometricDifferences": "Revised suspension fairing surfaces",
+          "description": "The front suspension fairing surfaces have been updated to retain compatibility with the updated front corner and brake duct geometry",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Diffuser",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Revised winglet lower edge geometry",
+          "description": "The profile of the lower shedding edge of the rear diffuser winglet has been updated to increase local aerodynamic load across the operating envelope of the car",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-04-11-05 - Bahrain Grand Prix - Doc 10 - Car Presentation Submissions Published on 11.04.25 11 00 CET.pdf",
+    "path": "Data/UpdateData/2025/2025-04-11-05 - Bahrain Grand Prix - Doc 10 - Car Presentation Submissions Published on 11.04.25 11 00 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 BAHRAIN GRAND PRIX",
+  "eventDates": "11 - 13 April 2025",
+  "documentNumber": 10,
+  "publishedDate": "2025-04-11",
+  "publishedTime": "11:46",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "New Front Brake Duct Winglet",
+          "description": "A new Front Brake Duct Winglet geometry has been developed aiming at better flow conditioning, resulting in an improvement of overall aerodynamic performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Fences",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Redistribution of fences profiles / camber",
+          "description": "Not event specific, this floor package features updated front floor / fences targeting an improvement of the losses travelling downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and vorticity shedding into the diffuser",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Floor Body",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Reshaped front floor leading edge and tunnel expansion",
+          "description": "Not event specific, this floor package features updated front floor / fences targeting an improvement of the losses travelling downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and vorticity shedding into the diffuser",
+          "mergedFrom": {
+            "description": 1
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Floor Edge",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Extended front floor edge wing and reprofiling",
+          "description": "Not event specific, this floor package features updated front floor / fences targeting an improvement of the losses travelling downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and vorticity shedding into the diffuser",
+          "mergedFrom": {
+            "description": 1
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 4,
+          "component": "Diffuser",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Redesigned diffuser expansion",
+          "description": "Not event specific, this floor package features updated front floor / fences targeting an improvement of the losses travelling downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and vorticity shedding into the diffuser",
+          "mergedFrom": {
+            "description": 1
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 5,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Pillar winglet update",
+          "description": "As for the floor, this upgrade is not event specific and aims at a minor improvement of car aerodynamic efficiency",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "New longer chord flap",
+          "description": "By extending the chord, the wing load potential is lifted giving more scope to attain the targeted aerobalance with the suite of rear wings available.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Cooling Louvres",
+          "reason": "Cooling",
+          "geometricDifferences": "Increased span of louvres",
+          "description": "The forecast ambient conditions have necessitated deployment of the wider louvre panels to give the car sufficient cooling capacity for all fluid circuits.",
+          "reasonCategory": "Cooling",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        8
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        9
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        11,
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Wider Engine Cover centre exit",
+          "description": "The Engine cover centre exit was enlarged to allow more heat expulsion. This is an option which will only be used in case specific requirement.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        13
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "Atlassian Williams Racing",
+      "pages": [
+        14
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "Stake F1 Team KICK Sauber",
+      "pages": [
+        15
+      ],
+      "noUpdates": true,
+      "updates": []
+    }
+  ]
+}

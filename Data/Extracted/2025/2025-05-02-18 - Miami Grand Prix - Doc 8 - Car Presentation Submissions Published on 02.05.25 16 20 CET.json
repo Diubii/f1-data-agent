@@ -1,0 +1,217 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-05-02-18 - Miami Grand Prix - Doc 8 - Car Presentation Submissions Published on 02.05.25 16 20 CET.pdf",
+    "path": "Data/UpdateData/2025/2025-05-02-18 - Miami Grand Prix - Doc 8 - Car Presentation Submissions Published on 02.05.25 16 20 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 MIAMI GRAND PRIX",
+  "eventDates": "02 - 04 May 2025",
+  "documentNumber": 8,
+  "publishedDate": "2025-05-02",
+  "publishedTime": "09:55",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        3
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Fences",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Re-positioned floor fences",
+          "description": "Re-optimisation of the fences to extract a small increase in load for the same flow stability.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Floor Edge",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "New surfaces with increased camber locally",
+          "description": "To further optimise, more camber has been applied to the edge wing for more local load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear wing",
+          "reason": "Performance – local load/circuit specific",
+          "geometricDifferences": "Camber change to flap.",
+          "description": "A circuit specific flap update. Reduced camber aimed at reducing local downforce and drag along an efficiency slope appropriate for Miami.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "local load/circuit specific"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "Front wing flap with less aggressive profiles.",
+          "description": "This flap is lower loaded to reduce the amount of front downforce in proportion to the lower level rear wings typically run at this track.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Rear wing with reduced front view area and less aggressive profiles.",
+          "description": "This beam wing has lower loading than the previous version and works in conjunction with the upper wing for this event to achieve the required drag range.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 3,
+          "component": "Beam Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Single element beam wing.",
+          "description": "This is a less aggressive upper wing cascade with lower load and drag than previous versions for use at this circuit efficiency.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        10,
+        11
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Revised Front Brake Duct",
+          "description": "The front brake duct inlet has been re-designed for a local flow optimisation. The new geometry also offers a gain in brake cooling efficiency.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Front Suspension",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Re-profiled Front Suspension Geometry",
+          "description": "Members of the front suspension geometry have been re-profiled to optimise the flow quality around the updated front brake drum.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MoneyGram Haas F1 Team",
+      "pages": [
+        12
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        13
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS RACING",
+      "pages": [
+        14,
+        15
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Beam Wing",
+          "reason": "Circuit Specific – Drag Range",
+          "geometricDifferences": "The new main beam wing element, which is an optional fit, has a shorter chord than the previous beam wing that ran with this main rear wing assembly.",
+          "description": "The shorter chord beam wing works with the main rear wing assembly to efficiently reduce both downforce and drag. The use of this beam wing is a setup option that might be suitable for the layout of the Miami circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "Stake F1 Team KICK Sauber",
+      "pages": [
+        16,
+        17
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Suspension",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Updated front suspension cover design",
+          "description": "This update regarding the lower wishbone covers is aiming to improve local flow structures travelling all along the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    }
+  ]
+}
