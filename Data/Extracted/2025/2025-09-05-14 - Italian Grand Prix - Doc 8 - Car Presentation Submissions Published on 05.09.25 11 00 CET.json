@@ -93,8 +93,8 @@
           "reason": "Performance – Drag reduction",
           "geometricDifferences": "Offloaded top rear wing profiles, with flap modulation",
           "description": "This top wing and lower beam wing options are carried-over components from last year’s low downforce events. Different top rear wing flap geometries and trim are available, to allow modulation",
-          "reasonCategory": "Performance – Drag reduction",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag reduction"
         },
         {
           "item": 3,
@@ -102,7 +102,9 @@
           "reason": "Performance - Drag reduction",
           "geometricDifferences": "Offloaded single element lower beam wing",
           "description": "This top wing and lower beam wing options are carried-over components from last year’s low downforce events. Different top rear wing flap geometries and trim are available, to allow modulation",
-          "sharedDescriptionWith": 2,
+          "mergedFrom": {
+            "description": 2
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Drag reduction"
         }
@@ -172,8 +174,8 @@
           "reason": "Performance – Drag Reduction",
           "geometricDifferences": "A subtle change to the wing tip detail.",
           "description": "Flap tip backed off and camber reduced to drop local downforce and drag; suitable for a high low downforce track such as Monza.",
-          "reasonCategory": "Performance – Drag Reduction",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag Reduction"
         },
         {
           "item": 2,
@@ -181,8 +183,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Change in camber distribution to outboard fence.",
           "description": "Change in camber distribution redistributes local load and vorticity, resulting in improved onset flow to floor edge and rear floor.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 3,
@@ -190,8 +192,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Reduced camber front wing flap.",
           "description": "Reduced camber drops local front wing load to enable an appropriate car balance to be achieved with a low downforce Monza rear wing.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -239,11 +241,11 @@
         {
           "item": 1,
           "component": "Front Wing",
-          "reason": "Front Wing",
-          "geometricDifferences": "Circuit specific - Balance Range",
-          "description": "Circuit specific - Front Wing Flap with localized shorter chord length Front Wing Flap with localized shorter chord length For this low-drag, low-downforce circuit, a front Balance Range wing flap with slightly reduced chord length will be introduced to achieve the desired aerodynamic balance.",
-          "reasonCategory": "Front Wing",
-          "reasonDetail": null
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "Front Wing Flap with localized shorter chord length",
+          "description": "For this low-drag, low-downforce circuit, a front wing flap with slightly reduced chord length will be introduced to achieve the desired aerodynamic balance.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
         }
       ]
     },
@@ -272,8 +274,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Underfloor and wing geometry has been updated.",
           "description": "The shape of the underfloor and edge wing has been revised in order to increase the efficient load generated underneath the car.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 3,
@@ -308,18 +310,18 @@
         {
           "item": 1,
           "component": "Rear Wing",
-          "reason": "",
-          "geometricDifferences": "Performance - Drag reduction",
-          "description": "There is an optional trim to the trailing edge of the rear wing flap. The reduction in area on the upper flap element leads to lower drag and downforce, which is appropriate for Monza.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Drag reduction",
+          "geometricDifferences": "There is an optional trim to the trailing edge of the rear wing flap.",
+          "description": "The reduction in area on the upper flap element leads to lower drag and downforce, which is appropriate for Monza.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag reduction"
         },
         {
           "item": 2,
           "component": "Front Wing",
           "reason": "Circuit specific - Balance Range",
-          "geometricDifferences": "",
-          "description": "There is an optional trim to the trailing edge of the front wing flap. The reduction in area on the upper flap element leads to lower drag and downforce, which is appropriate for correctly balancing the low drag rear wing options. This front wing trim may be applied irrespective of whether we use the rear wing trim described above.",
+          "geometricDifferences": "There is an optional trim to the trailing edge of the front wing flap.",
+          "description": "The reduction in area on the upper flap element leads to lower drag and downforce, which is appropriate for correctly balancing the low drag rear wing options. This front wing trim may be applied irrespective of whether we use the rear wing trim described above.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Balance Range"
         }

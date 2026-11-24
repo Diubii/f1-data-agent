@@ -69,7 +69,7 @@
       "pages": [
         7
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -88,8 +88,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Profile modification to brake duct winglets.",
           "description": "The winglet geometry change helps improve the flow management at the back of the car and around the rear tyre.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },
@@ -115,11 +115,11 @@
         {
           "item": 1,
           "component": "Rear Impact Structure",
-          "reason": "Rear Impact Structure",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Performance - Small winglet placed on top of the Rear Impact Structure Small winglet placed on top of the Rear Impact The winglet is shaped to promote upwash, which in Local Load Structure turn improves the local aerodynamic characteristics and results in a corresponding increase in load.",
-          "reasonCategory": "Rear Impact Structure",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Small winglet placed on top of the Rear Impact Structure",
+          "description": "The winglet is shaped to promote upwash, which in turn improves the local aerodynamic characteristics and results in a corresponding increase in load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },

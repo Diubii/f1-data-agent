@@ -36,8 +36,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "New Rear Wing Assembly",
           "description": "A new rear wing assembly has been designed for this event, aiming to increase aerodynamic load efficiently in all conditions.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 3,
@@ -96,7 +96,7 @@
       "pages": [
         7
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -126,7 +126,7 @@
       "pages": [
         10
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -156,7 +156,7 @@
       "pages": [
         13
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     }
   ]

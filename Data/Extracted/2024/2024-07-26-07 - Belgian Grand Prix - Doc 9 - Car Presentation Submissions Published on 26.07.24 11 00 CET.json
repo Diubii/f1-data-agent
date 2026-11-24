@@ -46,8 +46,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Revised floor edge wing with additional flap element added over forward section.",
           "description": "The additional floor edge flap element drops the local pressure behind the fence systems which in turn increases forward floor load.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 3,
@@ -55,8 +55,8 @@
           "reason": "Performance – Drag Reduction",
           "geometricDifferences": "Single element beam wing.",
           "description": "Single element, low camber beam wing designed to reduce local downforce and drag; suitable for high L/D track like Spa.",
-          "reasonCategory": "Performance – Drag Reduction",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag Reduction"
         },
         {
           "item": 4,
@@ -64,8 +64,8 @@
           "reason": "Circuit Specific – Balance Range",
           "geometricDifferences": "Low camber, small chord front wing flap.",
           "description": "Reduced chord and camber front wing flap element reduces local front wing load to allow a sensible car balance to be achieved when running low downforce rear wings (as Spa).",
-          "reasonCategory": "Circuit Specific – Balance Range",
-          "reasonDetail": null
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
         },
         {
           "item": 5,
@@ -73,8 +73,8 @@
           "reason": "Performance – Drag Reduction",
           "geometricDifferences": "Removed flap element from Halo fairing.",
           "description": "Removing the Halo fairing flap reduces local downwash which in turns reduces drag by altering the onset flow to the rear of the car.",
-          "reasonCategory": "Performance – Drag Reduction",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag Reduction"
         }
       ]
     },
@@ -217,7 +217,7 @@
           "component": "Mirror",
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "New wing mirror stay geometry.",
-          "description": "Together with the above mentioned sidepod and the engine cover update we reprofiled the mirror stays to achieve better flow control and flow quality towards the rear of the car ogether with the above mentioned sidepod and the engine",
+          "description": "Together with the above mentioned sidepod and the engine cover update we reprofiled the mirror stays to achieve better flow control and flow quality towards the rear of the car",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         }

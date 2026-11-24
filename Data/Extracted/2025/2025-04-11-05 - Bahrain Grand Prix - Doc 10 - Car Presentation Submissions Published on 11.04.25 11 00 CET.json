@@ -57,7 +57,9 @@
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "Reshaped front floor leading edge and tunnel expansion",
           "description": "Not event specific, this floor package features updated front floor / fences targeting an improvement of the losses travelling downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and vorticity shedding into the diffuser",
-          "sharedDescriptionWith": 1,
+          "mergedFrom": {
+            "description": 1
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -67,7 +69,9 @@
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "Extended front floor edge wing and reprofiling",
           "description": "Not event specific, this floor package features updated front floor / fences targeting an improvement of the losses travelling downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and vorticity shedding into the diffuser",
-          "sharedDescriptionWith": 1,
+          "mergedFrom": {
+            "description": 1
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -77,7 +81,9 @@
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "Redesigned diffuser expansion",
           "description": "Not event specific, this floor package features updated front floor / fences targeting an improvement of the losses travelling downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and vorticity shedding into the diffuser",
-          "sharedDescriptionWith": 1,
+          "mergedFrom": {
+            "description": 1
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },

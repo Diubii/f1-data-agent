@@ -17,21 +17,7 @@
       "teamNameAsPrinted": "ORACLE RED BULL RACING",
       "pages": [
         2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17
+        3
       ],
       "noUpdates": false,
       "updates": [
@@ -79,7 +65,19 @@
           "description": "Consequentially to the flap elements revision, the nosebox fairings were revised to meet and blend the nosebox junction. Camera stubs have been revised to be better suited to the local flow.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
-        },
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "MERCEDES-AMG PETRONAS F1 TEAM",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Floor Fences",
@@ -124,7 +122,19 @@
           "description": "Improved design of the internal duct feeding the front brake disc resulting in reduced pressure drop and increased mass flow.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Cooling Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Wing",
@@ -187,7 +197,19 @@
           "description": "Taking the benefits of the bodywork changes, rear suspension top wishbone fairing have been further developed, with positive interaction on rear wing and rear corner performance, resulting in a small load increase",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
-        },
+        }
+      ]
+    },
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "MCLAREN FORMULA 1 TEAM",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Wing",
@@ -205,13 +227,25 @@
           "description": "In conjuction with the more loaded Rear Wing Assembly, a new Beamwing has been designed, which supports to increase the overall efficiency of the assembly.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Drag Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "ASTON MARTIN ARAMCO FORMULA ONE TEAM",
+      "pages": [
+        10,
+        11
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Wing",
           "reason": "Performance - Local Load",
-          "geometricDifferences": "",
-          "description": "Central section of the wing has a revised front view The changes create a revised loading distribution on the lower surface of the wing to improve performance through the operating range. shape and incidence to the first element along with some changes to the slot gap separator arrangement.",
+          "geometricDifferences": "Central section of the wing has a revised front view shape and incidence to the first element along with some changes to the slot gap separator arrangement.",
+          "description": "The changes create a revised loading distribution on the lower surface of the wing to improve performance through the operating range.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         },
@@ -286,7 +320,18 @@
           "description": "The rear suspension and corner work together to improve the flow around the rear wheel to generate load and increase car performance",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
-        },
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT ALPINE F1 TEAM",
+      "pages": [
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Floor Edge",
@@ -295,7 +340,18 @@
           "description": "This reduces floor deflection at high-speed, which affects the flow around the rear tyres. This will be tested on one car on Friday",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "WILLIAMS RACING",
+      "pages": [
+        13
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Floor Body",
@@ -304,7 +360,28 @@
           "description": "The update only delivers a mass reduction, which is done without compromising the aerodynamic performance of the floor. Reduced weight improves the performance in all regards.",
           "reasonCategory": "Reliability",
           "reasonDetail": null
-        },
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "VISA CASH APP RB FORMULA ONE TEAM",
+      "pages": [
+        14
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "STAKE F1 TEAM KICK SAUBER",
+      "pages": [
+        15
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Floor Fences",
@@ -313,7 +390,19 @@
           "description": "The extension of the floor fences, as well the redefined surface in the front part, increases downforce and improves the aerodynamic efficiency of the package.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        16,
+        17
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Wing Endplate",

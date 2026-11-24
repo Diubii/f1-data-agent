@@ -16,19 +16,19 @@
       "teamLabel": "Red Bull Racing",
       "teamNameAsPrinted": "ORACLE RED BULL RACING",
       "pages": [
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12
+        2
       ],
       "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "MERCEDES-AMG PETRONAS FORMULA ONE TEAM",
+      "pages": [
+        3
+      ],
+      "noUpdates": false,
       "updates": [
         {
           "item": 1,
@@ -38,7 +38,18 @@
           "description": "Reducing the beam wing element camber reduces load both locally and on the floor, resulting in less downforce and drag.",
           "reasonCategory": "Performance",
           "reasonDetail": "Drag reduction"
-        },
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI",
+      "pages": [
+        4
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Cooling Louvres",
@@ -47,7 +58,19 @@
           "description": "In anticipation of possible high ambient temperatures over the race week-end in Austria, an extra louvre option has be defined on the engine cover, increasing mass flow rate capacity but at an expense of aerodynamic efficiency",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Cooling Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "MCLAREN FORMULA 1 TEAM",
+      "pages": [
+        5,
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Wing",
@@ -65,7 +88,48 @@
           "description": "The new Front Suspension is designed around the new Front Wing geometry aimed at maximising the improved flow characteristics introduced with it.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "ASTON MARTIN ARAMCO FORMULA ONE TEAM",
+      "pages": [
+        7
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT ALPINE F1 TEAM",
+      "pages": [
+        8
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "WILLIAMS RACING",
+      "pages": [
+        9
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "VISA CASH APP RB FORMULA ONE TEAM",
+      "pages": [
+        10
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Corner",
@@ -74,7 +138,18 @@
           "description": "The winglets on the rear brake drum face generate load and help manage the flow at the back of the car. This update improves the performance of the flow conditioning elements.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "STAKE F1 TEAM KICK SAUBER",
+      "pages": [
+        11
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Beam Wing",
@@ -85,6 +160,16 @@
           "reasonDetail": "Drag reduction"
         }
       ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        12
+      ],
+      "noUpdates": true,
+      "updates": []
     }
   ]
 }

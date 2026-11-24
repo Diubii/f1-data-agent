@@ -17,24 +17,7 @@
       "teamNameAsPrinted": "ORACLE RED BULL RACING",
       "pages": [
         2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19,
-        20
+        3
       ],
       "noUpdates": false,
       "updates": [
@@ -73,7 +56,19 @@
           "description": "The lock requirement for Monaco necessitates a small notch in the upper front wishbone fairing.",
           "reasonCategory": "Reliability",
           "reasonDetail": null
-        },
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "MERCEDES-AMG PETRONAS FORMULA ONE TEAM",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Wing",
@@ -109,7 +104,18 @@
           "description": "Increasing inboard flap chord has increased the balance range of the front wing; redistribution of the outboard element chord has altered tip vorticity and improved tyre wake control.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI",
+      "pages": [
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Wing",
@@ -118,7 +124,19 @@
           "description": "Introduction of more loaded Top and Lower Rear Wing main and flap profiles. This update is track specific, with the aim to cover the low aerodynamic efficiency requirements of the Monaco street circuit.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Drag Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "MCLAREN FORMULA 1 TEAM",
+      "pages": [
+        7,
+        8
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Wing",
@@ -136,7 +154,19 @@
           "description": "In conjuction with the more loaded Rear Wing Assembly, a new Beamwing has been designed, which supports to increase the overall efficiency of the assembly.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Drag Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "ASTON MARTIN ARAMCO FORMULA ONE TEAM",
+      "pages": [
+        9,
+        10
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Wing",
@@ -154,7 +184,19 @@
           "description": "The more aggressive wing increases local suction for increased loads, and is acceptable due to the lower efficiency of this circuit geometry.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
-        },
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT ALPINE F1 TEAM",
+      "pages": [
+        11,
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Wing",
@@ -199,7 +241,19 @@
           "description": "To provide a more outwashing flow out of the cockpit which aims to improve the flow to the rear wing and rear beam wing assembly.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "WILLIAMS RACING",
+      "pages": [
+        13,
+        14
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Wing",
@@ -226,7 +280,19 @@
           "description": "The larger duct exit draws more air flow through the duct to increase the cooling of the front brake and caliper assembly. The internal duct distributes the cooling flow to the disc and caliper.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Cooling Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "VISA CASH APP RB FORMULA ONE TEAM",
+      "pages": [
+        15,
+        16
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Suspension",
@@ -262,7 +328,19 @@
           "description": "As with the Upper Rear Wing, this makes use of the available height in the legality box to create a highly-loaded beam wing suitable for high- downforce circuits, whilst aerodynamically supporting the upper wing.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Drag Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "STAKE F1 TEAM KICK SAUBER",
+      "pages": [
+        17,
+        18
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Wing",
@@ -307,7 +385,19 @@
           "description": "The new front brake ducts answer Monaco's specific cooling needs, while also improving the overall aero flow from the front corners towards the rear of the car.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Cooling Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        19,
+        20
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Suspension",

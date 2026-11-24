@@ -136,10 +136,10 @@
           "item": 1,
           "component": "Rear Beam Wing",
           "reason": "Circuit specific – Drag Level",
-          "geometricDifferences": "",
-          "description": "A new main beam wing is available this weekend. It is a The new beam wing options, which have a larger area than larger span version of the wing raced in Melbourne. the previous version simply generate more load and drag There is also an optional forward lower wing that can from rear wing assembly. This gives an efficient increase in accompany this main beam wing. load at medium-high downforce circuits.",
-          "reasonCategory": "Circuit specific – Drag Level",
-          "reasonDetail": null
+          "geometricDifferences": "A new main beam wing is available this weekend. It is a larger span version of the wing raced in Melbourne. There is also an optional forward lower wing that can accompany this main beam wing.",
+          "description": "The new beam wing options, which have a larger area than the previous version simply generate more load and drag from rear wing assembly. This gives an efficient increase in load at medium-high downforce circuits.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Level"
         }
       ]
     },

@@ -16,23 +16,20 @@
       "teamLabel": "Red Bull Racing",
       "teamNameAsPrinted": "ORACLE RED BULL RACING",
       "pages": [
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16
+        2
       ],
       "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "MERCEDES-AMG PETRONAS F1 TEAM",
+      "pages": [
+        3,
+        4
+      ],
+      "noUpdates": false,
       "updates": [
         {
           "item": 1,
@@ -42,7 +39,49 @@
           "description": "Generates small vortices, which help control the flow out of the cockpit, and in doing so improve flow to the rear wing assembly.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI",
+      "pages": [
+        5
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "MCLAREN FORMULA 1 TEAM",
+      "pages": [
+        6
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "ASTON MARTIN ARAMCO FORMULA ONE TEAM",
+      "pages": [
+        7
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT ALPINE F1 TEAM",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Floor Body",
@@ -69,7 +108,19 @@
           "description": "Different flow around the floor edge effecting performance further down the car.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "WILLIAMS RACING",
+      "pages": [
+        10,
+        11
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Halo",
@@ -78,7 +129,19 @@
           "description": "The new geoemtry cleans-up the flow around the HALO and better controls the losses from the cockpit opening. This helps improve the flow to the rear wing and beam wing and gives a small increase in aerodynamic efficiency.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "VISA CASH APP RB FORMULA ONE TEAM",
+      "pages": [
+        12,
+        13
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Headrest",
@@ -87,55 +150,73 @@
           "description": "Airflow separation behind the driver's helmet is reduced, improving the flow quality downstream.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "STAKE F1 TEAM KICK SAUBER",
+      "pages": [
+        14
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        15,
+        16
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
-          "component": "Floor Fences Conditioning Performance - Local",
-          "reason": "Improved alignment of the front floor fences",
-          "geometricDifferences": "combination with the new floor later edge, resulting in more downforce. This new geometry is designed to work in combination",
-          "description": "",
-          "reasonCategory": "Improved alignment of the front floor fences",
-          "reasonDetail": null
+          "component": "Floor Fences",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Improved alignment of the front floor fences",
+          "description": "The new layout improves floor extraction and works in combination with the new floor later edge, resulting in more downforce.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 2,
-          "component": "Floor Edge Load Coke/Engine Performance - Drag",
-          "reason": "Re-alignment of the floor edge devices",
-          "geometricDifferences": "with the new front floor fences, with the aim to improve drivability. This configuration allows improved performance all",
-          "description": "",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "Re-alignment of the floor edge devices",
-          "reasonDetail": null
+          "component": "Floor Edge",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Re-alignment of the floor edge devices",
+          "description": "This new geometry is designed to work in combination with the new front floor fences, with the aim to improve drivability.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 3,
-          "component": "Cover reduction Performance - Flow",
-          "reason": "Slimmer centre exit with larger cooling louver layout",
-          "geometricDifferences": "over the cooling polar slope, as it reduces the lower energy flow impacting the rear end of the car. The incidence change on the rear corner elements",
-          "description": "",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "Slimmer centre exit with larger cooling louver layout",
-          "reasonDetail": null
+          "component": "Coke/Engine Cover",
+          "reason": "Performance - Drag reduction",
+          "geometricDifferences": "Slimmer centre exit with larger cooling louver layout",
+          "description": "This configuration allows improved performance all over the cooling polar slope, as it reduces the lower energy flow impacting the rear end of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag reduction"
         },
         {
           "item": 4,
-          "component": "Rear Corner Conditioning Performance - Flow",
-          "reason": "Rear Corner devices incidence change",
-          "geometricDifferences": "improves the local flow features, resulting in an increase in local load. The new design shrinks the frontal size of the Mirror",
-          "description": "",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "Rear Corner devices incidence change",
-          "reasonDetail": null
+          "component": "Rear Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Rear Corner devices incidence change",
+          "description": "The incidence change on the rear corner elements improves the local flow features, resulting in an increase in local load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 12,
-          "component": "Mirror Conditioning",
-          "reason": "Slimmer Mirror housing",
-          "geometricDifferences": "and therefore reduces its wake, minimizing the impact on the rear of the car.",
-          "description": "",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "Slimmer Mirror housing",
-          "reasonDetail": null
+          "component": "Mirror",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Slimmer Mirror housing",
+          "description": "The new design shrinks the frontal size of the Mirror and therefore reduces its wake, minimizing the impact on the rear of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     }

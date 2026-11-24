@@ -111,7 +111,9 @@
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "Front wing endplate and footplate adjusted to accommodate the above. Footplate stakes added. Diveplane camber adjusted.",
           "description": "Running the front wing elements into the footplate, and adding strakes, results in more robust flow structures, improving flow to the rear of the car and gaining downforce.",
-          "sharedDescriptionWith": 1,
+          "mergedFrom": {
+            "description": 1
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -139,8 +141,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Reprofiled elements",
           "description": "Reprofiled elements to improve local pressure distribution and reduce separations at the extremes of the operating envelope, resulting in increased local load.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 6,
@@ -157,8 +159,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Reprofiled diffuser roof",
           "description": "By reprofiling the diffuser roof and sidewall we improve the surface flow quality throughout the operating envelope and generate more local load.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 8,
@@ -166,8 +168,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Rear winglet span and position redistribution",
           "description": "Chord and position of the rear caketin winglets re-optimised to improve local flow control and performance of the diffuser.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -205,8 +207,8 @@
           "reason": "Performance – Local load",
           "geometricDifferences": "Bib edge trim and revised forward floor devices",
           "description": "To further optimise both the bib and forward floor devices, the former has a trim applied and the latter mildly increased camber resulting in the local load increasing",
-          "reasonCategory": "Performance – Local load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
         },
         {
           "item": 4,
@@ -263,8 +265,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "A repositioned exhaust tailpipe",
           "description": "Following on from an update introduced at the previous Miami GP, a further step on the exhaust system will be evaluated which offers an improved coupling with the surrounding aerodynamic components.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -293,8 +295,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Reprofiled Rear Corner devices",
           "description": "Working in conjunction with the floor update, the changes to the rear corner devices improve the flow management at the back of the car.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 3,
@@ -302,8 +304,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Profile and incidence modifications",
           "description": "Supporting the changes made to the floor and around the exhaust, the Beam Wing changes help extract additional load from the rear wing assembly.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 4,
@@ -311,8 +313,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Reprofiled tailpipe bracket",
           "description": "The tailpipe bracket update improves the flow management around the centreline of the car as part of the surrounding changes on the Beam Wing and floor.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },
@@ -339,47 +341,50 @@
         {
           "item": 1,
           "component": "Sidepod Inlet",
-          "reason": "Sidepod Inlet",
-          "geometricDifferences": "Performance - Flow Conditioning",
-          "description": "Performance - Revised Sidepod Inlet Revised Sidepod Inlet The revised bodywork enables a more pronounced Flow Conditioning undercut along the lower surfaces, which, combined with increased top‑surface downwash,",
-          "reasonCategory": "Sidepod Inlet",
-          "reasonDetail": null
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Revised Sidepod Inlet",
+          "description": "The revised bodywork enables a more pronounced undercut along the lower surfaces, which, combined with increased top‑surface downwash, channels higher‑energy airflow towards the rear of the car, allowing the bespoke floor design to operate more efficiently.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 2,
           "component": "Coke/Engine Cover",
-          "reason": "",
-          "geometricDifferences": "Performance - Flow Conditioning",
-          "description": "Undercut and top downwash channels higher‑energy airflow towards the rear of the car, allowing the bespoke floor design to operate more efficiently.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Undercut and top downwash",
+          "description": "The revised bodywork enables a more pronounced undercut along the lower surfaces, which, combined with increased top‑surface downwash, channels higher‑energy airflow towards the rear of the car, allowing the bespoke floor design to operate more efficiently.",
+          "mergedFrom": {
+            "description": 1
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 3,
           "component": "Floor Body",
-          "reason": "",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Revised floor geometry, with new floor board, new floor edge splits and a more aggressive diffuser promoting up- and side-wash The new floor was developed in conjunction with the updated bodywork. Its geometries are optimised to guide higher‑energy airflow through the floor volume, enhancing mass flow and stability, and promoting more efficient extraction and overall load generation.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised floor geometry, with new floor board, new floor edge splits and a more aggressive diffuser promoting up- and side-wash",
+          "description": "The new floor was developed in conjunction with the updated bodywork. Its geometries are optimised to guide higher‑energy airflow through the floor volume, enhancing mass flow and stability, and promoting more efficient extraction and overall load generation.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 4,
           "component": "Rear Suspension",
-          "reason": "",
-          "geometricDifferences": "Performance - Flow Conditioning",
-          "description": "Optimized suspension faring design The updated floor and bodywork required a realignment of the suspension fairings, enabling improved flow conditioning in this region and extracting additional performance from the overall package.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Optimized suspension faring design",
+          "description": "The updated floor and bodywork required a realignment of the suspension fairings, enabling improved flow conditioning in this region and extracting additional performance from the overall package.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 5,
           "component": "Rear Corner",
-          "reason": "",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Revised winglet geometry on the inboard drum face The modified incoming flow field required a realignment of the inboard drum devices to maintain their aerodynamic effectiveness and ensure consistent performance within the updated overall flow conditions.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised winglet geometry on the inboard drum face",
+          "description": "The modified incoming flow field required a realignment of the inboard drum devices to maintain their aerodynamic effectiveness and ensure consistent performance within the updated overall flow conditions.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -408,8 +413,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Updated diffuser.",
           "description": "Diffuser geometry update with a further evolution of its shape aiming to increase aero load efficiently at the rear end.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 3,
@@ -417,8 +422,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "New sidepod louvres.",
           "description": "For this event new sidepod louvres are available to allow fitting more efficient cooling options.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 4,
@@ -486,8 +491,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Revised Diffuser winglet lower trim and hanger details",
           "description": "A lower edge trim has been applied to the Diffuser winglet cascade, and the hanger detail has been revised to increase local aerodynamic load at the rear of the car",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     }

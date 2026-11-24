@@ -153,38 +153,44 @@
         {
           "item": 1,
           "component": "Floor Body",
-          "reason": "Floor Body",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Performance - Expansion rate changed on main floor Expansion rate changed on main floor The updated floor geometry enhances underfloor flow management, increasing ground effect efficiency during lateral load conditions. This results in improved cornering stability, higher mid-corner speeds, and greater driver confidence through more consistent aerodynamic behaviour. Local Load",
-          "reasonCategory": "Floor Body",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Expansion rate changed on main floor",
+          "description": "The updated floor geometry enhances underfloor flow management, increasing ground effect efficiency during lateral load conditions. This results in improved cornering stability, higher mid-corner speeds, and greater driver confidence through more consistent aerodynamic behaviour.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 2,
           "component": "Floor Fences",
-          "reason": "",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Fences re-aligned",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Fences re-aligned",
+          "description": "The updated floor geometry enhances underfloor flow management, increasing ground effect efficiency during lateral load conditions. This results in improved cornering stability, higher mid-corner speeds, and greater driver confidence through more consistent aerodynamic behaviour.",
+          "mergedFrom": {
+            "description": 1
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 3,
           "component": "Floor Edge",
-          "reason": "",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Smaller Floor edge wing",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Smaller Floor edge wing",
+          "description": "The updated floor geometry enhances underfloor flow management, increasing ground effect efficiency during lateral load conditions. This results in improved cornering stability, higher mid-corner speeds, and greater driver confidence through more consistent aerodynamic behaviour.",
+          "mergedFrom": {
+            "description": 1
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 4,
           "component": "Sidepod Inlet",
-          "reason": "",
-          "geometricDifferences": "Performance - Flow Conditioning",
-          "description": "Profiled Sidepod Inlet geometry and Mirror update The revised sidepod inlet improves local flow alignment, enabling cleaner airflow delivery to the rear of the car, hence improving overall car performance.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Profiled Sidepod Inlet geometry and Mirror update",
+          "description": "The revised sidepod inlet improves local flow alignment, enabling cleaner airflow delivery to the rear of the car, hence improving overall car performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },
@@ -223,8 +229,8 @@
           "item": 1,
           "component": "Floor Fences",
           "reason": "Performance - Flow Conditioning",
-          "geometricDifferences": "",
-          "description": "The inboard floor fence geometry has been revised This revised geometry is designed to improve the flow distribution through the fence system, with the intention of improving the downstream car performance. around the leading edge. The leading edge is located further inboard than the baseline and the geometry has more 3D curvature as it blends back to the original fence profile.",
+          "geometricDifferences": "The inboard floor fence geometry has been revised around the leading edge. The leading edge is located further inboard than the baseline and the geometry has more 3D curvature as it blends back to the original fence profile.",
+          "description": "This revised geometry is designed to improve the flow distribution through the fence system, with the intention of improving the downstream car performance.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         }

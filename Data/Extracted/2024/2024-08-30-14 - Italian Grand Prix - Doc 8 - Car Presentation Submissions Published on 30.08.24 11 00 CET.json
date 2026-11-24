@@ -124,7 +124,9 @@
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "Reshaped boat and tunnel expansion",
           "description": "Not event specific, this update features updated front floor fences targeting an improvement of the losses travelling downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and vortex shedding into the diffuser, which also receives the benefit of the deeper undercut.",
-          "sharedDescriptionWith": 4,
+          "mergedFrom": {
+            "description": 4
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -134,7 +136,9 @@
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "Reshaped floor edge and introduction of a cutout in plan view",
           "description": "Not event specific, this update features updated front floor fences targeting an improvement of the losses travelling downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and vortex shedding into the diffuser, which also receives the benefit of the deeper undercut.",
-          "sharedDescriptionWith": 4,
+          "mergedFrom": {
+            "description": 4
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -144,7 +148,9 @@
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "Redesigned boat keel and diffuser expansion",
           "description": "Not event specific, this update features updated front floor fences targeting an improvement of the losses travelling downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and vortex shedding into the diffuser, which also receives the benefit of the deeper undercut.",
-          "sharedDescriptionWith": 4,
+          "mergedFrom": {
+            "description": 4
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -154,7 +160,9 @@
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "Deeper undercut",
           "description": "Not event specific, this update features updated front floor fences targeting an improvement of the losses travelling downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and vortex shedding into the diffuser, which also receives the benefit of the deeper undercut.",
-          "sharedDescriptionWith": 4,
+          "mergedFrom": {
+            "description": 4
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -280,30 +288,30 @@
       "updates": [
         {
           "item": 1,
-          "component": "",
-          "reason": "Front Wing Endplate",
-          "geometricDifferences": "",
-          "description": "Circuit specific - Drag Range Part of the trailing edge of the front wing This reduces drag but also affects the local load and the endplate is removed and the dive plane is flow structures from the front wing endplate. In Monza, reoriented. this is an efficient way of improving lap time.",
-          "reasonCategory": "Front Wing Endplate",
-          "reasonDetail": null
+          "component": "Front Wing Endplate",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Part of the trailing edge of the front wing endplate is removed and the dive plane is reoriented.",
+          "description": "This reduces drag but also affects the local load and the flow structures from the front wing endplate. In Monza, this is an efficient way of improving lap time.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
         },
         {
           "item": 2,
           "component": "Front Wing",
-          "reason": "",
-          "geometricDifferences": "",
-          "description": "Circuit specific – Balance Range A smaller and reprofiled rearward flap for the front wing is available This revised geometry helps reduce local load on the front wing to provide the total front load required to balance the small rear wings that are used at this circuit.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Circuit specific – Balance Range",
+          "geometricDifferences": "A smaller and reprofiled rearward flap for the front wing is available",
+          "description": "This revised geometry helps reduce local load on the front wing to provide the total front load required to balance the small rear wings that are used at this circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
         },
         {
           "item": 3,
           "component": "Rear Wing",
-          "reason": "",
-          "geometricDifferences": "",
-          "description": "Circuit specific - Drag Range An optional trim is available to the rear wing upper flap. This reduces the chord length of the flap. This optional trim will be used depending on how we want to balance downforce and drag during the weekend. This trim simply reduces the area of the rear wing and therefore provides less downforce and less drag, which may be efficient for Monza",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "An optional trim is available to the rear wing upper flap. This reduces the chord length of the flap.",
+          "description": "This optional trim will be used depending on how we want to balance downforce and drag during the weekend. This trim simply reduces the area of the rear wing and therefore provides less downforce and less drag, which may be efficient for Monza",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
         }
       ]
     },

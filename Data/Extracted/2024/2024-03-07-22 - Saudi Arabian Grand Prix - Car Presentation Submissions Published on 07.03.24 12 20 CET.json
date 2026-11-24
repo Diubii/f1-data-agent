@@ -17,22 +17,7 @@
       "teamNameAsPrinted": "ORACLE RED BULL RACING",
       "pages": [
         2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18
+        3
       ],
       "noUpdates": false,
       "updates": [
@@ -62,7 +47,19 @@
           "description": "Again aimed at a lower drag level for a given air speed as expalined above.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Drag Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "MERCEDES-AMG PETRONAS F1 TEAM",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Corner",
@@ -71,7 +68,19 @@
           "description": "Reduced loading on the forward element, which leads to improved robustness of the lower deflector throughout the ride height range.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
-        },
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Wing",
@@ -89,7 +98,19 @@
           "description": "As for the top Rear Wing update, these modulations are targetting the optimum aerodynamic efficiency around Jeddah circuit layout peculiarities",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Drag Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "MCLAREN F1 TEAM",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Wing",
@@ -107,13 +128,25 @@
           "description": "This new Beamwing Geometry features a new upper and lower element, which, as a result of the interaction with the upper Rear Wing assembly, leads to an efficient reduction of Downforce and Drag.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Drag Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "ASTON MARTIN ARAMCO COGNIZANT F1 TEAM",
+      "pages": [
+        10,
+        11
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Corner",
           "reason": "Performance - Flow Conditioning",
-          "geometricDifferences": "",
-          "description": "Revised scoop shape with inlet and exit changes. The geometry modifies the flow around the tyre Also incorporates modified stays to the rear and improves the wake shape to reduce the effect deflector. on the parts of the car downstream.",
+          "geometricDifferences": "Revised scoop shape with inlet and exit changes. Also incorporates modified stays to the rear deflector.",
+          "description": "The geometry modifies the flow around the tyre and improves the wake shape to reduce the effect on the parts of the car downstream.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -125,7 +158,29 @@
           "description": "Part of standard development to provide a wing with less load and hence drag to suit the characteristics of this circuit.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Drag Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT ALPINE F1 TEAM",
+      "pages": [
+        12
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "WILLIAMS RACING",
+      "pages": [
+        13,
+        14
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Beam Wing",
@@ -143,7 +198,19 @@
           "description": "The smaller duct exit limits the cooling flow rate through the front brake system. This adjusts the brake temperatures into a range that suits the Jeddah circuit.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Cooling Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "VISA CASH APP RB F1 TEAM",
+      "pages": [
+        15,
+        16
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Coke/Engine Cover",
@@ -181,6 +248,26 @@
           "reasonDetail": "Drag Range"
         }
       ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "STAKE F1 TEAM KICK SAUBER",
+      "pages": [
+        17
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        18
+      ],
+      "noUpdates": true,
+      "updates": []
     }
   ]
 }

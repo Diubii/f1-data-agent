@@ -111,8 +111,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Increased front drum lip chord",
           "description": "Increased front drum lip chord, reduces local losses and improves flow to the rear of the car increasing rear downforce.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },
@@ -177,7 +177,7 @@
           "component": "Rear Corner",
           "reason": "Performance - Local Load",
           "geometricDifferences": "Revised wheel bodywork inboard geometry and suspension farings",
-          "description": "The inboard rear suspension shrouds have been blended to the new engine cover and quarter panels to maintain efficiency. Rear wheel bodywork has subtle geometric revisions to incorporate",
+          "description": "The inboard rear suspension shrouds have been blended to the new engine cover and quarter panels to maintain efficiency. Rear wheel bodywork has subtle geometric revisions to incorporate further optimisation of both brake cooling and local flow for more load.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         },
@@ -218,7 +218,9 @@
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "Detailed development of front deflector upper and lower edges, addition of rear deflector lip",
           "description": "Front wing endplate and front corner updates are working hand-in-hand, focusing on flow feature stability and front wheel wake management throughout the entire car operating envelope",
-          "sharedDescriptionWith": 1,
+          "mergedFrom": {
+            "description": 1
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -255,7 +257,9 @@
           "reason": "Performance - Local Load",
           "geometricDifferences": "Central boat and diffuser expansion reprofiling, diffuser fence shedding edge detailing, trailing edge vertical flap addition and inboard lip detail",
           "description": "Working together with the front floor update, the rear part of the floor and diffuser have been developed focusing on load increase across the full operating window. In addition, the rear trackrod fairing update together with the rear tail devices provides a favourable pressure gradient for the diffuser, in an efficient manner",
-          "sharedDescriptionWith": 5,
+          "mergedFrom": {
+            "description": 5
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         },
@@ -265,7 +269,9 @@
           "reason": "Performance - Local Load",
           "geometricDifferences": "Rear trackrod fairing reprofiling",
           "description": "Working together with the front floor update, the rear part of the floor and diffuser have been developed focusing on load increase across the full operating window. In addition, the rear trackrod fairing update together with the rear tail devices provides a favourable pressure gradient for the diffuser, in an efficient manner",
-          "sharedDescriptionWith": 5,
+          "mergedFrom": {
+            "description": 5
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         },
@@ -284,7 +290,9 @@
           "reason": "Performance - Local Load",
           "geometricDifferences": "Revised tail devices and profiles",
           "description": "See above",
-          "sharedDescriptionWith": 8,
+          "mergedFrom": {
+            "description": 8
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         },
@@ -303,7 +311,9 @@
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "Addition of upwashing volumes, upper endplate detailing",
           "description": "This iteration of rear wing development has been focused on increasing load in cornering mode in a robust way, whilst maximizing aerodynamic drag shedding in straight mode",
-          "sharedDescriptionWith": 10,
+          "mergedFrom": {
+            "description": 10
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         }
@@ -325,8 +335,8 @@
           "reason": "Performance – General floor aerodynamic performance",
           "geometricDifferences": "The floor has refined contours, local thickness changes, and updated edge and interface details in the forward, mid and edge regions to suit the new layout.",
           "description": "Improves floor airflow across conditions. Refined surfaces reduce sensitivity to setup, providing more repeatable aerodynamic load over a wider operating window.",
-          "reasonCategory": "Performance – General floor aerodynamic performance",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "General floor aerodynamic performance"
         },
         {
           "item": 2,
@@ -334,8 +344,8 @@
           "reason": "Performance – Cooling capability & mid-body flow",
           "geometricDifferences": "The inlet lips, internal transitions and outer surfaces are reshaped with revised radii and fillets to match the new packaging.",
           "description": "Extends usable cooling range while cleaning mid-body flow. Reshaped inlet lips, internal transitions and outer surfaces improve local flow quality and maintain cooling margin across ambient and track conditions.",
-          "reasonCategory": "Performance – Cooling capability & mid-body flow",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Cooling capability & mid-body flow"
         },
         {
           "item": 3,
@@ -343,8 +353,8 @@
           "reason": "Performance – Rear flow delivery & cooling integration",
           "geometricDifferences": "The engine cover, coke region and rear/upper cooling exits have revised surfaces, local fairings and openings to suit updated internal routing.",
           "description": "Improves rear flow delivery while satisfying heat-rejection needs. Updated cover, coke and exit geometry improves extraction and reduces disruption, giving more consistent rear flow versus cooling demand.",
-          "reasonCategory": "Performance – Rear flow delivery & cooling integration",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Rear flow delivery & cooling integration"
         },
         {
           "item": 4,
@@ -352,8 +362,8 @@
           "reason": "Performance – Local flow conditioning",
           "geometricDifferences": "The mirror bodies, fillets and cut-backs are reshaped and repositioned to match the new hardpoints.",
           "description": "Provides local flow conditioning around the cockpit. Mirror reshape and reposition guide flow down the cockpit side, improving conditions for downstream bodywork.",
-          "reasonCategory": "Performance – Local flow conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local flow conditioning"
         },
         {
           "item": 5,
@@ -361,8 +371,8 @@
           "reason": "Performance – Rear flow",
           "geometricDifferences": "A new profiled bracket is added behind the tailpipe within the allowed volume, shaped to the new layout.",
           "description": "Improves tail-region integration. Profiled bracket manages wake behind the tailpipe, reducing local separation and supporting more stable rear-end flow behaviour across conditions.",
-          "reasonCategory": "Performance – Rear flow",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Rear flow"
         },
         {
           "item": 6,
@@ -370,8 +380,8 @@
           "reason": "Performance – Rear flow & integration",
           "geometricDifferences": "Fairings around the rear impact structure are revised with new local profiles, junctions and trailing-edge positions to suit surrounding hardware.",
           "description": "Cleans flow around the rear impact structure. Revised fairings, junctions and trailing edges improve integration with local hardware, reducing losses and stabilising the rear flow field.",
-          "reasonCategory": "Performance – Rear flow & integration",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Rear flow & integration"
         },
         {
           "item": 7,
@@ -379,8 +389,8 @@
           "reason": "Performance – Rear flow & integration",
           "geometricDifferences": "Local profiles and junction details around the brace interfaces are updated, with new cut-lines and trailing-edge positions aligned to the new packaging.",
           "description": "Updated rear wing brace fairings and cut-lines improve flow interaction with nearby elements, providing cleaner handover and more consistent rear airflow behaviour across conditions.",
-          "reasonCategory": "Performance – Rear flow & integration",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Rear flow & integration"
         }
       ]
     },
@@ -400,8 +410,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Profile modification to brake duct furniture.",
           "description": "The winglet geometry changes help improve the flow management at the back of the car and around the rear tyre.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 2,
@@ -409,8 +419,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Aero profile geometry changes to suit the rear corner update.",
           "description": "The profile changes on the suspension legs work together with the changes made to the brake duct winglets, to manage flow around the tyre.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 3,
@@ -418,8 +428,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Revised slot geometry around the rearward floor edge.",
           "description": "The updated floor geometry helps provide cleaner flow around the tyre contact patch, which leads to an overall increase in floor performance.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 4,
@@ -427,8 +437,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "New mainplane & flap aerofoil profiles",
           "description": "Downforce generated by the rear wing is increased through camber & incidence changes, at an efficient level for the circuit.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 5,
@@ -436,8 +446,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Camber distribution changes across endplate.",
           "description": "This endplate works in conjunction with the changes to the rear wing to enhance the airflow between them, allowing the rear wing work effectively.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 6,
@@ -473,11 +483,11 @@
         {
           "item": 1,
           "component": "Diffuser",
-          "reason": "Diffuser",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Performance - Device added on Floor Winglet Device added on Floor Winglet The additional device on the Floor Winglet results in Local Load an increase in local aerodynamic downforce by modifying the pressure distribution and flow behaviour around the element.",
-          "reasonCategory": "Diffuser",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Device added on Floor Winglet",
+          "description": "The additional device on the Floor Winglet results in an increase in local aerodynamic downforce by modifying the pressure distribution and flow behaviour around the element.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -497,8 +507,8 @@
           "reason": "Performance – Flow Conditions",
           "geometricDifferences": "New front brake duct and suspension legs covers",
           "description": "A revised brake duct and suspension at the front of the car to improve flow conditions and subsequent overall performance.",
-          "reasonCategory": "Performance – Flow Conditions",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditions"
         },
         {
           "item": 2,
@@ -506,8 +516,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "New floor edge and diffuser shape including the diffuser winglet",
           "description": "The rear floor edge and diffuser were developed to provide an increase of efficient aero load at the rear car.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -594,8 +604,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Updated End Plate Body and reprofiled Footplate geometry",
           "description": "Enhanced flow conditioning to the rear of the car to reduce overall sensitivity to ride height changes and improve rear load",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 2,
@@ -603,8 +613,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Updated Front Wing Flap profiles",
           "description": "Revised Front Wing Flap profiles to reduce aerodynamic losses while also enhancing the consistency and quality of airflow directed toward the rear of the car",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 3,
@@ -612,8 +622,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Movement and profile change of stay",
           "description": "Improves the onset flow and therefore aerodynamic load at the rear of the car, whilst the reprofiled leading edge also increases structural integrity",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 4,
@@ -621,8 +631,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Reprofiled forward board with updated top edge and winglet details",
           "description": "Forward floor changes increase aerodynamic load at the rear of the floor and diffuser with improved ride height characteristics and sensitivities",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 5,
@@ -630,8 +640,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Local changes to floor rear corner and addition of top surface strake",
           "description": "Local surface and feature changes in the rear floor region ahead of the rear tyre to increase local floor loading and therefore overall aerodynamic load at the rear of the car",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 6,
@@ -639,8 +649,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Cascade winglet trailing edge detail changes, reprofiled fences and updated Diffuser shoulder geometry",
           "description": "Updated Diffuser geometry to increase rear floor load and consequently overall aerodynamic load at the rear of the car, whilst improving sensitivity to ride heights",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 7,
@@ -648,8 +658,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Reprofiled Rear Suspension fairings",
           "description": "Updated rear suspension to improve local flow quality, increase aerodynamic stability and consequently increase potential for further rear car development",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 8,
@@ -657,8 +667,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Updated Deflector and Stay, reprofiled Lip and Rear Vanes",
           "description": "Local surface changes including updated PDC geometry to increase local load whilst also improving flow quality for increased aerodynamic stability",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 9,
@@ -666,8 +676,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Updated and repositioned Exhaust Tailpipe Bracket",
           "description": "Revised Exhaust Tailpipe Bracket geometry to generate local aerodynamic load and consequently improve the characteristics of load at the rear of the car",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     }

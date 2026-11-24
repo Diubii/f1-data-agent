@@ -55,9 +55,12 @@
           "item": 2,
           "component": "Rear Corner",
           "reason": "Performance - Local Load",
-          "geometricDifferences": "",
+          "geometricDifferences": "Updated Rear Suspension geometry and rear corner winglet elements",
+          "mergedFrom": {
+            "geometricDifferences": 1,
+            "description": 1
+          },
           "description": "This revision of the rear suspension geometry triggered a re-optimisation of wishbone fairings as well as lower and upper winglet cascades, with the aim to maximize aerodynamic efficiency",
-          "sharedDescriptionWith": 1,
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         },
@@ -145,8 +148,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Increased chord of endplate second element.",
           "description": "Increasing the chord on the front wing second element local to the endplate (and reducing the forward element chord), redistributes the tip vorticity and improves tyre squirt and lower wake control.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 2,
@@ -154,8 +157,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Drum lip moved inboard.",
           "description": "Moving the drum lip inboard increases vorticity shed off the top edge resulting in more outwash and improved rear tyre upper wake control.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -232,8 +235,8 @@
           "reason": "Circuit specific – Drag range",
           "geometricDifferences": "Low downforce top rear wing",
           "description": "The top rear wing has been redesigned and is less loaded. This reduces the drag efficiently and is an option for the upcoming tracks.",
-          "reasonCategory": "Circuit specific – Drag range",
-          "reasonDetail": null
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag range"
         },
         {
           "item": 2,
@@ -241,8 +244,8 @@
           "reason": "Circuit specific – Drag range",
           "geometricDifferences": "Low downforce rear beam wing",
           "description": "The beam wing has also been updated to offer an efficient alternative rear wing assembly, suitable for high efficiency tracks.",
-          "reasonCategory": "Circuit specific – Drag range",
-          "reasonDetail": null
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag range"
         }
       ]
     },
@@ -281,8 +284,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "The geometry of the winglets on the rear corner has been updated.",
           "description": "The rear brake duct winglets have been modified in order to improve the flow conditioning around the rear of the car.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 3,
@@ -290,8 +293,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Diffuser geometry has been updated.",
           "description": "The shape of the diffuser has been revised in order to improve the flow conditioning around the rear of the car.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },

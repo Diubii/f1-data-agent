@@ -90,12 +90,16 @@
         {
           "item": 3,
           "component": "Beam Wing",
-          "reason": "",
-          "geometricDifferences": "",
+          "reason": "Circuit specific - Drag Range",
+          "mergedFrom": {
+            "reason": 2,
+            "geometricDifferences": 2,
+            "description": 2
+          },
+          "geometricDifferences": "Higher downforce top and lower rear wing profiles",
           "description": "This rear wing cluster is carried over from last season and adds up to the pool of available downforce levels. Currently not the prime choice, but covers possible lower grip conditions",
-          "sharedDescriptionWith": 2,
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
         }
       ]
     },
@@ -268,8 +272,8 @@
           "reason": "Performance – Local load",
           "geometricDifferences": "Reprofiled front wing and flap",
           "description": "The front wing has been redesigned to redistribute the load across its elements and offer local load gains across its operating range.",
-          "reasonCategory": "Performance – Local load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
         },
         {
           "item": 2,

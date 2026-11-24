@@ -131,12 +131,12 @@
       "updates": [
         {
           "item": 1,
-          "component": "",
-          "reason": "Coke/Engine Cover",
-          "geometricDifferences": "",
-          "description": "Circuit specific - Cooling Range Addition of a lip to the bodywork exit Consequence of the high cooling demand of the Mexico City track, the bodywork exit has been updated to increase the air flow through the coolers.",
-          "reasonCategory": "Coke/Engine Cover",
-          "reasonDetail": null
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Addition of a lip to the bodywork exit",
+          "description": "Consequence of the high cooling demand of the Mexico City track, the bodywork exit has been updated to increase the air flow through the coolers.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
         }
       ]
     },

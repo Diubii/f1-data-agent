@@ -90,11 +90,15 @@
         {
           "item": 2,
           "component": "Front Corner",
-          "reason": "",
-          "geometricDifferences": "",
+          "reason": "Circuit specific",
+          "mergedFrom": {
+            "reason": 1,
+            "geometricDifferences": 1,
+            "description": 1
+          },
+          "geometricDifferences": "Modification to trackrod / suspension fairings and FBD scoop clearance",
           "description": "Monaco specific front suspension and corner modifications to allow for greater single wheel angle necessary on this particular circuit layout",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "",
+          "reasonCategory": "Circuit specific",
           "reasonDetail": null
         },
         {
@@ -109,12 +113,16 @@
         {
           "item": 4,
           "component": "Rear Wing",
-          "reason": "",
-          "geometricDifferences": "",
+          "reason": "Circuit specific - Drag Range",
+          "mergedFrom": {
+            "reason": 3,
+            "geometricDifferences": 3,
+            "description": 3
+          },
+          "geometricDifferences": "Higher Downforce Top Rear Wing and Lower Rear Wing designs",
           "description": "Introduction of more loaded Top and Lower Rear Wing main and flap profiles, carried over from 2024. This is track specific, with the aim to cover the low aerodynamic efficiency requirements of the Monaco street circuit.",
-          "sharedDescriptionWith": 3,
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
         }
       ]
     },
@@ -222,8 +230,8 @@
           "reason": "Performance – Mechanical Setup",
           "geometricDifferences": "New trackrod fairing and supports to suit Monaco racetrack",
           "description": "This modification to the front suspension increases the road wheel angle. This modification is needed for the specific circuit characteristics.",
-          "reasonCategory": "Performance – Mechanical Setup",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Mechanical Setup"
         },
         {
           "item": 2,
@@ -300,8 +308,8 @@
           "reason": "Circuit specific – Mechanical Setup",
           "geometricDifferences": "The shape of the cooling exit duct and trackrod ends has been adjusted to increase clearance for high steer angles",
           "description": "The steering angle required at Monaco increases the clearance requirements between suspension & brake duct components. This update addresses these clearance issues with a minimal change on aerodynamic performance.",
-          "reasonCategory": "Circuit specific – Mechanical Setup",
-          "reasonDetail": null
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Mechanical Setup"
         },
         {
           "item": 2,
@@ -336,38 +344,38 @@
         {
           "item": 1,
           "component": "Rear Wing",
-          "reason": "Rear Wing",
-          "geometricDifferences": "Circuit specific - Drag Range",
-          "description": "Circuit specific - The rear wing for Monaco is a larger wing overall with a high angle of attack. It is the 2024 RWing that we ran in Monaco last year. The rear wing for Monaco is a larger wing overall with a The larger upper rear wing delivers more downforce and Drag Range high angle of attack. It is the 2024 RWing that we ran in drag than the medium downforce wing that we raced in, for Monaco last year. example, Imola. The increase in downforce and drag is achieved at an efficiency that is suitable to street circuits such as Monaco.",
-          "reasonCategory": "Rear Wing",
-          "reasonDetail": null
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "The rear wing for Monaco is a larger wing overall with a high angle of attack. It is the 2024 RWing that we ran in Monaco last year.",
+          "description": "The larger upper rear wing delivers more downforce and drag than the medium downforce wing that we raced in, for example, Imola. The increase in downforce and drag is achieved at an efficiency that is suitable to street circuits such as Monaco.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
         },
         {
           "item": 2,
           "component": "Beam Wing",
-          "reason": "",
-          "geometricDifferences": "Circuit specific - Drag Range",
-          "description": "The beam wing that compliments the high downforce The larger beam wings and pylon wing work together to generate more downforce and drag than the medium downforce versions. They also support the flow to the upper elements to ensure that they work efficiently and remain stable. The larger beam wings and pylon wing work together to upper rear wing is larger than the previous version. It is generate more downforce and drag than the medium also a 2024 geometry. There is also a Fwd RLW element downforce versions. They also support the flow to the upper that is also a 2024 component, which runs with this high elements to ensure that they work efficiently and remain downforce assembly. A small pylon wing completes this stable. rear wing assembly.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "The beam wing that compliments the high downforce upper rear wing is larger than the previous version. It is also a 2024 geometry. There is also a Fwd RLW element that is also a 2024 component, which runs with this high downforce assembly. A small pylon wing completes this rear wing assembly.",
+          "description": "The larger beam wings and pylon wing work together to generate more downforce and drag than the medium downforce versions. They also support the flow to the upper elements to ensure that they work efficiently and remain stable.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
         },
         {
           "item": 3,
           "component": "Front Suspension",
-          "reason": "",
-          "geometricDifferences": "Performance - Mechanical Setup",
-          "description": "There are some modifications to the front steering This minor mechanical adjustment allows a greater rotation of the road wheels for a given rotation of the steering wheel. This update provides the steering lock required to tackle the hairpin in Monaco. geometry that are Monaco specific. Although physically new parts for 2025, they mimic the changes that we routinely make for this circuit. The modifications permit additional steering at the road wheels. There are updated boot surfaces to accommodate the additional steering.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Mechanical Setup",
+          "geometricDifferences": "There are some modifications to the front steering geometry that are Monaco specific. Although physically new parts for 2025, they mimic the changes that we routinely make for this circuit. The modifications permit additional steering at the road wheels. There are updated boot surfaces to accommodate the additional steering.",
+          "description": "This minor mechanical adjustment allows a greater rotation of the road wheels for a given rotation of the steering wheel. This update provides the steering lock required to tackle the hairpin in Monaco.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Mechanical Setup"
         },
         {
           "item": 4,
           "component": "Front Corner",
-          "reason": "",
-          "geometricDifferences": "Circuit specific - Cooling Range",
-          "description": "There is a larger exit available for the front brake duct. This increases the brake disc/caliper cooling, which is appropriate for Monaco. The larger exit simply allows more air to flow through the brake duct assembly and therefore provides more cooling to the brake components. This effectively compensates for the lower straight-line speed in Monaco and the increased brake duty.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "There is a larger exit available for the front brake duct. This increases the brake disc/caliper cooling, which is appropriate for Monaco.",
+          "description": "The larger exit simply allows more air to flow through the brake duct assembly and therefore provides more cooling to the brake components. This effectively compensates for the lower straight-line speed in Monaco and the increased brake duty.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
         }
       ]
     },

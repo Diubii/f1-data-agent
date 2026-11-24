@@ -77,8 +77,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Reprofiled front wing flap.",
           "description": "The reprofiled front wing drops the local load to allow an appropriate car balance to be achieved for this circuit.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },

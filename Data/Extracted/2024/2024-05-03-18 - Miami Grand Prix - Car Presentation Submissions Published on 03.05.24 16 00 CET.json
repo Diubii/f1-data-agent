@@ -17,24 +17,7 @@
       "teamNameAsPrinted": "ORACLE RED BULL RACING",
       "pages": [
         2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19,
-        20
+        3
       ],
       "noUpdates": false,
       "updates": [
@@ -46,7 +29,19 @@
           "description": "Not pursued for aerodynamic reasons, but in order to save weight given adequate stiffness, one for the edge wing supports has been removed.",
           "reasonCategory": "Reliability",
           "reasonDetail": null
-        },
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "MERCEDES-AMG PETRONAS F1 TEAM",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Floor Body",
@@ -82,7 +77,30 @@
           "description": "Realignment of the track rod faring to the local flow, reducing the local pressure peak and improve flow to the rear of the car.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI",
+      "pages": [
+        6
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "MCLAREN FORMULA 1 TEAM",
+      "pages": [
+        7,
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Wing",
@@ -172,7 +190,19 @@
           "description": "A new, offloaded Beamwing has been designed, which trades loading between Beamwing and Rear Wing efficiently, suitable to the track characteristics.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Drag Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "ASTON MARTIN ARAMCO FORMULA ONE TEAM",
+      "pages": [
+        10,
+        11
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Wing",
@@ -217,16 +247,50 @@
           "description": "Captures external air and feed this through the chassis into the internal legbox to provide a cooling airflow over the driver.",
           "reasonCategory": "Driver Cooling",
           "reasonDetail": null
-        },
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT ALPINE F1 TEAM",
+      "pages": [
+        12
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "WILLIAMS RACING",
+      "pages": [
+        13,
+        14
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Wing",
           "reason": "Performance - Local Load",
-          "geometricDifferences": "",
-          "description": "There is a new option to trim the trailing edge of the These geometry options both reduce the local load rearward element of the front wing cascade. This produced by the front wing and are optional items simply makes the chord shorter. There is a further to tune the aerobalance of the car. They can be option to modify the upper surface of the same used independently or together, depending on the trailing edge region by fitting a small packer. load reduction required to balance the car.",
+          "geometricDifferences": "There is a new option to trim the trailing edge of the rearward element of the front wing cascade. This simply makes the chord shorter. There is a further option to modify the upper surface of the same trailing edge region by fitting a small packer.",
+          "description": "These geometry options both reduce the local load produced by the front wing and are optional items to tune the aerobalance of the car. They can be used independently or together, depending on the load reduction required to balance the car.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
-        },
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "VISA CASH APP RB FORMULA ONE TEAM",
+      "pages": [
+        15,
+        16
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Floor Body",
@@ -244,7 +308,19 @@
           "description": "Local flow quality around the diffuser inlet is improved, giving a local load increase and better flow quality in to the diffuser.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
-        },
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "STAKE F1 TEAM KICK SAUBER",
+      "pages": [
+        17,
+        18
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Wing",
@@ -262,7 +338,19 @@
           "description": "Working with the low-profile front wing flaps, this combination adapts the car to the low-drag requirements of this specific circuit, maximising the package's performance.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Balance Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        19,
+        20
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Floor Body",

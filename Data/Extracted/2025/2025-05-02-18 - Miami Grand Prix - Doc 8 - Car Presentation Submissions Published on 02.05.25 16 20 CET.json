@@ -77,8 +77,8 @@
           "reason": "Performance – local load/circuit specific",
           "geometricDifferences": "Camber change to flap.",
           "description": "A circuit specific flap update. Reduced camber aimed at reducing local downforce and drag along an efficiency slope appropriate for Miami.",
-          "reasonCategory": "Performance – local load/circuit specific",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "local load/circuit specific"
         }
       ]
     },
@@ -187,8 +187,8 @@
           "reason": "Circuit Specific – Drag Range",
           "geometricDifferences": "The new main beam wing element, which is an optional fit, has a shorter chord than the previous beam wing that ran with this main rear wing assembly.",
           "description": "The shorter chord beam wing works with the main rear wing assembly to efficiently reduce both downforce and drag. The use of this beam wing is a setup option that might be suitable for the layout of the Miami circuit.",
-          "reasonCategory": "Circuit Specific – Drag Range",
-          "reasonDetail": null
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
         }
       ]
     },

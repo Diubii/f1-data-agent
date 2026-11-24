@@ -138,7 +138,7 @@
       "pages": [
         10
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -203,11 +203,11 @@
         {
           "item": 1,
           "component": "Rear Wing",
-          "reason": "Rear Wing",
-          "geometricDifferences": "Performance - Drag reduction",
-          "description": "Performance - Revised rear wing arrangement associated with the Straight Mode mechanism Revised rear wing arrangement associated with the The revised arrangement is intended to evaluate an Drag reduction Straight Mode mechanism alternative rear wing Straight Mode deployment, with associated minor changes to accommodate the different configuration.",
-          "reasonCategory": "Rear Wing",
-          "reasonDetail": null
+          "reason": "Performance - Drag reduction",
+          "geometricDifferences": "Revised rear wing arrangement associated with the Straight Mode mechanism",
+          "description": "The revised arrangement is intended to evaluate an alternative rear wing Straight Mode deployment, with associated minor changes to accommodate the different configuration.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag reduction"
         }
       ]
     },
@@ -227,8 +227,8 @@
           "reason": "Circuit Specific – Drag Range",
           "geometricDifferences": "Updated rear brake duct deflector",
           "description": "The revised rear brake duct deflector geometry was modified to match the specific aerodynamic efficiency requirements of the Las Vegas track.",
-          "reasonCategory": "Circuit Specific – Drag Range",
-          "reasonDetail": null
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
         }
       ]
     },
@@ -249,7 +249,7 @@
       "pages": [
         19
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     }
   ]

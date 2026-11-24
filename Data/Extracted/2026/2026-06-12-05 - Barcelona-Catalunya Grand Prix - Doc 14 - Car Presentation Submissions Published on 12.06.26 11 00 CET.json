@@ -80,24 +80,6 @@
           "description": "Should the front wing load demand exceed expectations, a more cambered flap assembly has been produced to offer more local load.",
           "reasonCategory": "Balance range",
           "reasonDetail": null
-        },
-        {
-          "item": 3,
-          "component": "",
-          "reason": "",
-          "geometricDifferences": "",
-          "description": "",
-          "reasonCategory": "",
-          "reasonDetail": null
-        },
-        {
-          "item": 4,
-          "component": "",
-          "reason": "",
-          "geometricDifferences": "",
-          "description": "",
-          "reasonCategory": "",
-          "reasonDetail": null
         }
       ]
     },
@@ -123,22 +105,30 @@
         {
           "item": 2,
           "component": "Front Wing Endplate",
-          "reason": "",
-          "geometricDifferences": "",
+          "reason": "Performance - Local Load",
+          "mergedFrom": {
+            "reason": 1,
+            "geometricDifferences": 1,
+            "description": 1
+          },
+          "geometricDifferences": "Revised front wing footplate with new vanes arrangement and endplate diveplane addition, optimized wing elements spanwise loading distribution. New SM mechanism links and integration in the nose, revised nose shape with raised lower surface",
           "description": "Evolution of the front wing platform raced so far, with enhanced tip flow features coming with front wheel wake control benefits as well as increased aero balance capacity. More integrated SM mechanism links returns tidier centre line flow features. It also comes with flap lips modulation.",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 3,
           "component": "Nose",
-          "reason": "",
-          "geometricDifferences": "",
+          "reason": "Performance - Local Load",
+          "mergedFrom": {
+            "reason": 1,
+            "geometricDifferences": 1,
+            "description": 1
+          },
+          "geometricDifferences": "Revised front wing footplate with new vanes arrangement and endplate diveplane addition, optimized wing elements spanwise loading distribution. New SM mechanism links and integration in the nose, revised nose shape with raised lower surface",
           "description": "Evolution of the front wing platform raced so far, with enhanced tip flow features coming with front wheel wake control benefits as well as increased aero balance capacity. More integrated SM mechanism links returns tidier centre line flow features. It also comes with flap lips modulation.",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 4,
@@ -152,32 +142,44 @@
         {
           "item": 5,
           "component": "Floor Board",
-          "reason": "",
-          "geometricDifferences": "",
+          "reason": "Performance - Local Load",
+          "mergedFrom": {
+            "reason": 4,
+            "geometricDifferences": 4,
+            "description": 4
+          },
+          "geometricDifferences": "Reduced keel volume. Redesigned front floor leading edge profiles and claws, front floor board elements optimisation (horizontal and vertical ones). Optimisation of rearward floor corner winglets, reprofiling of diffuser sidewall cutout. Updated diffuser winglet angle of attack and diffuser / tail expansion profile",
           "description": "Benefiting from an improved onset flow quality, this entire floor update is targeting overall aerodynamic load increase across the main car operating window as well as flow features robustness improvements together with improved flow topology and energy towards the rear corners",
-          "sharedDescriptionWith": 4,
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 6,
           "component": "Floor Edge",
-          "reason": "",
-          "geometricDifferences": "",
+          "reason": "Performance - Local Load",
+          "mergedFrom": {
+            "reason": 4,
+            "geometricDifferences": 4,
+            "description": 4
+          },
+          "geometricDifferences": "Reduced keel volume. Redesigned front floor leading edge profiles and claws, front floor board elements optimisation (horizontal and vertical ones). Optimisation of rearward floor corner winglets, reprofiling of diffuser sidewall cutout. Updated diffuser winglet angle of attack and diffuser / tail expansion profile",
           "description": "Benefiting from an improved onset flow quality, this entire floor update is targeting overall aerodynamic load increase across the main car operating window as well as flow features robustness improvements together with improved flow topology and energy towards the rear corners",
-          "sharedDescriptionWith": 4,
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 7,
           "component": "Diffuser",
-          "reason": "",
-          "geometricDifferences": "",
+          "reason": "Performance - Local Load",
+          "mergedFrom": {
+            "reason": 4,
+            "geometricDifferences": 4,
+            "description": 4
+          },
+          "geometricDifferences": "Reduced keel volume. Redesigned front floor leading edge profiles and claws, front floor board elements optimisation (horizontal and vertical ones). Optimisation of rearward floor corner winglets, reprofiling of diffuser sidewall cutout. Updated diffuser winglet angle of attack and diffuser / tail expansion profile",
           "description": "Benefiting from an improved onset flow quality, this entire floor update is targeting overall aerodynamic load increase across the main car operating window as well as flow features robustness improvements together with improved flow topology and energy towards the rear corners",
-          "sharedDescriptionWith": 4,
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 8,
@@ -206,8 +208,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "SM Fairing Winglets and Third Element local extensions",
           "description": "Different SM fairing geometry with added winglets offering local load for high downforce tracks. Local trailing edge extensions added on the rear wing third element for efficient load increase.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -236,8 +238,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Updated diffuser profile & integration with rear crash structure",
           "description": "Provides improved aerodynamic flow conditioning at the back of the car, to aid with efficient load generation from the floor.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },
@@ -264,11 +266,11 @@
         {
           "item": 1,
           "component": "Rear Impact Structure",
-          "reason": "Rear Impact Structure",
-          "geometricDifferences": "Performance – Local Load",
-          "description": "Performance – Simplified Rear Impact Structure geometry Simplified Rear Impact Structure geometry An alternative Rear Impact Structure device will be Local Load available on track, enabling targeted tuning of the car’s characteristics for this circuit.",
-          "reasonCategory": "Rear Impact Structure",
-          "reasonDetail": null
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Simplified Rear Impact Structure geometry",
+          "description": "An alternative Rear Impact Structure device will be available on track, enabling targeted tuning of the car’s characteristics for this circuit.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -308,8 +310,8 @@
           "reason": "Performance – Cooling Range",
           "geometricDifferences": "Addition of cooling louvres to upper surface of rear Sidepod",
           "description": "The addition of louvres to the upper surface of the rear sidepod has been implemented to increase the power unit cooling range",
-          "reasonCategory": "Performance – Cooling Range",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Cooling Range"
         },
         {
           "item": 2,
@@ -317,8 +319,8 @@
           "reason": "Performance – Drag Reduction",
           "geometricDifferences": "Addition of SLM actuator fairing",
           "description": "Reintroduction of an SLM mechanism fairing to the updated Rear Wing that was first introduced at the previous event, to re-instate the availability of low drag mode on this wing",
-          "reasonCategory": "Performance – Drag Reduction",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag Reduction"
         }
       ]
     }

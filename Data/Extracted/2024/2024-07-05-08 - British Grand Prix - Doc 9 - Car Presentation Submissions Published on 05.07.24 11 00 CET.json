@@ -17,20 +17,7 @@
       "teamNameAsPrinted": "ORACLE RED BULL RACING",
       "pages": [
         2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16
+        3
       ],
       "noUpdates": false,
       "updates": [
@@ -51,34 +38,50 @@
           "description": "Given higher pressure upstream, the edge wing detail has been subtley changed to add more camber deriving more load whilst respecting the necessity for flow stability.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
-        },
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "MERCEDES-AMG PETRONAS FORMULA ONE TEAM",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
-          "component": "Rear Wing",
-          "reason": "Circuit specific - Drag Range",
-          "geometricDifferences": "Reprofiled flap",
-          "description": "Reducing local flap curvature reduces local flap load and offloads the mainplane - results in a lower downforce and lower drag upper wing.",
+          "component": "Front Wing Rear Wing Front Corner Rear Corner",
+          "reason": "Circuit specific - Balance Range Circuit specific - Drag Range Circuit specific - Cooling Range Performance - Local Load",
+          "geometricDifferences": "Trimmed front wing flap Reprofiled flap Smaller front brake duct inlet and exit Upper lip realignment",
+          "description": "Trimmed/ smaller chord flap, reduces front wing load to achieve sensible car balance if low downforce rear wing is chosen to run. Reducing local flap curvature reduces local flap load and offloads the mainplane - results in a lower downforce and lower drag upper wing. Reducing the brake duct inlet and exit size reduces the mass flow feeding and cooling the brake disc and calliper. Better aligning the upper caketin lip to the local onset flow improves flow attachment through a range of conditions resulting in more local load.",
           "reasonCategory": "Circuit specific",
-          "reasonDetail": "Drag Range"
-        },
-        {
-          "item": 2,
-          "component": "Front Corner",
-          "reason": "Circuit specific - Cooling Range",
-          "geometricDifferences": "Smaller front brake duct inlet and exit",
-          "description": "Reducing the brake duct inlet and exit size reduces the mass flow feeding and cooling the brake disc and calliper.",
-          "reasonCategory": "Circuit specific",
-          "reasonDetail": "Cooling Range"
-        },
-        {
-          "item": 3,
-          "component": "Rear Corner",
-          "reason": "Performance - Local Load",
-          "geometricDifferences": "Upper lip realignment",
-          "description": "Better aligning the upper caketin lip to the local onset flow improves flow attachment through a range of conditions resulting in more local load.",
-          "reasonCategory": "Performance",
-          "reasonDetail": "Local Load"
-        },
+          "reasonDetail": "Balance Range Circuit specific - Drag Range Circuit specific - Cooling Range Performance - Local Load"
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI",
+      "pages": [
+        6
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "MCLAREN FORMULA 1 TEAM",
+      "pages": [
+        7,
+        8
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Wing",
@@ -123,26 +126,68 @@
           "description": "The new Bodywork features an additional cooling exit, allowing an increase in cooling massflow, resulting in both an increase in overall cooling capacity as well as efficiency.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Cooling Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "ASTON MARTIN ARAMCO FORMULA ONE TEAM",
+      "pages": [
+        9,
+        10
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
-          "component": "Front Wing Load changing the front view shape. performance of the wing and downstream interactions. The twin elements offer an improvement in Performance - Local The small element on the outboard face of the lip has alignment and downwash for improved wheel wake",
-          "reason": "",
-          "geometricDifferences": "",
-          "description": "",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "component": "Front Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Modified twist distribution of the wing elements changing the front view shape.",
+          "description": "Changing the twist distribution of the wing modifies the spanwise loading to improve the overall performance of the wing and downstream interactions.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 2,
-          "component": "Rear Corner Load been replaced with a twin arrangement. management increasing the load on surrounding geometry.",
-          "reason": "",
-          "geometricDifferences": "",
-          "description": "",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "",
-          "reasonDetail": null
-        },
+          "component": "Rear Corner",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The small element on the outboard face of the lip has been replaced with a twin arrangement.",
+          "description": "The twin elements offer an improvement in alignment and downwash for improved wheel wake management increasing the load on surrounding geometry.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT ALPINE F1 TEAM",
+      "pages": [
+        11
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "WILLIAMS RACING",
+      "pages": [
+        12
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "VISA CASH APP RB FORMULA ONE TEAM",
+      "pages": [
+        13
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Halo",
@@ -151,84 +196,101 @@
           "description": "The airflow around the Halo influences the downstream areas of the car including the rear wing, making removing it relevant in certain circumstances.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "STAKE F1 TEAM KICK SAUBER",
+      "pages": [
+        14
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Floor Fences",
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "An additional, alternative trim of the floor fences",
           "description": "The different trim of the floor fences further optimises the flow of air in this crucial area of the car, improving the overall flow and aero efficiency of the package.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
-        },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        15,
+        16
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
-          "component": "Floor Body Load Performance - Flow",
-          "reason": "Modification of the expansion with this new floor",
-          "geometricDifferences": "and therefore the underfloor mass-flow, resulting in overall more load coming from the floor. The new floor geometry requires a different",
-          "description": "",
-          "reasonCategory": "Modification of the expansion with this new floor",
-          "reasonDetail": null
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Modification of the expansion with this new floor",
+          "description": "The different expansion increases the floor suction and therefore the underfloor mass-flow, resulting in overall more load coming from the floor.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 2,
-          "component": "Floor Fences Conditioning Performance - Local",
-          "reason": "Alignment of the floor fences The new floor body required a modification of the floor",
-          "geometricDifferences": "alignment of the front floor fences, as the direction of the incoming floor changes with the floor expansion. The new floor body has a different expansion and therefore requires an adaptation of the floor edge",
-          "description": "",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "Alignment of the floor fences The new floor body required a modification of the floor",
-          "reasonDetail": null
+          "component": "Floor Fences",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Alignment of the floor fences",
+          "description": "The new floor geometry requires a different alignment of the front floor fences, as the direction of the incoming floor changes with the floor expansion.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 3,
-          "component": "Floor Edge Load Performance - Flow",
-          "reason": "edge as well",
-          "geometricDifferences": "wing, which is now more coherent with floor body and is able to extract more flow, resulting in a local load increase. This geometry allows to deliver a cleaner floe to the",
-          "description": "",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "edge as well",
-          "reasonDetail": null
+          "component": "Floor Edge",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The new floor body required a modification of the floor edge as well",
+          "description": "The new floor body has a different expansion and therefore requires an adaptation of the floor edge wing, which is now more coherent with floor body and is able to extract more flow, resulting in a local load increase.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 4,
-          "component": "Sidepod Inlet Conditioning Coke/Engine Performance - Flow",
-          "reason": "Updated Inlet geometry, now with a longer higher lip The updated Inlet geometry required a minor revision",
-          "geometricDifferences": "rear end of the car, resulting in an overall performance increase. The new Sidepod Inlet geometry required changes that protrude quite backwards on the sidepod, which",
-          "description": "",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "Updated Inlet geometry, now with a longer higher lip The updated Inlet geometry required a minor revision",
-          "reasonDetail": null
+          "component": "Sidepod Inlet",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Updated Inlet geometry, now with a longer higher lip",
+          "description": "This geometry allows to deliver a cleaner floe to the rear end of the car, resulting in an overall performance increase.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 5,
-          "component": "Cover Conditioning Performance - Flow",
-          "reason": "of the sidepod The new Sidepod Inlet required a new rear stay of the",
-          "geometricDifferences": "was therefore updated accordingly. The new sidepod is now able to accommodate some top cooling gills as well. The updated rear stay of the mirror has changed position and was optimized to condition the top",
-          "description": "",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "of the sidepod The new Sidepod Inlet required a new rear stay of the",
-          "reasonDetail": null
+          "component": "Coke/Engine Cover",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "The updated Inlet geometry required a minor revision of the sidepod",
+          "description": "The new Sidepod Inlet geometry required changes that protrude quite backwards on the sidepod, which was therefore updated accordingly. The new sidepod is now able to accommodate some top cooling gills as well.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 6,
-          "component": "Mirror Stay Conditioning Performance - Local",
-          "reason": "mirror Different position and trim of the lower quadruplane",
-          "geometricDifferences": "sidepod flow in order to increase the load of the rear end of the car. The new floor required to optimize the flow around",
-          "description": "",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "mirror Different position and trim of the lower quadruplane",
-          "reasonDetail": null
+          "component": "Mirror Stay",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "The new Sidepod Inlet required a new rear stay of the mirror",
+          "description": "The updated rear stay of the mirror has changed position and was optimized to condition the top sidepod flow in order to increase the load of the rear end of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 7,
-          "component": "Rear Corner Load",
-          "reason": "(FIA geometry)",
-          "geometricDifferences": "the rear tyres as well. The improved incoming flow on",
-          "description": "",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "(FIA geometry)",
-          "reasonDetail": null
+          "component": "Rear Corner",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Different position and trim of the lower quadruplane (FIA geometry)",
+          "description": "The new floor required to optimize the flow around the rear tyres as well. The improved incoming flow on the rear corner allows an increased expansion, resulting in a higher local load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     }

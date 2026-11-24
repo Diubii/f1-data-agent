@@ -17,19 +17,7 @@
       "teamNameAsPrinted": "ORACLE RED BULL RACING",
       "pages": [
         2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15
+        3
       ],
       "noUpdates": false,
       "updates": [
@@ -77,7 +65,18 @@
           "description": "A further optimisation of the front lower wishbone forward leg shroud to provide higher pressure downstream.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "MERCEDES-AMG PETRONAS FORMULA ONE TEAM",
+      "pages": [
+        4
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Corner",
@@ -86,7 +85,18 @@
           "description": "Trimming the lower deflector endplate reduces local flow losses and therefore improves rear downforce through a range of ride heights.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
-        },
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI",
+      "pages": [
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Floor Body",
@@ -95,7 +105,29 @@
           "description": "As a further evolution of the upgrade brought in Spain, this minor geometrical modification aims at enhancing flow structure and aero loads stability across the full operating envelope",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "MCLAREN FORMULA 1 TEAM",
+      "pages": [
+        6
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "ASTON MARTIN ARAMCO FORMULA ONE TEAM",
+      "pages": [
+        7,
+        8
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Wing",
@@ -158,7 +190,18 @@
           "description": "The changes to the OB of the beam wing effects the balance of performance between the floor and rear wing for improved performance.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
-        },
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT ALPINE F1 TEAM",
+      "pages": [
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Corner",
@@ -167,7 +210,18 @@
           "description": "As part of our normal development cycle, this new rear corner aims at giving more authority on the management of our rear brakes temperature through a wider inlet duct as well as a larger exit duct.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Cooling Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "WILLIAMS RACING",
+      "pages": [
+        10
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Coke/Engine Cover",
@@ -176,7 +230,19 @@
           "description": "This new larger exit simply results in a larger air mass flow rate through the cooling system. This increases the cooling to the PU and GBox fluids but comes at the cost of downforce and drag performance. It will be fitted if the ambient conditions demand it.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Cooling Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "VISA CASH APP RB FORMULA ONE TEAM",
+      "pages": [
+        11,
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Corner",
@@ -194,7 +260,19 @@
           "description": "Additional downforce is generated, suitable for high-downforce circuits such as Hungary.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
-        },
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "STAKE F1 TEAM KICK SAUBER",
+      "pages": [
+        13,
+        14
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Sidepod Inlet",
@@ -275,7 +353,18 @@
           "description": "Together with the sidepod inlet update which is slightly raised we adapted the headrest shoulder towards the sidepod / engine cover for a smooth transition.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        15
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Coke/Engine Cover",

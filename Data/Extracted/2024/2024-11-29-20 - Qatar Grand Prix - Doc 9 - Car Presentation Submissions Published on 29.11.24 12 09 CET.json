@@ -77,8 +77,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Reprofiled front wing elements, including a first element detached from the nose",
           "description": "The reprofiling of all front wing elements, mainly inboard offers a better flow management as well as local load gains through the car operating envelope.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 2,
@@ -86,8 +86,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Shorter nose",
           "description": "The nose has been shortened to be compatible with the new front wing geometry and its detached first element, offering healthier flow interaction.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },

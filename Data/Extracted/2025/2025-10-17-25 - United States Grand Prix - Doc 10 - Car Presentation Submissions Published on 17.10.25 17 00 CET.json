@@ -57,8 +57,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Reprofiled upper lip and reduced span winglets.",
           "description": "Upper lip camber reduced to improve local flow quality around top wishbone, and winglet span reduced to increase tyre clearance.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -95,47 +95,53 @@
         {
           "item": 1,
           "component": "Floor Body",
-          "reason": "Floor Body",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Performance - Expansion rate changed on main floor Expansion rate changed on main floor This update builds on the R12 upgrade by refining the floor fences and outboard edge to increase aerodynamic load, with a focus on high-speed corner performance. Local Load This update builds on the R12 upgrade by refining",
-          "reasonCategory": "Floor Body",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Expansion rate changed on main floor",
+          "description": "This update builds on the R12 upgrade by refining the floor fences and outboard edge to increase aerodynamic load, with a focus on high-speed corner performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 2,
           "component": "Floor Fences",
-          "reason": "",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Fences re-aligned the floor fences and outboard edge to increase aerodynamic load, with a focus on high-speed corner performance.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Fences re-aligned",
+          "description": "This update builds on the R12 upgrade by refining the floor fences and outboard edge to increase aerodynamic load, with a focus on high-speed corner performance.",
+          "mergedFrom": {
+            "description": 1
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 3,
           "component": "Floor Edge",
-          "reason": "",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Smaller Floor edge wing",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Smaller Floor edge wing",
+          "description": "This update builds on the R12 upgrade by refining the floor fences and outboard edge to increase aerodynamic load, with a focus on high-speed corner performance.",
+          "mergedFrom": {
+            "description": 1
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 4,
           "component": "Rear Corner",
-          "reason": "",
-          "geometricDifferences": "Performance - Flow Conditioning",
-          "description": "Refined Rear Corner Winglet The new floor required an optimization of the rear corner winglet.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Refined Rear Corner Winglet",
+          "description": "The new floor required an optimization of the rear corner winglet.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 5,
           "component": "Sidepod Inlet",
-          "reason": "",
-          "geometricDifferences": "Performance - Flow Conditioning",
-          "description": "Revised Mirror stay A minor refinement of the Mirror stay to improve flow alignment.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Revised Mirror stay",
+          "description": "A minor refinement of the Mirror stay to improve flow alignment.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },

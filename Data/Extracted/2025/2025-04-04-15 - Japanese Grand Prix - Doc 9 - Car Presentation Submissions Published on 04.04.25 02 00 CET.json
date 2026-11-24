@@ -113,11 +113,11 @@
         {
           "item": 1,
           "component": "Floor Body",
-          "reason": "Floor Body",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Performance - Central floor re-shaped Central floor re-shaped This geometry changes the floor volume in floor Local Load proximity, aiming to improve stability when the car is running at low ride-heights in high speed corners.",
-          "reasonCategory": "Floor Body",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Central floor re-shaped",
+          "description": "This geometry changes the floor volume in floor proximity, aiming to improve stability when the car is running at low ride-heights in high speed corners.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -156,10 +156,10 @@
           "item": 1,
           "component": "Front Wing Flap",
           "reason": "Performance – Local Load",
-          "geometricDifferences": "",
-          "description": "The rearward most element of the front wing has an The updated flap geometry produces more local load, which updated outboard geometry. The flap has a slightly allows us to efficiently rebalance more load from the rear longer chord length and features a more pronounced wing. The interaction of the subsequent flow with the front ‘dip’ in its profile. The details of the connection to the suspension and brake duct furniture is different, which leads endplate are also updated slightly. to improved control of the front wheel wake.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "geometricDifferences": "The rearward most element of the front wing has an updated outboard geometry. The flap has a slightly longer chord length and features a more pronounced ‘dip’ in its profile. The details of the connection to the endplate are also updated slightly.",
+          "description": "The updated flap geometry produces more local load, which allows us to efficiently rebalance more load from the rear wing. The interaction of the subsequent flow with the front suspension and brake duct furniture is different, which leads to improved control of the front wheel wake.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 2,
@@ -167,8 +167,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "The new endplate has a reprofiled lower rear edge and a slightly modified connection to the front wing flap.",
           "description": "Working in conjunction with the new flap, the revisions to the endplate modify the flow leaving the front wing assembly and improve its interaction with the downstream aero devices.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },
@@ -186,8 +186,8 @@
           "item": 1,
           "component": "Floor Body",
           "reason": "Performance - Local Load",
-          "geometricDifferences": "",
-          "description": "Changes to several areas of the floor: floor fence, All changes together are aiming to have better flow outboard floor and diffuser. field entering the underfloor and improving flow quality all along the floor.",
+          "geometricDifferences": "Changes to several areas of the floor: floor fence, outboard floor and diffuser.",
+          "description": "All changes together are aiming to have better flow field entering the underfloor and improving flow quality all along the floor.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         },
@@ -204,8 +204,8 @@
           "item": 3,
           "component": "Beam Wing",
           "reason": "Performance - Local Load",
-          "geometricDifferences": "",
-          "description": "Adding an upper element to the already existing The addition of the forward element leads to an beam wing main plane. efficient load increase as well as a positive response on characteristics.",
+          "geometricDifferences": "Adding an upper element to the already existing beam wing main plane.",
+          "description": "The addition of the forward element leads to an efficient load increase as well as a positive response on characteristics.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         }

@@ -45,8 +45,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "New Rear Wing",
           "description": "A new Rear Wing geometry featuring revised mainplane and flap elements, gaining aerodynamic load throughout all conditions while maintaining efficiency.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -66,8 +66,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Compared to the 2026 starting point, the R01 bodywork is more downwash in sideview, with a high inlet.",
           "description": "Down-washing the bodywork pulls high energy flow down onto the rear of the car. The high inlet increases the stream tube to the rear floor.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 2,
@@ -75,8 +75,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Compared to the 2026 starting point, the R01 front wing has increased camber and no strake.",
           "description": "Increasing element chamber increases the front wing load, with the spanwise loading chosen to optimise the onset flow to the floor.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 3,
@@ -84,8 +84,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Compared to the 2026 starting point, the R01 rear wing has increased camber.",
           "description": "Increased rear wing camber to increase wing load, with the chord of the elements optimised to find the right balance between SLM closed Cz and SLM open Cx.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -162,8 +162,8 @@
           "reason": "Performance – Local load",
           "geometricDifferences": "Three-element active rear wing",
           "description": "Key aspect for this new era has been on developing a top rear wing solution around a three-element arrangement without relying on interactions with the lower beam wing, which was a dominant factor with the 2025 topology. Given the importance of SM mode in 2026, maximizing SM effect has been a point of focus",
-          "reasonCategory": "Performance – Local load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
         }
       ]
     },
@@ -194,8 +194,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Updated keel, floor leading edge devices, and rear floor.",
           "description": "The updated forward floor components improve the flow quality under the floor, allowing the floor to generate more downforce.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 2,
@@ -203,8 +203,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "The top deck of the engine cover has been reshaped.",
           "description": "Airflow to the rear of the car is improved by modifying the flowfield around the bodywork, allowing the rear wing to work more effectively.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 3,
@@ -240,8 +240,8 @@
           "item": 1,
           "component": "Front Wing",
           "reason": "Performance - Local Load",
-          "geometricDifferences": "",
-          "description": "Three element narrow front wing. The wing is The front wing optimises spanwise loading whilst mounted to the nose from the second element. SM delivering the required aerobalance range, which is is achieved with a moveable third element. achieved varying incidence of the rear element.",
+          "geometricDifferences": "Three element narrow front wing. The wing is mounted to the nose from the second element. SM is achieved with a moveable third element.",
+          "description": "The front wing optimises spanwise loading whilst delivering the required aerobalance range, which is achieved varying incidence of the rear element.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         },
@@ -249,8 +249,8 @@
           "item": 2,
           "component": "Front Wing Endplate",
           "reason": "Performance - Flow Conditioning",
-          "geometricDifferences": "",
-          "description": "The front wing endplate includes a diveplane on the The front wing endplate manages the circulation at outboard side and an OB foot with a channel on the the tip of the wing and positions downstream lower surface. features around the front tyre.",
+          "geometricDifferences": "The front wing endplate includes a diveplane on the outboard side and an OB foot with a channel on the lower surface.",
+          "description": "The front wing endplate manages the circulation at the tip of the wing and positions downstream features around the front tyre.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -258,8 +258,8 @@
           "item": 3,
           "component": "Nose",
           "reason": "Performance - Local Load",
-          "geometricDifferences": "",
-          "description": "The nose is higher and now separated from the front The volume of the nose is created to guide the wing elements. Pylons are attached to the nose the upstream flow around the central front wing front wing from which the front wing is mounted. elements and manage the upwash from the wing.",
+          "geometricDifferences": "The nose is higher and now separated from the front wing elements. Pylons are attached to the nose the front wing from which the front wing is mounted.",
+          "description": "The volume of the nose is created to guide the upstream flow around the central front wing elements and manage the upwash from the wing.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         },
@@ -267,8 +267,8 @@
           "item": 4,
           "component": "Sidepod Inlet",
           "reason": "Performance - Flow Conditioning",
-          "geometricDifferences": "",
-          "description": "The sidepod inlet is high and predominantly facing The inlet is sized to capture the massflow required upwards. This creates a large undercut volume to provide sufficient cooling. Externally flow is underneath that leads into the rest of the bodywork. managed to the coke and deck.",
+          "geometricDifferences": "The sidepod inlet is high and predominantly facing upwards. This creates a large undercut volume underneath that leads into the rest of the bodywork.",
+          "description": "The inlet is sized to capture the massflow required to provide sufficient cooling. Externally flow is managed to the coke and deck.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -276,8 +276,8 @@
           "item": 5,
           "component": "Coke/Engine Cover",
           "reason": "Performance - Local Load",
-          "geometricDifferences": "",
-          "description": "The large undercut from the sidepod is continued to The purpose of the bodywork is to manage flow from the new front end regulations. the rear of the car. The top deck slopes down towards the rear of the car, with cooling exits more centrally on the engine cover.",
+          "geometricDifferences": "The large undercut from the sidepod is continued to the rear of the car. The top deck slopes down towards the rear of the car, with cooling exits more centrally on the engine cover.",
+          "description": "The purpose of the bodywork is to manage flow from the new front end regulations.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         },
@@ -294,8 +294,8 @@
           "item": 8,
           "component": "Rear Wing",
           "reason": "Performance - Local Load",
-          "geometricDifferences": "",
-          "description": "Three element rear wing with the pylons mounted to In CM the rear wing is optimised to provide the lower surface of the first element. The rwd two maximum load while remaining stable and elements are activated in SM mode, reducing their consistent. The SM deployment angle is defined to incidence. reduce drag as much as possible.",
+          "geometricDifferences": "Three element rear wing with the pylons mounted to the lower surface of the first element. The rwd two elements are activated in SM mode, reducing their incidence.",
+          "description": "In CM the rear wing is optimised to provide maximum load while remaining stable and consistent. The SM deployment angle is defined to reduce drag as much as possible.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         }
@@ -344,7 +344,7 @@
           "component": "Floor Edge",
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "The 2026 Technical Regulations introduce a revised layout for the Floor Edge.",
-          "description": "The floor edge incorporates a multi-slot geometry combined with an upper fence, engineered to mitigate tyre-contact-patch–induced pressure losses and reinforce the robustness of the floor’s",
+          "description": "The floor edge incorporates a multi-slot geometry combined with an upper fence, engineered to mitigate tyre-contact-patch–induced pressure losses and reinforce the robustness of the floor’s sealing vortex system. This configuration enhances shear-layer stability, preserves underfloor mass-flow continuity, and reduces the susceptibility of the diffuser to wake-related load drop-off.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -480,8 +480,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Updated end plate design with revised inboard detail.",
           "description": "Updated design to enhance the aerodynamic load characteristics of the front wing, reduce sensitivity to varying operating conditions, and deliver more consistent and predictable performance across a range of speeds and flow environments.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 3,
@@ -489,8 +489,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Updated design with revised flap loading.",
           "description": "Improved yaw characteristics whilst being designed to maximise aerodynamic load when cornering and maximise the drag reduction when SLM is active.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     }

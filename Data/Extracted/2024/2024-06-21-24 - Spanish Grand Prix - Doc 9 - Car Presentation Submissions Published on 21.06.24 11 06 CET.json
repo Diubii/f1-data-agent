@@ -17,20 +17,7 @@
       "teamNameAsPrinted": "ORACLE RED BULL RACING",
       "pages": [
         2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16
+        3
       ],
       "noUpdates": false,
       "updates": [
@@ -78,7 +65,29 @@
           "description": "Accommodates a wider span beam wing as described above.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
-        },
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "MERCEDES-AMG PETRONAS FORMULA ONE TEAM",
+      "pages": [
+        4
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI",
+      "pages": [
+        5,
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Wing",
@@ -135,13 +144,35 @@
         },
         {
           "item": 7,
-          "component": "Halo Conditioning",
-          "reason": "Updated halo trailing edge and cockpit device another step at improving the management of the losses travelling downstream",
-          "geometricDifferences": "",
-          "description": "",
-          "reasonCategory": "Updated halo trailing edge and cockpit device another step at improving the management of the losses travelling downstream",
-          "reasonDetail": null
-        },
+          "component": "Halo",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Updated halo trailing edge and cockpit device",
+          "description": "Following the geometry introduced in Imola, the cockpit device has been further optimized and is another step at improving the management of the losses travelling downstream",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "MCLAREN FORMULA 1 TEAM",
+      "pages": [
+        7
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "ASTON MARTIN ARAMCO FORMULA ONE TEAM",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Suspension",
@@ -168,7 +199,39 @@
           "description": "The revised position of the lower deflector in combination with the changes to the lower edge offer increased load on the device and surrounding areas.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
-        },
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT ALPINE F1 TEAM",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "WILLIAMS RACING",
+      "pages": [
+        11
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "VISA CASH APP RB FORMULA ONE TEAM",
+      "pages": [
+        12,
+        13
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Front Corner",
@@ -222,7 +285,19 @@
           "description": "The loading of the beam wing is designed to work in combination with the upper wings expected to be used at Spain, to target the appropriate drag level and provide aerodynamic support to the upper wing and diffuser.",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Drag Range"
-        },
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "STAKE F1 TEAM KICK SAUBER",
+      "pages": [
+        14,
+        15
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Wing",
@@ -240,7 +315,18 @@
           "description": "The updated front brake ducts are being introduced to further improve the aerodynamic flow and answer the cooling needs of the car in this weekend's race.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
-        },
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        16
+      ],
+      "noUpdates": false,
+      "updates": [
         {
           "item": 1,
           "component": "Rear Impact Structure",

@@ -125,8 +125,8 @@
           "reason": "Performance – Structural Improvement",
           "geometricDifferences": "Compared to the launch car, a revised set of suspension claddings are available to package efficiently around the updated suspension structures.",
           "description": "The incidence and profiles of the external claddings have been optimised to work effectively with the new internal suspension structures to ensure that the impact on the downstream flow field is mitigated.",
-          "reasonCategory": "Performance – Structural Improvement",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Structural Improvement"
         }
       ]
     },
@@ -274,8 +274,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Updated central diffuser trailing edge profile",
           "description": "The trailing edge profile of the diffuser has been revised and optimized to enhance overall performance and increase overall rear aerodynamic load.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     }

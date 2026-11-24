@@ -140,8 +140,8 @@
           "item": 1,
           "component": "Front Suspension",
           "reason": "Performance - Flow Conditioning",
-          "geometricDifferences": "",
-          "description": "Front wishbones, track rod and pushrod These changes condition the flow ahead of the surfaces that were updated for the Dutch GP. The revised onset flow helps deliver more local load from the previous update. geometries are updated. Minor updates to some of the brake duct surfaces, boot panels, and chassis leg fairings compliment the revised leg geometries.",
+          "geometricDifferences": "Front wishbones, track rod and pushrod geometries are updated. Minor updates to some of the brake duct surfaces, boot panels, and chassis leg fairings compliment the revised leg geometries.",
+          "description": "These changes condition the flow ahead of the surfaces that were updated for the Dutch GP. The revised onset flow helps deliver more local load from the previous update.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         }

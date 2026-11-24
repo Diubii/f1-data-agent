@@ -106,37 +106,47 @@
           "reason": "Performance – Local Load and Flow Conditioning",
           "geometricDifferences": "Updated board brace layout, redesigned front floor leading edge reshaping of both inboard vertical and top horizontal board elements",
           "description": "Key development features have focused on increasing floor downforce (on both front and rear parts) whilst also increasing energy levels and flow stability sent towards the back of the car",
-          "reasonCategory": "Performance – Local Load and Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load and Flow Conditioning"
         },
         {
           "item": 2,
           "component": "Floor Board",
-          "reason": "",
-          "geometricDifferences": "",
+          "reason": "Performance – Local Load and Flow Conditioning",
+          "mergedFrom": {
+            "reason": 1,
+            "geometricDifferences": 1,
+            "description": 1
+          },
+          "geometricDifferences": "Updated board brace layout, redesigned front floor leading edge reshaping of both inboard vertical and top horizontal board elements",
           "description": "Key development features have focused on increasing floor downforce (on both front and rear parts) whilst also increasing energy levels and flow stability sent towards the back of the car",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load and Flow Conditioning"
         },
         {
           "item": 3,
           "component": "Sidepod Inlet / Coke",
-          "reason": "",
+          "reason": "Performance – Local Load and Flow Conditioning",
+          "mergedFrom": {
+            "reason": 1,
+            "description": 1
+          },
           "geometricDifferences": "Sidepod inlet additional lower volume, reshaped undercut and coke line volumes",
           "description": "Key development features have focused on increasing floor downforce (on both front and rear parts) whilst also increasing energy levels and flow stability sent towards the back of the car",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load and Flow Conditioning"
         },
         {
           "item": 4,
           "component": "Diffuser",
-          "reason": "",
+          "reason": "Performance – Local Load and Flow Conditioning",
+          "mergedFrom": {
+            "reason": 1
+          },
           "geometricDifferences": "Revised diffuser volume, expansion profile, fence loading and trailing edge outboard furniture",
           "description": "Benefitting from improved onset flow quality, the diffuser expansion and overall geometry has been further optimized, and returns increased aerodynamic load in an efficient way",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load and Flow Conditioning"
         }
       ]
     },
@@ -147,7 +157,7 @@
       "pages": [
         9
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -215,7 +225,7 @@
       "pages": [
         13
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -303,8 +313,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Updated Forward Floor Fence Geometry",
           "description": "Revised geometry improves flow conditioning to the rear of the car and reduces sensitivity to changes in car attitude, whilst retaining overall aerodynamic load",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 2,
@@ -312,8 +322,8 @@
           "reason": "Performance – Cooling Range",
           "geometricDifferences": "Updated Sidepod Top Deck Cooling Louvres",
           "description": "The sidepod top deck louvres have been updated to increase the power unit cooling capacity, whilst minimising the effect on aerodynamic performance",
-          "reasonCategory": "Performance – Cooling Range",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Cooling Range"
         }
       ]
     }

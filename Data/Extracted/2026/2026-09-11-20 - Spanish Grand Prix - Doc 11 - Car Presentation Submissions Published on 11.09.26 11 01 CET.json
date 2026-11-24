@@ -129,7 +129,7 @@
       "pages": [
         10
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -159,7 +159,7 @@
       "pages": [
         13
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -218,8 +218,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Addition of vane to inner trailing edge of outboard diffuser sidewall",
           "description": "A small vertical turning vane has been added to the inner trailing edge of the outboard diffuser sidewall, which improves aerodynamic performance in the outer floor channels and increases the load at the rear of the car",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     }

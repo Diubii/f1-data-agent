@@ -36,8 +36,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Rearward fairing revised to re-orientate the vane",
           "description": "To improve the total pressure downstream the floor upper surfaces by better alignment to the local flow conditions.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 3,
@@ -45,8 +45,8 @@
           "reason": "Performance -Flow Conditioning",
           "geometricDifferences": "Revised horizontal stay height and vertical stay angle",
           "description": "To improve the total pressure available downstream along the sidepod and to the floor upper surface again by better alignment to the local flow conditions.",
-          "reasonCategory": "Performance -Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },
@@ -190,8 +190,8 @@
           "item": 1,
           "component": "Floor Body",
           "reason": "Performance - Local Load",
-          "geometricDifferences": "",
-          "description": "The floor body is fully updated as part of a We have reprofiled the front of the floor body and the local fence curvatures to offer a local load improvement and to also enhance the onset flow to the new floor edge wing geometry. completely new floor geometry. The height of the forward floor is increased, and the fences are reprofiled. The floor edges are updated with more pronounced finger geometry.",
+          "geometricDifferences": "The floor body is fully updated as part of a completely new floor geometry. The height of the forward floor is increased, and the fences are reprofiled. The floor edges are updated with more pronounced finger geometry.",
+          "description": "We have reprofiled the front of the floor body and the local fence curvatures to offer a local load improvement and to also enhance the onset flow to the new floor edge wing geometry.",
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         },
@@ -208,19 +208,19 @@
           "item": 3,
           "component": "Sidepod inlet",
           "reason": "Performance – Flow Conditioning",
-          "geometricDifferences": "",
-          "description": "The sidepod inlet geometry is updated. The upper The modifications to the sidepod inlet region have surface is now longer than the lower surface, offered improvements in loss management from the creating a larger 'deck' alongside the cockpit front of the car and thus have unlocked performance opening improvements to the rest of the car.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "geometricDifferences": "The sidepod inlet geometry is updated. The upper surface is now longer than the lower surface, creating a larger 'deck' alongside the cockpit opening",
+          "description": "The modifications to the sidepod inlet region have offered improvements in loss management from the front of the car and thus have unlocked performance improvements to the rest of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 4,
           "component": "Coke / Engine Cover",
           "reason": "Performance – Flow Conditioning",
-          "geometricDifferences": "",
-          "description": "The main sidepod region is a new geometry, which The changes to the sidepod and engine cover have been designed to complement and enhance the flow field improvements which have been unlocked from the previously described floor development work. compliments the revised sidepod inlet and floor geometries. The gully in the sidepod is less aggressive initially giving a longer forward deck, and the top body is now wider at the bottom edge. The cooling louvres and upper top body are unchanged.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "geometricDifferences": "The main sidepod region is a new geometry, which compliments the revised sidepod inlet and floor geometries. The gully in the sidepod is less aggressive initially giving a longer forward deck, and the top body is now wider at the bottom edge. The cooling louvres and upper top body are unchanged.",
+          "description": "The changes to the sidepod and engine cover have been designed to complement and enhance the flow field improvements which have been unlocked from the previously described floor development work.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 5,
@@ -228,8 +228,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "The main roll hoop geometry is revised, and the internal ducting and external aero surfaces are reprofiled to suit.",
           "description": "The primary purpose of this update is to remove mass from the primary roll hoop structure. This has also permitted some optimisation to the associated aero surfaces, which are design to compliment the flow field improvements from the Sidepod Inlet and Coke/Engine Cover updates",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },

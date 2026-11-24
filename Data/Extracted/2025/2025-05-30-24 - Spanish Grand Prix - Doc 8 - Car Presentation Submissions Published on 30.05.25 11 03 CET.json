@@ -88,8 +88,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Increased chord floor edge wing with additional vanes",
           "description": "Additional vane elements and flap chord increases mass flow under forward floor, increasing vorticity shed from the fence system, increasing floor load.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 2,
@@ -148,8 +148,8 @@
           "reason": "Performance – Local load",
           "geometricDifferences": "Reprofiled floor fences",
           "description": "The floor fences have been optimised locally to improve the quality of the underfloor structures. This results in an improved flow delivery to the entire floor and generates local load.",
-          "reasonCategory": "Performance – Local load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
         },
         {
           "item": 2,
@@ -157,8 +157,8 @@
           "reason": "Performance – Local load",
           "geometricDifferences": "Local changes to the shape of the floor",
           "description": "Local and subtle modifications have been done to the floor to maximise the effect of the updated fences and improve the flowfield quality.",
-          "reasonCategory": "Performance – Local load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
         }
       ]
     },
@@ -175,11 +175,11 @@
         {
           "item": 1,
           "component": "Front Wing",
-          "reason": "Front Wing",
-          "geometricDifferences": "Performance - Mechanical Setup",
-          "description": "Performance - Updated Front Wing Construction Updated Front Wing Construction The 2025 Technical Regulations were updated on Mechanical Setup April 7th to include more stringent FW flap deflection requirements, effective from May 28th. Consequently, a new FW construction was necessary to comply with these new requisites.",
-          "reasonCategory": "Front Wing",
-          "reasonDetail": null
+          "reason": "Performance - Mechanical Setup",
+          "geometricDifferences": "Updated Front Wing Construction",
+          "description": "The 2025 Technical Regulations were updated on April 7th to include more stringent FW flap deflection requirements, effective from May 28th. Consequently, a new FW construction was necessary to comply with these new requisites.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Mechanical Setup"
         }
       ]
     },
@@ -236,8 +236,8 @@
           "item": 1,
           "component": "Front Wing",
           "reason": "Performance - Flow Conditioning",
-          "geometricDifferences": "",
-          "description": "The front wing assembly is updated to satisfy the new The combined geometric and construction changes reduce the deflection to adhere to the latest regulations. The geometric updates alter the flow pattern off the front wing and change the performance of both the front brake duct furniture and the forward floor. deflection regulations. In addition, we have taken the opportunity to update the geometry of the rearward flap and FWEP. The outboard section of the rearward flap has a more backed-off profile, and the vertical section of the endplate has a revised camber geometry.",
+          "geometricDifferences": "The front wing assembly is updated to satisfy the new deflection regulations. In addition, we have taken the opportunity to update the geometry of the rearward flap and FWEP. The outboard section of the rearward flap has a more backed-off profile, and the vertical section of the endplate has a revised camber geometry.",
+          "description": "The combined geometric and construction changes reduce the deflection to adhere to the latest regulations. The geometric updates alter the flow pattern off the front wing and change the performance of both the front brake duct furniture and the forward floor.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },

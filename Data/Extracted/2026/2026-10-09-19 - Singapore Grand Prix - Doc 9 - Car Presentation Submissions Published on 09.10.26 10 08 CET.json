@@ -57,7 +57,9 @@
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "Front wing endplate and footplate adjusted to accommodate the above. Diveplane camber adjusted.",
           "description": "Change in chordwise and spanwise loading, results in improved performance across the operating envelope, including improved front tyre wake control.",
-          "sharedDescriptionWith": 1,
+          "mergedFrom": {
+            "description": 1
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         }
@@ -110,7 +112,7 @@
       "pages": [
         9
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -140,7 +142,7 @@
       "pages": [
         12
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -170,7 +172,7 @@
       "pages": [
         15
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     }
   ]

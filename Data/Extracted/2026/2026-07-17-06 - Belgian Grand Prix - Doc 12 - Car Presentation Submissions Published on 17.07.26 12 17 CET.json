@@ -36,8 +36,8 @@
           "reason": "Circuit Specific – Drag Reduction",
           "geometricDifferences": "New Rear Wing assembly",
           "description": "A new rear wing assembly specifically designed for the increased isochronal of this circuit, resulting in an efficient reduction of drag in straight line and cornering mode.",
-          "reasonCategory": "Circuit Specific – Drag Reduction",
-          "reasonDetail": null
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Reduction"
         }
       ]
     },
@@ -166,8 +166,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Updated sidepod & upper bodywork",
           "description": "The profile of the sidepods has been modified to provide better control of the airflow passing around the side of the car.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 2,
@@ -175,8 +175,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Revised roll hoop inlet shape",
           "description": "A narrower roll hoop has been introduced, which improves the flow quality reaching the back of the car and on to the rear wing.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 3,
@@ -184,8 +184,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Updated brake drum assembly",
           "description": "Detail changes on the front brake drum components bring improvements in air flow management at the front of the car.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 4,
@@ -193,8 +193,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "New upper rear wing assembly",
           "description": "A number of changes to the mainplane and flap profiles allow the rear wing to generate downforce more efficiently, bringing performance improvement at Spa and other circuits.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -221,38 +221,38 @@
         {
           "item": 1,
           "component": "Front Wing",
-          "reason": "Front Wing",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Performance - Revised Profiles and Pylon geometry Revised Profiles and Pylon geometry A revised Front Wing geometry has been Local Load introduced to increase local aerodynamic load while maintaining aerodynamic efficiency, improving airflow management and overall front- end performance across a range of operating conditions.",
-          "reasonCategory": "Front Wing",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised Profiles and Pylon geometry",
+          "description": "A revised Front Wing geometry has been introduced to increase local aerodynamic load while maintaining aerodynamic efficiency, improving airflow management and overall front- end performance across a range of operating conditions.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 2,
           "component": "Front Wing Endplate",
-          "reason": "",
-          "geometricDifferences": "Performance - Flow Conditioning",
-          "description": "Revised Endplate geometry A revised Front Wing endplate geometry has been introduced to complement the updated Front Wing profiles, optimising local airflow control and maintaining aerodynamic efficiency across the front wing assembly.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Revised Endplate geometry",
+          "description": "A revised Front Wing endplate geometry has been introduced to complement the updated Front Wing profiles, optimising local airflow control and maintaining aerodynamic efficiency across the front wing assembly.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 3,
           "component": "Front Corner",
-          "reason": "",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Marginal geometry changes to deflector A circuit-specific Front Corner configuration has been made available, providing additional flexibility to better match the aerodynamic load requirements of this circuit.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Marginal geometry changes to deflector",
+          "description": "A circuit-specific Front Corner configuration has been made available, providing additional flexibility to better match the aerodynamic load requirements of this circuit.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 4,
           "component": "Beam Wing",
-          "reason": "",
-          "geometricDifferences": "Performance - Drag reduction",
-          "description": "Revised lower Rear Wing geometry A new Lower Rear Wing configuration has been introduced as a circuit-specific option, providing additional flexibility to align the car’s aerodynamic characteristics with the demands of this venue and optimise overall performance.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Drag reduction",
+          "geometricDifferences": "Revised lower Rear Wing geometry",
+          "description": "A new Lower Rear Wing configuration has been introduced as a circuit-specific option, providing additional flexibility to align the car’s aerodynamic characteristics with the demands of this venue and optimise overall performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag reduction"
         }
       ]
     },
@@ -272,8 +272,8 @@
           "reason": "Circuit specific – Drag Range",
           "geometricDifferences": "Rear wing upper cluster",
           "description": "A circuit-specific rear wing assembly has been introduced to align the aerodynamic configuration with the requirements of the upcoming event.",
-          "reasonCategory": "Circuit specific – Drag Range",
-          "reasonDetail": null
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
         },
         {
           "item": 2,
@@ -281,8 +281,8 @@
           "reason": "Performance – Local load",
           "geometricDifferences": "Diffuser sidewall winglet",
           "description": "A minor refinement has been made to the diffuser as part of the ongoing aerodynamic development programme. The update is intended to enhance the aerodynamic behaviour of the surrounding flow field.",
-          "reasonCategory": "Performance – Local load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
         }
       ]
     },
@@ -302,8 +302,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Reprofiled halo fairing with an additional winglet",
           "description": "The halo has been redesigned to improve downstream flow management and provide aerodynamic load towards the rear end of the car.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },
@@ -323,8 +323,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Revised Front Wing Endplate footplate surfaces and turning vanes, and addition of horizontal vane to Endplate body",
           "description": "Updated Front Wing Endplate geometry improves flow quality to the forward floor, increasing the aerodynamic load generated in this area throughout the operating ride height range",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     }

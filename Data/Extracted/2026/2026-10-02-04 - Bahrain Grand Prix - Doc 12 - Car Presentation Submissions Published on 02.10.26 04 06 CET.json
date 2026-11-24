@@ -48,8 +48,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Reprofiled horizontal elements, and vertical slotted upper element added.",
           "description": "Reprofiled elements and new vertical elements added to improve local pressure distribution, reduce separations at the extremes of the operating envelope, and improve flow to the rear of the car, resulting in increased load.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 2,
@@ -75,8 +75,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Reprofiled diffuser roof, sidewall, and winglet.",
           "description": "Through re-optimisation of the diffuser roof and sidewall we have increased local load and improved robustness throughout the operating envelope.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 5,
@@ -84,8 +84,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Reprofiled suspension fairings.",
           "description": "Track rod and driveshaft camber re-distributed to increase local load whilst improving coupling with diffuser winglet and rear drum furniture.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 6,
@@ -93,8 +93,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Rear winglet span and position change.",
           "description": "Chord and position of the rear drum winglets re- optimised to work with above fairing update and to improve rear tyre wake control across the operating envelope.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 7,
@@ -156,7 +156,7 @@
       "pages": [
         10
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -212,11 +212,11 @@
         {
           "item": 1,
           "component": "Rear Impact Structure",
-          "reason": "Rear Impact Structure",
-          "geometricDifferences": "Performance – Local Load",
-          "description": "Performance – Updated Rear Impact Structure geometry Updated Rear Impact Structure geometry An additional Rear Impact Structure device will be Local Load available on track, enabling targeted tuning of the car’s characteristics for this circuit.",
-          "reasonCategory": "Rear Impact Structure",
-          "reasonDetail": null
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Updated Rear Impact Structure geometry",
+          "description": "An additional Rear Impact Structure device will be available on track, enabling targeted tuning of the car’s characteristics for this circuit.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -246,8 +246,8 @@
           "reason": "Performance – Brake Cooling",
           "geometricDifferences": "Revised front drum exit",
           "description": "The front drum exit has been trimmed to increase brake cooling capacity, improving thermal management for the upcoming high-demand tracks.",
-          "reasonCategory": "Performance – Brake Cooling",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Brake Cooling"
         }
       ]
     },
@@ -258,7 +258,7 @@
       "pages": [
         19
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     }
   ]

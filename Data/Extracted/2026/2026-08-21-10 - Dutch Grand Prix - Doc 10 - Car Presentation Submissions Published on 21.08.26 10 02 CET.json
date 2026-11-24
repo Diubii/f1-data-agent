@@ -27,8 +27,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "New Rear Wing Assembly",
           "description": "A new rear wing assembly has been designed and delivered to this event, aiming to increase aerodynamic load efficiently in all conditions.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 2,
@@ -36,8 +36,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Revised Central Bodywork",
           "description": "The furniture around the coke as well as the tailpipe have been revised to extract additional efficient aerodynamic performance in conjunction with the rear wing.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 3,
@@ -114,40 +114,54 @@
         {
           "item": 2,
           "component": "Floor Board",
-          "reason": "",
-          "geometricDifferences": "",
+          "reason": "Performance - Local Load",
+          "mergedFrom": {
+            "reason": 1,
+            "geometricDifferences": 1,
+            "description": 1
+          },
+          "geometricDifferences": "Updated board brace layout and pick-ups, Front floor and vanes arrangement revision. Reshaped floor edge curl and revised board foot geometry.",
           "description": "This floor development targets a global increase in aerodynamic load across the entire operating range, combined with improved robustness of the underlying flow mechanisms, enhanced flow topology, and greater flow energy delivered to the rear diffuser",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 3,
           "component": "Floor Edge",
-          "reason": "",
-          "geometricDifferences": "",
+          "reason": "Performance - Local Load",
+          "mergedFrom": {
+            "reason": 1,
+            "geometricDifferences": 1,
+            "description": 1
+          },
+          "geometricDifferences": "Updated board brace layout and pick-ups, Front floor and vanes arrangement revision. Reshaped floor edge curl and revised board foot geometry.",
           "description": "This floor development targets a global increase in aerodynamic load across the entire operating range, combined with improved robustness of the underlying flow mechanisms, enhanced flow topology, and greater flow energy delivered to the rear diffuser",
-          "sharedDescriptionWith": 1,
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 4,
           "component": "Diffuser",
-          "reason": "",
+          "reason": "Performance - Local Load",
+          "mergedFrom": {
+            "reason": 1
+          },
           "geometricDifferences": "Alternative diffuser stays layout, revised diffuser expansion profile and diffuser fence loading",
           "description": "Benefitting from improved onset flow quality, the diffuser expansion and geometry has been further optimized and returns increased aerodynamic load, whilst still maintaining flow stability",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 5,
           "component": "Beam Wing",
-          "reason": "",
+          "reason": "Performance - Local Load",
+          "mergedFrom": {
+            "reason": 1
+          },
           "geometricDifferences": "Revised lower beam wing spanwise twist",
           "description": "Minor update, working in interaction with the new rear diffuser, with particular attention put on flow quality",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -158,7 +172,7 @@
       "pages": [
         10
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -196,7 +210,9 @@
           "reason": "Performance - Local Load",
           "geometricDifferences": "Modification to the inboard foot.",
           "description": "The local changes to the final element and to the inboard foot of the FWEP improves the performance of the new front wing introduced at the previous event.",
-          "sharedDescriptionWith": 1,
+          "mergedFrom": {
+            "description": 1
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         },
@@ -224,7 +240,9 @@
           "reason": "Performance - Local Load",
           "geometricDifferences": "Modification to the lower edge of the diffuser winglet.",
           "description": "Changes at the back of the car work in combination to increase rear load after evaluating the performance of the new package.",
-          "sharedDescriptionWith": 4,
+          "mergedFrom": {
+            "description": 4
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         }
@@ -237,7 +255,7 @@
       "pages": [
         14
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -276,8 +294,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "Reprofiled elements",
           "description": "The floor board has been reprofiled to improve the quality of the flow delivered to the rear of the car.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 3,
@@ -303,8 +321,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "New bodywork design",
           "description": "As part of this package update, the bodywork has been redesigned to work efficiently alongside the new floor while maintaining sufficient cooling capacity.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 6,
@@ -342,7 +360,7 @@
       "pages": [
         19
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     }
   ]

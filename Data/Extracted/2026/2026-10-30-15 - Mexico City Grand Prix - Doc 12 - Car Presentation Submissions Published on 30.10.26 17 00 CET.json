@@ -87,18 +87,23 @@
           "component": "Engine Cover",
           "reason": "Circuit specific - Cooling Range",
           "geometricDifferences": "Enlarged rear bodywork exit, additional top sidepod louvre panels",
-          "description": "Specific to the requirements of the Mexico City circuit, these new bodywork exit and additional louvre panels are extending the top end of the",
+          "description": "Specific to the requirements of the Mexico City circuit, these new bodywork exit and additional louvre panels are extending the top end of the engine cooling capacity, at the expense of car efficiency",
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Cooling Range"
         },
         {
           "item": 2,
           "component": "Cooling Louvres",
-          "reason": "",
-          "geometricDifferences": "",
-          "description": "engine cooling capacity, at the expense of car efficiency",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Circuit specific - Cooling Range",
+          "mergedFrom": {
+            "reason": 1,
+            "geometricDifferences": 1,
+            "description": 1
+          },
+          "geometricDifferences": "Enlarged rear bodywork exit, additional top sidepod louvre panels",
+          "description": "Specific to the requirements of the Mexico City circuit, these new bodywork exit and additional louvre panels are extending the top end of the engine cooling capacity, at the expense of car efficiency",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
         }
       ]
     },
@@ -109,7 +114,7 @@
       "pages": [
         9
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -159,7 +164,7 @@
       "pages": [
         13
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     },
     {
@@ -178,8 +183,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Updated rear brake duct deflector",
           "description": "The revised rear brake duct deflector geometry represents a local rear corner aerodynamic load increase, improving the overall aerodynamic performance of the car.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -211,7 +216,7 @@
       "pages": [
         18
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     }
   ]

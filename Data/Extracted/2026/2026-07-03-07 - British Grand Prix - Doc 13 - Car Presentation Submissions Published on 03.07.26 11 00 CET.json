@@ -109,8 +109,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "A new front wing geometry with updated profiles and endplate surfaces.",
           "description": "An updated front wing assembly has been developed, which aims to generate an increase in local loading combined with an improved flow field interaction with downstream components.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },
@@ -130,8 +130,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Updated floor corner & diffuser geometry",
           "description": "The combined updates optimise the flow around the rear floor, allowing it to generate more load and provide increased performance.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 2,
@@ -139,8 +139,8 @@
           "reason": "Performance – Flow Conditioning",
           "geometricDifferences": "New forward deflector geometry",
           "description": "In combination with the above, the new deflector targets an improvement in local flow conditioning and improved floor performance.",
-          "reasonCategory": "Performance – Flow Conditioning",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },
@@ -167,20 +167,20 @@
         {
           "item": 1,
           "component": "Rear Wing",
-          "reason": "Rear Wing",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Performance - New Rear Wing profiles New Rear Wing profiles The rear wing profiles were comprehensively Local Load revised, with particular emphasis placed on the optimisation of flap geometry, leading to an increase in aerodynamic load while preserving a high level of overall efficiency across the operating range.",
-          "reasonCategory": "Rear Wing",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "New Rear Wing profiles",
+          "description": "The rear wing profiles were comprehensively revised, with particular emphasis placed on the optimisation of flap geometry, leading to an increase in aerodynamic load while preserving a high level of overall efficiency across the operating range.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 2,
           "component": "Rear Wing Endplate",
-          "reason": "",
-          "geometricDifferences": "Performance - Flow Conditioning",
-          "description": "Rear Wing Endplate with external protrusions The Rear Wing Endplates were refined through the introduction of localized protrusions aimed at promoting upwash, contributing to the increase of load of this assembly.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Rear Wing Endplate with external protrusions",
+          "description": "The Rear Wing Endplates were refined through the introduction of localized protrusions aimed at promoting upwash, contributing to the increase of load of this assembly.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         }
       ]
     },
@@ -211,7 +211,7 @@
       "pages": [
         18
       ],
-      "noUpdates": false,
+      "noUpdates": true,
       "updates": []
     }
   ]

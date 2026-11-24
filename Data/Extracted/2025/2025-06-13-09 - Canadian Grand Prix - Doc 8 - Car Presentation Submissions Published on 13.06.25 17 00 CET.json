@@ -86,8 +86,8 @@
           "reason": "Circuit Specific – Cooling Range",
           "geometricDifferences": "Large brake duct inlet and exit",
           "description": "Increased front brake duct inlet and exit area to cover off high brake duty for this circuit.",
-          "reasonCategory": "Circuit Specific – Cooling Range",
-          "reasonDetail": null
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
         },
         {
           "item": 2,

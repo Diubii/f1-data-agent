@@ -486,65 +486,65 @@
         {
           "item": 1,
           "component": "Front Wing Endplate",
-          "reason": "Front Wing Endplate",
-          "geometricDifferences": "Performance - Flow Conditioning",
-          "description": "Performance - Revised Front Wing Endplate Revised Front Wing Endplate The revised Endplate design allows an improved Flow Conditioning flow conditioning, enabling better control of the front wheel wake and its impact on the rest of the car.",
-          "reasonCategory": "Front Wing Endplate",
-          "reasonDetail": null
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Revised Front Wing Endplate",
+          "description": "The revised Endplate design allows an improved flow conditioning, enabling better control of the front wheel wake and its impact on the rest of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 2,
           "component": "Front Wing",
-          "reason": "",
-          "geometricDifferences": "Performance - Flow Conditioning",
-          "description": "New span-wise loading of the profiles The new design loads the FW in specific areas, where the wake is less detrimental in terms of overall car performance.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "New span-wise loading of the profiles",
+          "description": "The new design loads the FW in specific areas, where the wake is less detrimental in terms of overall car performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 3,
           "component": "Sidepod Inlet",
-          "reason": "",
-          "geometricDifferences": "Performance - Drag reduction",
-          "description": "More forward sidepod inlet The Sidepod Inlet is more forward compared to last year, this allows a more efficient cooling performance: the required cooling levels are achieved at a lower drag level.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Drag reduction",
+          "geometricDifferences": "More forward sidepod inlet",
+          "description": "The Sidepod Inlet is more forward compared to last year, this allows a more efficient cooling performance: the required cooling levels are achieved at a lower drag level.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag reduction"
         },
         {
           "item": 4,
           "component": "Floor Body",
-          "reason": "",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Increased floor expansion The new floor increases the overall floor performance, thanks to a higher diffuser expansion and an optimized evolution of the floor geometry.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Increased floor expansion",
+          "description": "The new floor increases the overall floor performance, thanks to a higher diffuser expansion and an optimized evolution of the floor geometry.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 5,
           "component": "Floor Fences",
-          "reason": "",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "The new floor body required a complete re-design of the floor fences. The fences are optimized for the new floor design, prioritizing higher mass-flow over local load increase.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The new floor body required a complete re-design of the floor fences.",
+          "description": "The fences are optimized for the new floor design, prioritizing higher mass-flow over local load increase.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 6,
           "component": "Floor Edge",
-          "reason": "",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "Revised floor edge Due to the increased mass-flow passing through the floor inlet a higher side extraction was possible and required a revision of the geometry.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised floor edge",
+          "description": "Due to the increased mass-flow passing through the floor inlet a higher side extraction was possible and required a revision of the geometry.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 7,
           "component": "Coke/Engine Cover",
-          "reason": "",
-          "geometricDifferences": "Performance - Flow Conditioning",
-          "description": "Increased coke undercut and narrow engine cover The new design increases the undercut below the sidepod inlet, extending all the way to the rear end of the side body. This allows for a clean flow to feed the rear end of the car. Furthermore, the engine cover was shrunk, favouring undisturbed flow impacting the rear wing.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Increased coke undercut and narrow engine cover",
+          "description": "The new design increases the undercut below the sidepod inlet, extending all the way to the rear end of the side body. This allows for a clean flow to feed the rear end of the car. Furthermore, the engine cover was shrunk, favouring undisturbed flow impacting the rear wing.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
         },
         {
           "item": 8,
@@ -713,8 +713,8 @@
           "item": 1,
           "component": "Coke/Engine Cover",
           "reason": "Performance - Flow Conditioning",
-          "geometricDifferences": "",
-          "description": "A full Aerodynamic program for the 2025 car has The redesign better compliments downstream flow and improved management of losses in the upstream flow. resulted in all areas being revised and developed. Much of this work has centered around new directions in upper bodywork design.",
+          "geometricDifferences": "A full Aerodynamic program for the 2025 car has resulted in all areas being revised and developed. Much of this work has centered around new directions in upper bodywork design.",
+          "description": "The redesign better compliments downstream flow and improved management of losses in the upstream flow.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -731,8 +731,8 @@
           "item": 3,
           "component": "Front Wing",
           "reason": "Performance - Flow Conditioning",
-          "geometricDifferences": "",
-          "description": "A new front wing and developments on the rear The changes work with the upper bodywork and wing are also introduced at Race 01 to complement floor updates to optimise aerodynamic flow overall the above changes. the package.",
+          "geometricDifferences": "A new front wing and developments on the rear wing are also introduced at Race 01 to complement the above changes.",
+          "description": "The changes work with the upper bodywork and floor updates to optimise aerodynamic flow overall the package.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -740,8 +740,8 @@
           "item": 4,
           "component": "Rear Wing",
           "reason": "Performance - Flow Conditioning",
-          "geometricDifferences": "",
-          "description": "A new front wing and developments on the rear The changes work with the upper bodywork and wing are also introduced at Race 01 to complement floor updates to optimise aerodynamic flow overall the above changes. the package.",
+          "geometricDifferences": "A new front wing and developments on the rear wing are also introduced at Race 01 to complement the above changes.",
+          "description": "The changes work with the upper bodywork and floor updates to optimise aerodynamic flow overall the package.",
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -749,8 +749,8 @@
           "item": 5,
           "component": "Front Corner",
           "reason": "Performance - Mechanical Setup",
-          "geometricDifferences": "",
-          "description": "A full new front suspension design has been This work has been done primarily for improved handling and mechanical grip in the second year of our front pull-rod design. implemented on the C45, both external geometry and associated kinematics and the front suspension internals layout and components are new for 2025.",
+          "geometricDifferences": "A full new front suspension design has been implemented on the C45, both external geometry and associated kinematics and the front suspension internals layout and components are new for 2025.",
+          "description": "This work has been done primarily for improved handling and mechanical grip in the second year of our front pull-rod design.",
           "reasonCategory": "Performance",
           "reasonDetail": "Mechanical Setup"
         },
@@ -759,7 +759,7 @@
           "component": "Rear Corner",
           "reason": "Performance - Mechanical Setup",
           "geometricDifferences": "The cooling system layout has been revised to improve both weight and efficiency of the cooling systems, together with revisions to the gearbox case design and rear suspension outboard components.",
-          "description": "The cooling system layout has been revised to improve both weight and efficiency of the cooling systems, when combined with the 2025 cars new bodywork this provides a far more optimal solution than that seen on the 2024 car. In line with this, revisions to the gearbox case design and rear suspension outboard components have allowed both an efficient weight reduction as well as improved rear axle mechanical grip - particularly in",
+          "description": "The cooling system layout has been revised to improve both weight and efficiency of the cooling systems, when combined with the 2025 cars new bodywork this provides a far more optimal solution than that seen on the 2024 car. In line with this, revisions to the gearbox case design and rear suspension outboard components have allowed both an efficient weight reduction as well as improved rear axle mechanical grip - particularly in high-speed conditions. Similar weight reduction measures for little compromise have been successfully initiated in other areas of the C45 chassis.",
           "reasonCategory": "Performance",
           "reasonDetail": "Mechanical Setup"
         }

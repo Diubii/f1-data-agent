@@ -141,8 +141,8 @@
           "reason": "Performance – Local load",
           "geometricDifferences": "Third element extension and SM fairing extension",
           "description": "The rear wing has a central extension and the SM mechanism fairing also has an extension both adding beneficial local load to the rear wing, in the absence of Straight Mode operation.",
-          "reasonCategory": "Performance – Local load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
         }
       ]
     },
@@ -171,8 +171,8 @@
           "reason": "Circuit specific – Drag range",
           "geometricDifferences": "Additional gurney on front floor board second element trailing edge",
           "description": "Taking the opportunity of the extreme characteristics of Monaco in terms of aerodynamic efficiency requirements and add minor aero load generating devices on the floor board and diffuser winglet",
-          "reasonCategory": "Circuit specific – Drag range",
-          "reasonDetail": null
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag range"
         },
         {
           "item": 3,
@@ -180,9 +180,11 @@
           "reason": "Circuit specific – Drag range",
           "geometricDifferences": "Additional stay on last element of the diffuser winglet",
           "description": "Taking the opportunity of the extreme characteristics of Monaco in terms of aerodynamic efficiency requirements and add minor aero load generating devices on the floor board and diffuser winglet",
-          "sharedDescriptionWith": 2,
-          "reasonCategory": "Circuit specific – Drag range",
-          "reasonDetail": null
+          "mergedFrom": {
+            "description": 2
+          },
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag range"
         }
       ]
     },
@@ -211,8 +213,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "An updated exhaust tailpipe installation",
           "description": "Continuing the positive development path from the previous two GPs a further step on the exhaust system is available this weekend, which offers an additional loading opportunity at the rear of the car.",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -232,7 +234,7 @@
           "reason": "Circuit Specific - Mechanical Setup",
           "geometricDifferences": "Clearance modifications on suspension legs",
           "description": "The tight corners of Monaco require increased steering range compared to other circuits. These modifications to the suspension allow for additional steer travel whilst minimising any detrimental effect on the aerodynamics.",
-          "reasonCategory": "Circuit Specific",
+          "reasonCategory": "Circuit specific",
           "reasonDetail": "Mechanical Setup"
         },
         {
@@ -298,29 +300,29 @@
         {
           "item": 1,
           "component": "Front Suspension",
-          "reason": "Front Suspension",
-          "geometricDifferences": "Performance - Mechanical Setup",
-          "description": "Performance - Front Trackrod position Front Trackrod position A slight modification to the front trackrod geometry Mechanical Setup was required in order to comply with the specific steering angle demands imposed by the characteristics of this circuit.",
-          "reasonCategory": "Front Suspension",
-          "reasonDetail": null
+          "reason": "Performance - Mechanical Setup",
+          "geometricDifferences": "Front Trackrod position",
+          "description": "A slight modification to the front trackrod geometry was required in order to comply with the specific steering angle demands imposed by the characteristics of this circuit.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Mechanical Setup"
         },
         {
           "item": 2,
           "component": "Rear Wing",
-          "reason": "",
-          "geometricDifferences": "Performance - Local Load",
-          "description": "SM Fairing geometry change A minor revision to the RW SM fairing aimed at inducing localized upwash, providing a small but beneficial contribution to meeting the circuit’s high downforce demands.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "SM Fairing geometry change",
+          "description": "A minor revision to the RW SM fairing aimed at inducing localized upwash, providing a small but beneficial contribution to meeting the circuit’s high downforce demands.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 3,
           "component": "Rear Impact Structure",
-          "reason": "",
-          "geometricDifferences": "Performance – Local Load",
-          "description": "Additional device on RIS top surface An additional aerodynamic device was installed downstream of the exhaust tailpipe, with the primary objective of encouraging local upwash and consequently enhancing the generation of localized downforce in that region.",
-          "reasonCategory": "",
-          "reasonDetail": null
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Additional device on RIS top surface",
+          "description": "An additional aerodynamic device was installed downstream of the exhaust tailpipe, with the primary objective of encouraging local upwash and consequently enhancing the generation of localized downforce in that region.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     },
@@ -409,8 +411,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Updated wing section profiles and end plate geometry",
           "description": "Updated Rear Wing and End Plate surfaces to generate more aerodynamic load at the rear of the car whilst also improving sensitivity to changes in car attitude",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         },
         {
           "item": 2,
@@ -418,8 +420,8 @@
           "reason": "Performance – Local Load",
           "geometricDifferences": "Revised exhaust tailpipe and bracket geometry",
           "description": "Changes to the exhaust tailpipe and bracket geometry to increase local aerodynamic load and consequently improve the load characteristics at the rear of the car",
-          "reasonCategory": "Performance – Local Load",
-          "reasonDetail": null
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
       ]
     }

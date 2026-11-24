@@ -96,7 +96,9 @@
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "Reshaped front volume / expansion",
           "description": "Not event specific, this update features reworked front floor fences targeting an improvement of the losses travelling downstream. The front floor body volume has subsequently reoptimized, together with the floor edge loading and vortex shedding into the diffuser.",
-          "sharedDescriptionWith": 2,
+          "mergedFrom": {
+            "description": 2
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         },
@@ -106,7 +108,9 @@
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "Reshaped floor edge",
           "description": "Not event specific, this update features reworked front floor fences targeting an improvement of the losses travelling downstream. The front floor body volume has subsequently reoptimized, together with the floor edge loading and vortex shedding into the diffuser.",
-          "sharedDescriptionWith": 2,
+          "mergedFrom": {
+            "description": 2
+          },
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         }
