@@ -30,7 +30,7 @@ The project has three parts that run on your machine: the **FIA PDFs** (the data
 | Tool | Needed for | Install |
 | --- | --- | --- |
 | Python 3.10+ | backend and PDF downloader | [python.org](https://www.python.org/downloads/) |
-| [Bun](https://bun.sh) | dashboard (do not use npm, pnpm or yarn) | `curl -fsSL https://bun.sh/install \| bash` |
+| [Bun](https://bun.sh) | dashboard (do not use npm, pnpm or yarn) | macOS/Linux: `curl -fsSL https://bun.sh/install \| bash`<br>Windows: `powershell -c "irm bun.sh/install.ps1 \| iex"` |
 | [Ollama](https://ollama.com/download) | local models only (optional) | see the link |
 | Gemini API key | remote models only (optional) | [Google AI Studio](https://aistudio.google.com/apikey), free tier is enough |
 
