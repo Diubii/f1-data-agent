@@ -9,7 +9,7 @@ import type { AgentClient, AgentRequest, AgentResponse, AgentStep, ModelInfo } f
  * To try the error state, include `[error]` in the query text.
  */
 
-interface MockModel extends ModelInfo {
+interface MockModel extends Omit<ModelInfo, "location"> {
   latencyMs: [number, number];
 }
 
@@ -97,7 +97,13 @@ export function createMockAgentClient(): AgentClient {
   return {
     async listModels() {
       await wait(250);
-      return MODELS.map(({ id, label, provider, description }) => ({ id, label, provider, description }));
+      return MODELS.map(({ id, label, provider, description }) => ({
+        id,
+        label,
+        provider,
+        location: "simulated" as const,
+        description,
+      }));
     },
 
     async run(req): Promise<AgentResponse> {

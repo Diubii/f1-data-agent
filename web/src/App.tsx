@@ -20,7 +20,7 @@ export default function App() {
   const model = (): ModelInfo | null => {
     const list = models.data;
     if (!list?.length) return null;
-    return list.find((m) => m.id === modelId()) ?? list[0];
+    return list.find((m) => m.id === modelId()) ?? list.find((m) => m.available !== false) ?? list[0];
   };
 
   // If ?model= is missing or no longer exists, pin the first available model.

@@ -5,6 +5,7 @@ import type { Approach, ModelInfo } from "../agent";
 import { PRESET_QUERIES } from "../data/queries";
 import { APPROACH_LABELS, approach, setApproach } from "../lib/settings";
 import { Check, ChevronDown, Play, Stop } from "./icons";
+import { LocationBadge } from "./LocationBadge";
 
 interface Props {
   models: ModelInfo[] | undefined;
@@ -49,6 +50,7 @@ export function ConfigPanel(props: Props) {
                 options={models()}
                 optionValue="id"
                 optionTextValue="label"
+                optionDisabled={(m) => m.available === false}
                 value={props.model}
                 onChange={(m) => m && props.onModelChange(m)}
                 disallowEmptySelection
@@ -57,12 +59,17 @@ export function ConfigPanel(props: Props) {
                 itemComponent={(item) => (
                   <Select.Item
                     item={item.item}
-                    class="flex cursor-pointer items-start justify-between gap-3 px-3 py-2.5 text-ink-2 outline-none data-highlighted:bg-paper-3 data-highlighted:text-ink"
+                    class="flex cursor-pointer items-start justify-between gap-3 px-3 py-2.5 text-ink-2 outline-none data-highlighted:bg-paper-3 data-highlighted:text-ink data-disabled:cursor-not-allowed data-disabled:opacity-55"
                   >
                     <div class="flex flex-col gap-0.5">
-                      <Select.ItemLabel class="font-semibold text-ink">{item.item.rawValue.label}</Select.ItemLabel>
+                      <div class="flex items-center gap-2">
+                        <Select.ItemLabel class="font-semibold text-ink">{item.item.rawValue.label}</Select.ItemLabel>
+                        <LocationBadge location={item.item.rawValue.location} />
+                      </div>
                       <Select.ItemDescription class="text-sm text-muted">
-                        {item.item.rawValue.description}
+                        <Show when={item.item.rawValue.available === false} fallback={item.item.rawValue.description}>
+                          Unavailable: {item.item.rawValue.unavailableReason ?? "not configured"}
+                        </Show>
                       </Select.ItemDescription>
                     </div>
                     <Select.ItemIndicator class="pt-1 text-accent-text">
@@ -73,7 +80,14 @@ export function ConfigPanel(props: Props) {
               >
                 <Select.Label class="label">Model</Select.Label>
                 <Select.Trigger class="field flex h-10 items-center justify-between gap-2 px-3 text-left">
-                  <Select.Value<ModelInfo> class="truncate">{(s) => s.selectedOption()?.label}</Select.Value>
+                  <Select.Value<ModelInfo> class="flex min-w-0 items-center gap-2">
+                    {(s) => (
+                      <>
+                        <span class="truncate">{s.selectedOption()?.label}</span>
+                        <Show when={s.selectedOption()}>{(m) => <LocationBadge location={m().location} />}</Show>
+                      </>
+                    )}
+                  </Select.Value>
                   <Select.Icon class="text-muted">
                     <ChevronDown />
                   </Select.Icon>
@@ -83,7 +97,10 @@ export function ConfigPanel(props: Props) {
                     {(m) => (
                       <>
                         Provider: {m().provider}
-                        <Show when={m().provider === "mock"}>, simulated data</Show>
+                        <Show when={m().location === "simulated"}>, simulated data</Show>
+                        <Show when={m().available === false}>
+                          <span class="block text-error">Unavailable: {m().unavailableReason ?? "not configured"}</span>
+                        </Show>
                       </>
                     )}
                   </Show>

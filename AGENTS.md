@@ -33,6 +33,8 @@ We compare several LLMs on **end-to-end latency, token usage, execution accuracy
 ├── README.md                 # course README (template, to be completed)
 ├── Documents/
 │   └── AiUsageDiary.md       # AI-use diary, a course deliverable: keep it updated
+├── .env.example             # template of .env (API keys, backend URL); .env is git-ignored
+├── agent/                    # Python backend: FastAPI + LangChain/LangGraph agent, see "The agent backend"
 ├── Scripts/
 │   └── DownloadCarPresentationSubmissions/   # Python + Playwright scraper for the FIA PDFs (see its Documentation.md)
 ├── Data/UpdateData/<year>/   # PDFs downloaded by the script, ignored by git
@@ -46,14 +48,13 @@ Downloaded PDFs are named `YYYY-MM-DD-RR - <Grand Prix> - Doc N - Car Presentati
 
 ## Roadmap
 
-- **STEP 0, this branch (`Diubii/website`)**: "Automatically take a set of prompts, submit them to the agent and save the output somewhere." The dashboard in `web/` runs the preset queries (one at a time or all as a batch), shows reasoning and answer, saves the outputs in `localStorage` and exports them as JSON. The agent is a **mock**.
-- **Model branch** (to do): choose the model or models and implement a real `AgentClient` (see below). No UI changes.
+- **STEP 0 (`Diubii/website`, merged)**: "Automatically take a set of prompts, submit them to the agent and save the output somewhere." The dashboard in `web/` runs the preset queries (one at a time or all as a batch), shows reasoning and answer, saves the outputs in `localStorage` and exports them as JSON. The agent was a **mock**.
+- **Model branch (`Diubii/models`)**: real models behind a Python backend (`agent/`), remote (Gemini API) and local (Ollama), each tagged with a Remote/Local badge in the model picker. The mock stays as fallback when `VITE_AGENT_URL` is empty.
 - **Dataset** (to do): extract the PDFs into a documented table (fields and their meaning), add verified answers to `queries.json`.
 - **Charts** (to do): one view per metric comparing the models. The data is already shaped for it, see "Metrics".
 
-### Out of scope on this branch
+### Still out of scope
 
-- Integrating a real LLM or a backend.
 - Model comparison charts.
 - A real execution-accuracy evaluator (today there is a provisional text match).
 - Server-side saving to disk: outputs live in the browser and in the JSON export.
@@ -117,7 +118,8 @@ Before finishing any work in `web/`, run `bun run lint` and `bun run build`: bot
 | `src/agent/mockClient.ts` | Fake agent: simulated latency, placeholder steps, no invented F1 data. Put `[error]` in the query text to simulate an error |
 | `src/data/queries.json` | Preset queries (schema in `queries.schema.json`) |
 | `src/data/queries.ts` | Loads and validates `queries.json` |
-| `src/data/models.json` | Mock model list |
+| `src/agent/httpClient.ts` | Real client: calls the Python backend at `VITE_AGENT_URL` |
+| `src/data/models.json` | Mock model list (the real list is `agent/models.json`) |
 | `src/metrics/definitions.ts` | **Metric registry** (`METRICS`) |
 | `src/metrics/evaluate.ts` | Computes the metrics of one run (`computeMetrics`) |
 | `src/metrics/aggregate.ts` | Per-metric, per-model series, ready for charts |
@@ -191,13 +193,39 @@ The UI measures **end-to-end latency** around `run()` (`src/lib/runner.ts`): the
 
 ### Replacing the mock with a real model
 
-1. Create `web/src/agent/<name>Client.ts` implementing `AgentClient`. Never call an LLM from the browser with a plain-text key: go through a backend (FastAPI, Node…) and read its URL from an environment variable (`import.meta.env.VITE_AGENT_URL`, declared in `web/.env.local`, which git ignores).
-2. In `src/agent/index.ts` change **one line**: `export const agentClient = createHttpAgentClient(import.meta.env.VITE_AGENT_URL);`
-3. `listModels()` returns the real models: the selector updates on its own.
+Done on the model branch, see "The agent backend". The rules it follows, for any other client:
+
+1. Never call an LLM from the browser with a plain-text key: go through the backend. Its URL is `VITE_AGENT_URL` in the `.env` at the repo root (Vite reads it through `envDir: ".."`).
+2. `src/agent/index.ts` picks `createHttpAgentClient` when `VITE_AGENT_URL` is set, the mock otherwise.
+3. `listModels()` returns the real models with `location` (`remote`, `local`, `simulated`) and `available`: the selector shows the badge and disables what cannot run, with the reason.
 4. Map the provider's chain of thought onto `reasoning`, tokens onto `usage` (`null` when the provider does not expose them, never silently estimated) and the documents used onto `sources`.
 5. Throw an error with a readable message: the UI shows it on the row, with Retry.
 
 Components, store, metrics and export stay untouched.
+
+## The agent backend (`agent/`)
+
+Python, built like the course notebooks: LangChain chat models, `create_react_agent` from LangGraph for the ReAct loop, a `StateGraph` with a structured-output critic for validation.
+
+| File | Role |
+| --- | --- |
+| `agent/models.json` | **The model list**: `id`, `label`, `provider` (`google` or `ollama`), `location` (`remote` or `local`), `model` (the provider's model name), `description`. Add a model here and it appears in the picker |
+| `f1agent/config.py` | Paths, loads the root `.env`, reads `models.json` |
+| `f1agent/llms.py` | `ChatGoogleGenerativeAI` (remote) or `ChatOllama` (local); availability check for the picker |
+| `f1agent/tools.py` | Tools: `list_documents(season, grand_prix)` and `read_document(path, page)` over `Data/UpdateData` only |
+| `f1agent/graph.py` | `direct`: ReAct agent. `validated`: Solver (ReAct) → Validator (structured output) → retry with feedback, at most 2 attempts. Maps messages to `reasoning`, `sources`, `usage`, `stepCount` |
+| `f1agent/server.py` | FastAPI: `GET /models`, `POST /run`; cancels the run when the browser aborts (Stop) |
+
+Environment (`.env` at the repo root, template in `.env.example`): `GOOGLE_API_KEY` for remote Gemini models; local Ollama models need no key, only `OLLAMA_BASE_URL`; `VITE_AGENT_URL` for the dashboard; `AGENT_CORS_ORIGINS`.
+
+```bash
+cd agent
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn f1agent.server:app --port 8000 --reload
+# local models: ollama serve, then ollama pull gemma4:e4b
+```
+
+`stepCount` counts LLM calls plus tool calls (validator calls included). Token usage is the sum reported by the provider over every call; if any call does not report it, both counts are `null`.
 
 ## Evaluation metrics
 
@@ -270,6 +298,6 @@ It must report `0 FAIL`. The `--render` tier needs `puppeteer-core`, which is no
   - Scopes in use: `web`, `agent`, `metrics`, `data`, `scripts`, `docs`.
   - Breaking changes: `!` after the type/scope (`feat(agent)!: …`) and a `BREAKING CHANGE:` footer, e.g. when `RunRecord` or the export schema changes incompatibly.
   - Examples: `feat(web): add per-metric comparison chart`, `fix(metrics): handle null token usage`, `docs: document the dataset fields`.
-- Small, focused commits; never commit `web/node_modules`, `web/dist`, the PDFs in `Data/`, or `.env*`.
+- Small, focused commits; never commit `web/node_modules`, `web/dist`, `agent/.venv`, the PDFs in `Data/`, or `.env` (`.env.example` is committed and holds no secrets).
 - Commits are signed (SSH): never bypass signing with `-c commit.gpgsign=false` or `--no-gpg-sign`.
 - Update `Documents/AiUsageDiary.md` whenever AI is used in a meaningful way: it is a course deliverable.
