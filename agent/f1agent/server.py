@@ -25,6 +25,7 @@ class RunBody(BaseModel):
     query: str
     modelId: str
     approach: Literal["direct", "validated"]
+    webSearch: bool = False
 
 
 @app.get("/models")
@@ -56,7 +57,7 @@ async def run(body: RunBody, request: Request) -> dict:
         raise HTTPException(503, str(exc)) from exc
 
     # Honour the dashboard's Stop button: cancel the graph when the browser aborts the fetch.
-    task = asyncio.create_task(run_agent(llm, body.query, body.approach))
+    task = asyncio.create_task(run_agent(llm, body.query, body.approach, body.webSearch))
     while not task.done():
         await asyncio.wait({task}, timeout=0.5)
         if not task.done() and await request.is_disconnected():

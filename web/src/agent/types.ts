@@ -40,6 +40,8 @@ export interface SourceRef {
   label: string;
   /** Path in the repo, e.g. `Data/UpdateData/2025/...pdf`. */
   path?: string;
+  /** Web page, when the source comes from web search. */
+  url?: string;
   page?: number;
   excerpt?: string;
 }
@@ -48,6 +50,8 @@ export interface AgentRequest {
   query: string;
   modelId: string;
   approach: Approach;
+  /** Lets the agent search the web besides the FIA documents. Off by default. */
+  webSearch?: boolean;
   signal?: AbortSignal;
 }
 

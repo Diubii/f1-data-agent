@@ -70,7 +70,7 @@ Downloaded PDFs are named `YYYY-MM-DD-RR - <Grand Prix> - Doc N - Car Presentati
 - **ESLint** 10 flat config + `typescript-eslint` + `eslint-plugin-solid`
 - Package manager: **Bun** (`bun.lock` is the lockfile; do not use npm, pnpm or yarn in `web/`)
 
-There is no TanStack Router yet: there is a single screen. Model and approach live in the query string (`?model=…&approach=validated`, see `src/lib/settings.ts`). When the charts page arrives, add `@tanstack/solid-router` and move these into the route's typed search params.
+There is no TanStack Router yet: there is a single screen. Model, approach and web search live in the query string (`?model=…&approach=validated&web=on`, see `src/lib/settings.ts`). When the charts page arrives, add `@tanstack/solid-router` and move these into the route's typed search params.
 
 ### Commands
 
@@ -176,6 +176,7 @@ interface AgentRequest {
   query: string;
   modelId: string;
   approach: "direct" | "validated";
+  webSearch?: boolean;           // off by default: answers come only from the FIA PDFs
   signal?: AbortSignal;          // must be honoured: the Stop button relies on it
 }
 
@@ -212,7 +213,7 @@ Python, built like the course notebooks: LangChain chat models, `create_react_ag
 | `agent/models.json` | **The model list**: `id`, `label`, `provider` (`google` or `ollama`), `location` (`remote` or `local`), `model` (the provider's model name), `description`. Add a model here and it appears in the picker |
 | `f1agent/config.py` | Paths, loads the root `.env`, reads `models.json` |
 | `f1agent/llms.py` | `ChatGoogleGenerativeAI` (remote) or `ChatOllama` (local); availability check for the picker |
-| `f1agent/tools.py` | Tools: `list_documents(season, grand_prix)` and `read_document(path, page)` over `Data/UpdateData` only |
+| `f1agent/tools.py` | Tools: `list_documents(season, grand_prix)` and `read_document(path, page)` over `Data/UpdateData`; `web_search(query)` (DuckDuckGo, no key) only when the run has web search on |
 | `f1agent/graph.py` | `direct`: ReAct agent. `validated`: Solver (ReAct) → Validator (structured output) → retry with feedback, at most 2 attempts. Maps messages to `reasoning`, `sources`, `usage`, `stepCount` |
 | `f1agent/server.py` | FastAPI: `GET /models`, `POST /run`; cancels the run when the browser aborts (Stop) |
 
@@ -224,6 +225,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn f1agent.server:app --port 8000 --reload
 # local models: ollama serve, then ollama pull gemma4:e4b
 ```
+
+**Web search** is a toggle in the configuration panel, off by default. Off: the agent gets only the PDF tools. On: it also gets `web_search`, the system prompt allows it only for what the PDFs lack, web pages appear in `sources` with their `url`, and the validator accepts web figures only if the answer says so and cites the URL. Each run records `webSearch`, so runs with and without web can be compared.
 
 `stepCount` counts LLM calls plus tool calls (validator calls included). Token usage is the sum reported by the provider over every call; if any call does not report it, both counts are `null`.
 
@@ -254,7 +257,7 @@ The metrics strip, the output rows and the export show it with no other change. 
 
 ## Saving and export
 
-- Each run is a `RunRecord` (`src/store/runs.ts`): `id`, `batchId` (shared by the runs of one batch), `queryId` (`null` for free queries), `query`, `modelId`, `modelLabel`, `approach`, `startedAt`, `finishedAt`, `status` (`running`/`ok`/`error`), `reasoning`, `answer`, `sources`, `metrics`, `error`, `raw`.
+- Each run is a `RunRecord` (`src/store/runs.ts`): `id`, `batchId` (shared by the runs of one batch), `queryId` (`null` for free queries), `query`, `modelId`, `modelLabel`, `approach`, `webSearch` (optional, missing means off), `startedAt`, `finishedAt`, `status` (`running`/`ok`/`error`), `reasoning`, `answer`, `sources`, `metrics`, `error`, `raw`.
 - The history lives in `localStorage` under the key `f1-agent.runs.v1`. Runs left `running` (page closed mid-run) are dropped on load.
 - **Export JSON** downloads `f1-agent-runs-<date>.json`:
 

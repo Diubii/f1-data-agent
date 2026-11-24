@@ -2,7 +2,7 @@ import { createEffect } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
 import { agentClient, type ModelInfo } from "./agent";
 import { PRESET_QUERIES } from "./data/queries";
-import { approach, modelId, setModelId } from "./lib/settings";
+import { approach, modelId, setModelId, webSearch } from "./lib/settings";
 import { useRunner } from "./lib/runner";
 import type { RunRecord } from "./store/runs";
 import { AppHeader } from "./components/AppHeader";
@@ -33,7 +33,7 @@ export default function App() {
 
   const run = (query: string, queryId: string | null) => {
     const m = model();
-    if (m) void runner.runOne({ query, queryId, model: m, approach: approach() });
+    if (m) void runner.runOne({ query, queryId, model: m, approach: approach(), webSearch: webSearch() });
   };
 
   const runAll = () => {
@@ -43,13 +43,20 @@ export default function App() {
         PRESET_QUERIES.map((q) => ({ query: q.text, queryId: q.id })),
         m,
         approach(),
+        webSearch(),
       );
     }
   };
 
   const retry = (r: RunRecord) => {
     const m = models.data?.find((x) => x.id === r.modelId) ?? model();
-    if (m) void runner.runOne({ query: r.query, queryId: r.queryId, model: m, approach: r.approach });
+    if (m) void runner.runOne({
+        query: r.query,
+        queryId: r.queryId,
+        model: m,
+        approach: r.approach,
+        webSearch: r.webSearch ?? false,
+      });
   };
 
   return (

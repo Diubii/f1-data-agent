@@ -33,7 +33,12 @@ export function createHttpAgentClient(baseUrl: string): AgentClient {
       request<AgentResponse>("/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: req.query, modelId: req.modelId, approach: req.approach }),
+        body: JSON.stringify({
+          query: req.query,
+          modelId: req.modelId,
+          approach: req.approach,
+          webSearch: req.webSearch ?? false,
+        }),
         signal: req.signal,
       }),
   };

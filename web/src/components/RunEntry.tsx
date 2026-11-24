@@ -40,6 +40,9 @@ export function RunEntry(props: Props) {
           <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
             <span>{r().modelLabel}</span>
             <span>{APPROACH_LABELS[r().approach]}</span>
+            <Show when={r().webSearch}>
+              <span>web search on</span>
+            </Show>
             <span>{r().queryId ?? "free query"}</span>
             <time dateTime={r().startedAt}>{time.format(new Date(r().startedAt))}</time>
             <Show when={r().batchId}>
@@ -112,7 +115,18 @@ export function RunEntry(props: Props) {
                   <For each={r().sources}>
                     {(s) => (
                       <li>
-                        {s.label}
+                        <Show when={s.url} fallback={s.label}>
+                          {(url) => (
+                            <a
+                              href={url()}
+                              target="_blank"
+                              rel="noreferrer"
+                              class="text-ink underline decoration-rule underline-offset-2 transition-colors duration-(--dur-micro) hover:decoration-ink focus-visible:outline-2 focus-visible:outline-(--color-focus)"
+                            >
+                              {s.label}
+                            </a>
+                          )}
+                        </Show>
                         <Show when={s.path}>
                           {" "}
                           <code class="text-muted">{s.path}</code>

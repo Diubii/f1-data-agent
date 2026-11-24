@@ -1,11 +1,20 @@
-"""Tools the ReAct agent can call. They only read the FIA PDFs in Data/UpdateData: no web, no memory."""
+"""Tools the ReAct agent can call.
+
+The FIA PDFs in Data/UpdateData are always available. Web search is optional and off by
+default (`get_tools(web_search_enabled=...)`): with it off, the answer can only come from the PDFs.
+"""
 
 from __future__ import annotations
 
+import html
+import io
 import re
+import time
 from functools import lru_cache
 from pathlib import Path
 
+import httpx
+from ddgs import DDGS
 from langchain_core.tools import tool
 from pypdf import PdfReader
 
@@ -13,6 +22,9 @@ from .config import DATA_DIR, REPO_ROOT
 
 SEASONS = (2024, 2025, 2026)
 MAX_PAGE_CHARS = 6000
+WEB_RESULTS = 5
+MAX_WEB_CHARS = 8000
+MAX_WEB_BYTES = 15_000_000
 
 
 def _rel(path: Path) -> str:
@@ -29,10 +41,30 @@ def _resolve(path: str) -> Path:
     return candidate
 
 
+def _pdf_pages(source: Path | io.BytesIO) -> tuple[str, ...]:
+    return tuple((page.extract_text() or "").replace("\xa0", " ").strip() for page in PdfReader(source).pages)
+
+
 @lru_cache(maxsize=64)
 def _pages(path: Path) -> tuple[str, ...]:
-    reader = PdfReader(path)
-    return tuple((page.extract_text() or "").strip() for page in reader.pages)
+    return _pdf_pages(path)
+
+
+def _read_pdf(name: str, pages: tuple[str, ...], page: int | None) -> str:
+    """With a page: that page's text. Without: an index, one line per page, so the agent can jump to the
+    right page (in Car Presentation Submissions each team's page opens with the team name)."""
+    if page is None:
+        lines = []
+        for i, text in enumerate(pages, 1):
+            head = " ".join(text.split())[:110]
+            lines.append(f"p.{i}: {head or '(no text)'}")
+        return f"{name}, index of {len(pages)} page(s). Call again with page=N to read one:\n" + "\n".join(lines)
+    if not 1 <= page <= len(pages):
+        return f"{name} has {len(pages)} page(s); page {page} does not exist."
+    text = pages[page - 1] or "(no extractable text on this page)"
+    if len(text) > MAX_PAGE_CHARS:
+        text = text[:MAX_PAGE_CHARS] + "\n[truncated]"
+    return f"{name}, PDF page {page} of {len(pages)}:\n{text}"
 
 
 @tool
@@ -65,17 +97,91 @@ def read_document(path: str, page: int | None = None) -> str:
 
     Args:
         path: a path exactly as returned by list_documents.
-        page: 1-based page number. Omit to get the page count and the first page.
+        page: 1-based page number. Omit it first to get an index of the pages (one line each), then read
+            the pages you need.
     """
-    file = _resolve(path)
-    pages = _pages(file)
-    number = page or 1
-    if not 1 <= number <= len(pages):
-        return f"{path} has {len(pages)} page(s); page {number} does not exist."
-    text = pages[number - 1] or "(no extractable text on this page)"
-    if len(text) > MAX_PAGE_CHARS:
-        text = text[:MAX_PAGE_CHARS] + "\n[truncated]"
-    return f"{path}, page {number} of {len(pages)}:\n{text}"
+    return _read_pdf(path, _pages(_resolve(path)), page)
 
 
-TOOLS = [list_documents, read_document]
+@tool(response_format="content_and_artifact")
+def web_search(query: str) -> tuple[str, list[dict[str, str]]]:
+    """Search the web (DuckDuckGo). Use it only for what the FIA documents do not contain,
+    and prefer official sources (fia.com, team sites). Returns titles, URLs and snippets.
+
+    Args:
+        query: the search query, in English.
+    """
+    results: list[dict] = []
+    error: Exception | None = None
+    for attempt in range(2):  # DuckDuckGo often returns nothing on the first try: retry once
+        try:
+            results = DDGS().text(query, max_results=WEB_RESULTS) or []
+            error = None
+        except Exception as exc:  # network errors become an observation, not a crash
+            error = exc
+        if results:
+            break
+        if attempt == 0:
+            time.sleep(1.0)
+    if error and "no results" not in str(error).lower():
+        return f"Web search failed: {error}", []
+    hits = [{"title": r.get("title", ""), "url": r.get("href", ""), "snippet": r.get("body", "")} for r in results]
+    if not hits:
+        return "No web results.", []
+    text = "\n\n".join(f"[{i}] {h['title']}\n{h['url']}\n{h['snippet']}" for i, h in enumerate(hits, 1))
+    return text, hits
+
+
+def _html_to_text(markup: str) -> str:
+    markup = re.sub(r"(?is)<(script|style|noscript|svg|head)\b.*?</\1>", " ", markup)
+    markup = re.sub(r"(?i)<br\s*/?>|</(p|div|li|tr|h[1-6])>", "\n", markup)
+    text = html.unescape(re.sub(r"<[^>]+>", " ", markup))
+    text = re.sub(r"[ \t\r\f\v]+", " ", text)
+    return re.sub(r"\n\s*\n+", "\n\n", text).strip()
+
+
+@lru_cache(maxsize=32)
+def _fetch(url: str) -> tuple[str, bytes]:
+    with httpx.Client(follow_redirects=True, timeout=20, headers={"User-Agent": "Mozilla/5.0 (f1-data-agent)"}) as client:
+        res = client.get(url)
+        res.raise_for_status()
+        if len(res.content) > MAX_WEB_BYTES:
+            raise ValueError("page too large")
+        return res.headers.get("content-type", ""), res.content
+
+
+@tool
+def read_web_page(url: str, page: int | None = None) -> str:
+    """Open a web page or an online PDF (for example an FIA document found with web_search) and return its text.
+
+    Args:
+        url: an http(s) URL, usually one returned by web_search.
+        page: for PDFs, the 1-based page number. Omit it first to get an index of the pages, then read
+            the pages you need.
+    """
+    if not re.match(r"^https?://", url):
+        return "Only http(s) URLs can be opened."
+    try:
+        content_type, body = _fetch(url)
+    except httpx.HTTPStatusError as exc:
+        # Search engines often give fia.com links with "+" for spaces, which fia.com answers with 404.
+        path = url.split("?", 1)[0]
+        if exc.response.status_code != 404 or "+" not in path:
+            return f"Could not open {url}: HTTP {exc.response.status_code}"
+        try:
+            content_type, body = _fetch(path.replace("+", "%20") + url[len(path):])
+        except Exception as retry_exc:
+            return f"Could not open {url}: {retry_exc}"
+    except Exception as exc:
+        return f"Could not open {url}: {exc}"
+    if "pdf" in content_type or body[:5] == b"%PDF-":
+        return _read_pdf(url, _pdf_pages(io.BytesIO(body)), page)
+    text = _html_to_text(body.decode("utf-8", errors="replace"))
+    if len(text) > MAX_WEB_CHARS:
+        text = text[:MAX_WEB_CHARS] + "\n[truncated]"
+    return f"{url}:\n{text}"
+
+
+def get_tools(web_search_enabled: bool) -> list:
+    tools = [list_documents, read_document]
+    return [*tools, web_search, read_web_page] if web_search_enabled else tools
