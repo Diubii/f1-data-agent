@@ -31,6 +31,7 @@ In accordance with academic integrity and reproducibility standards, this docume
       - Used Claude Code (Claude Opus 5.5) to add a web search toggle (DuckDuckGo search plus a page/PDF reader tool) and AirLLM as a second way to run local models (Hugging Face weights streamed layer by layer, prompt-based tool calling wrapped as a LangChain chat model).
       - Verification: a web-enabled run on Gemini 3.5 Flash Lite answered "9 Ferrari upgrades at the 2024 Italian GP", checked by hand against the FIA PDF (items 1 to 9, pages 6 and 7). The AirLLM pipeline was run end to end on Qwen3-0.6B (tool calls, structured validator output, token counts); the 0.6B model is too small to reason well, as expected.
       - AirLLM was then removed: on small models (2B to 4B, which fit in the 8 GB GPU) it was far too slow, because it copies every layer to the GPU for each generated token, and Qwen3.5's linear attention ran without its fast kernels. Small local models now run through Ollama (e.g. qwen3.5:2b).
+      - Used Claude Code (Claude Opus 5.5) to write the "Getting started" section of the README: prerequisites, PDF download, `.env`, backend, Ollama models, dashboard and troubleshooting. Verification: commands, paths and UI labels checked against the code (scraper output path, `agent/models.json`, availability messages in `llms.py`, button labels in the components).
 
    - dasdas
 
