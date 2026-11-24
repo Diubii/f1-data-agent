@@ -32,14 +32,18 @@ After each file the script prints `[WARN]` lines for what needs a human check:
 
 | Warning | Meaning |
 | --- | --- |
-| `content is an image, no text to read` | The team pasted its table as a picture: fill it in by hand |
+| `content is an image, no text to read` | The team pasted its table as a picture: transcribe it into `ManualEntries.json` |
 | `no update table found` | The page has text but no table was recognised |
 | `says 'no updates' but a table was read` | Contradiction on the page |
 | `item numbers are not 1..N` | Gaps or repeats in the numbering (often in the PDF itself) |
 | `item N: empty <fields>` | A cell came out empty |
 | `unknown team` | A team name not in `TEAM_PATTERNS` |
 
-The last full run (68 PDFs, 2024 to 2026) ends with 6 warnings, all checked against the PDFs: four numbering quirks that are in the documents and two Williams tables that are images (2024 Las Vegas, 2026 Australia).
+The last full run (68 PDFs, 2024 to 2026) ends with 4 warnings, all numbering quirks that are in the documents themselves (checked against the PDFs).
+
+## Manual entries
+
+`ManualEntries.json` holds team pages the script cannot read, transcribed by hand, keyed by PDF file name and team id. On every run the script replaces that team's updates with the transcription and adds `manualEntry` (a note on what was transcribed). Today: Williams 2024 Las Vegas (image reading "No updates submitted") and Williams 2026 Australia (4 updates).
 
 ## How it reads the tables
 
@@ -76,6 +80,7 @@ A team page starts with `Car Presentation – <Grand Prix>` followed by the team
 | `reasonDetail` | Part after the dash (`Flow Conditioning`, `Drag Range`…), `null` if none |
 | `geometricDifferences` | Geometric differences compared to the previous version |
 | `description` | How the update works |
+| `teams[].manualEntry` | Present only when the team was transcribed by hand from `ManualEntries.json`: why and from which page |
 | `mergedFrom` | Only when a cell was merged with rows above: `{ "<field>": <item that holds the text> }`. The text is copied, so each item is complete on its own |
 
 Not extracted: the car diagrams (images with the changed parts circled); their page numbers are in `pages`.

@@ -1,0 +1,46 @@
+{
+  "_comment": "Team pages the script cannot read (tables pasted as images), transcribed by hand from the PDF. Keyed by PDF file name, then team id. The script replaces the team's updates with these and marks the team with `manualEntry`.",
+  "2024-11-22-16 - Las Vegas Grand Prix - Doc 7 - Car Presentation Submissions Published on 22.11.24 01 06 CET.pdf": {
+    "williams": {
+      "note": "Page 14 is an image reading 'No updates submitted for this event.'",
+      "noUpdates": true,
+      "updates": []
+    }
+  },
+  "2026-03-06-01 - Australian Grand Prix - Doc 9 - Car Presentation Submissions Published on 06.03.26 00 02 CET.pdf": {
+    "williams": {
+      "note": "The table on page 10 is an image; transcribed by hand. Page 11 is the diagram.",
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Compared to the launch car, a new engine cover exit is available which reduces the exit area at the rear of the car.",
+          "description": "The smaller engine cover exit panels optimise the air mass flow through the cooling system, which keep the PU, Gbox and hydraulic fluids in the correct temperature window to suit the conditions and nature of the Melbourne circuit."
+        },
+        {
+          "item": 2,
+          "component": "Front Wing Endplate",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "A new FWEP Dive Plane geometry has been designed which has an alternative profile to the launch car configuration.",
+          "description": "This detailed geometric change works with the overall profiles of the launch front wing elements to generate flow structures that help deliver efficient load from the rest of the car."
+        },
+        {
+          "item": 3,
+          "component": "Floor",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Compared to the launch car, a new floor update is available which features a new floor winglet/cutout ahead of the rear tyres.",
+          "description": "These detailed geometric updates offer both direct load from the local region as well as generating flow structures that help deliver efficient load from the rear of the floor."
+        },
+        {
+          "item": 4,
+          "component": "Rear Wing",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "New winglets and RW pillar extensions have been designed as optional parts to be fitted to the Launch spec RW assy.",
+          "description": "These revised RW Pillar profiles work to improve the aerodynamic performance of the upper RW elements under Corner Mode operation."
+        }
+      ]
+    }
+  }
+}

@@ -22,6 +22,7 @@ import pdfplumber
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 INPUT_ROOT = REPO_ROOT / "Data" / "UpdateData"
 OUTPUT_ROOT = REPO_ROOT / "Data" / "Extracted"
+MANUAL_ENTRIES = Path(__file__).resolve().parent / "ManualEntries.json"
 SCHEMA = "f1-car-presentation/v1"
 
 # Canonical team ids. Order matters: "racing bulls" must win over "red bull".
@@ -240,6 +241,20 @@ def finish_updates(team: dict) -> list[str]:
     return warnings
 
 
+def apply_manual_entries(pdf_name: str, teams: list[dict]) -> None:
+    """Replace unreadable team pages with the hand transcription in ManualEntries.json."""
+    if not MANUAL_ENTRIES.exists():
+        return
+    entries = json.loads(MANUAL_ENTRIES.read_text(encoding="utf-8")).get(pdf_name, {})
+    for team in teams:
+        entry = entries.get(team["team"])
+        if entry:
+            team["noUpdates"] = entry["noUpdates"]
+            team["updates"] = [dict(u) for u in entry["updates"]]
+            team["manualEntry"] = entry["note"]
+            team.pop("_imageOnly", None)
+
+
 def team_tables(page: pdfplumber.page.Page) -> list:
     """The update tables of a page: wide tables, top to bottom (text boxes inside cells are skipped)."""
     tables = [t for t in page.find_tables() if t.bbox[2] - t.bbox[0] > 0.5 * page.width]
@@ -282,6 +297,7 @@ def parse_pdf(path: Path) -> tuple[dict, list[str]]:
                 updates, table_warnings = parse_table(page, table, teams[-1]["updates"])
                 teams[-1]["updates"].extend(updates)
                 warnings.extend(f"{teams[-1]['teamLabel']}: {w}" for w in table_warnings)
+        apply_manual_entries(path.name, teams)
         for team in teams:
             warnings.extend(finish_updates(team))
 

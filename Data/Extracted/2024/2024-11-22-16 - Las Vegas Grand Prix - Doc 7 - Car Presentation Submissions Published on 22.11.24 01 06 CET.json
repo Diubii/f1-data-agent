@@ -186,8 +186,9 @@
       "pages": [
         14
       ],
-      "noUpdates": false,
-      "updates": []
+      "noUpdates": true,
+      "updates": [],
+      "manualEntry": "Page 14 is an image reading 'No updates submitted for this event.'"
     },
     {
       "team": "racing-bulls",

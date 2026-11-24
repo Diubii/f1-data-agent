@@ -176,7 +176,45 @@
         11
       ],
       "noUpdates": false,
-      "updates": []
+      "updates": [
+        {
+          "item": 1,
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Compared to the launch car, a new engine cover exit is available which reduces the exit area at the rear of the car.",
+          "description": "The smaller engine cover exit panels optimise the air mass flow through the cooling system, which keep the PU, Gbox and hydraulic fluids in the correct temperature window to suit the conditions and nature of the Melbourne circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 2,
+          "component": "Front Wing Endplate",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "A new FWEP Dive Plane geometry has been designed which has an alternative profile to the launch car configuration.",
+          "description": "This detailed geometric change works with the overall profiles of the launch front wing elements to generate flow structures that help deliver efficient load from the rest of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Floor",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Compared to the launch car, a new floor update is available which features a new floor winglet/cutout ahead of the rear tyres.",
+          "description": "These detailed geometric updates offer both direct load from the local region as well as generating flow structures that help deliver efficient load from the rear of the floor.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 4,
+          "component": "Rear Wing",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "New winglets and RW pillar extensions have been designed as optional parts to be fitted to the Launch spec RW assy.",
+          "description": "These revised RW Pillar profiles work to improve the aerodynamic performance of the upper RW elements under Corner Mode operation.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ],
+      "manualEntry": "The table on page 10 is an image; transcribed by hand. Page 11 is the diagram."
     },
     {
       "team": "racing-bulls",
