@@ -27,6 +27,10 @@ In accordance with academic integrity and reproducibility standards, this docume
    - 19/11/2026
       - Used Claude Code (Claude Opus 5.5) to connect real models to the dashboard: a Python backend in `agent/` (FastAPI + LangChain/LangGraph, following the course notebooks) with a ReAct agent for the direct approach and a Solver/Validator graph for the validated one, remote Gemini and local Ollama (Gemma) models, a Remote/Local badge in the model picker, `.env`/`.env.example`.
       - Verification: graphs tested with a scripted fake model (steps, tokens, retry loop), backend endpoints smoke-tested, `bun run lint` and `bun run build` pass; real model runs still to be checked once the API key and the PDFs are in place.
+   - 24/11/2026
+      - Used Claude Code (Claude Opus 5.5) to add a web search toggle (DuckDuckGo search plus a page/PDF reader tool) and AirLLM as a second way to run local models (Hugging Face weights streamed layer by layer, prompt-based tool calling wrapped as a LangChain chat model).
+      - Verification: a web-enabled run on Gemini 3.5 Flash Lite answered "9 Ferrari upgrades at the 2024 Italian GP", checked by hand against the FIA PDF (items 1 to 9, pages 6 and 7). The AirLLM pipeline was run end to end on Qwen3-0.6B (tool calls, structured validator output, token counts); the 0.6B model is too small to reason well, as expected.
+      - AirLLM was then removed: on small models (2B to 4B, which fit in the 8 GB GPU) it was far too slow, because it copies every layer to the GPU for each generated token, and Qwen3.5's linear attention ran without its fast kernels. Small local models now run through Ollama (e.g. qwen3.5:2b).
 
    - dasdas
 
