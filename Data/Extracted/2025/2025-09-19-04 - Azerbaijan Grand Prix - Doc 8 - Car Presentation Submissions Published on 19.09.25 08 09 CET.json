@@ -1,0 +1,168 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-09-19-04 - Azerbaijan Grand Prix - Doc 8 - Car Presentation Submissions Published on 19.09.25 08 09 CET.pdf",
+    "path": "Data/UpdateData/2025/2025-09-19-04 - Azerbaijan Grand Prix - Doc 8 - Car Presentation Submissions Published on 19.09.25 08 09 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 AZERBAIJAN GRAND PRIX",
+  "eventDates": "19 - 21 September 2025",
+  "documentNumber": 8,
+  "publishedDate": "2025-09-19",
+  "publishedTime": "09:45",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        3,
+        4
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Enlarged front brake duct cooling exit",
+          "description": "Increased front brake duct cooling exit area to cover off the high duty and requirements of the Baku City Circuit",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        5,
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear corner",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Re-profiled inboard wing assembly",
+          "description": "A mild revision achieved by modularity of the parts to implement a camber increase to the assembly for more local load whilst maintaining the flow stability.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        7,
+        8
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Reduced chord front wing flap.",
+          "description": "Reduced chord flap drops local front wing load to enable an appropriate car balance to be achieved with a low downforce rear wing.",
+          "reasonCategory": "Performance – Local Load",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        9
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MoneyGram Haas F1 Team",
+      "pages": [
+        11
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        12,
+        13
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "The geometry of the front brake duct has been updated.",
+          "description": "The front brake duct has been modified to increase cooling flow to the front brakes, to suit the requirements of the circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 2,
+          "component": "Rear Corner",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "The geometry of the rear brake duct has been updated.",
+          "description": "The rear brake duct has been modified to increase cooling flow to the rear brakes, to suit the requirements of the circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS RACING",
+      "pages": [
+        14
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "Stake F1 Team KICK Sauber",
+      "pages": [
+        15
+      ],
+      "noUpdates": true,
+      "updates": []
+    }
+  ]
+}

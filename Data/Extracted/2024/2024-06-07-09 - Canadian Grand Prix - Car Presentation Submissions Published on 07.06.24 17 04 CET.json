@@ -1,0 +1,149 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2024-06-07-09 - Canadian Grand Prix - Car Presentation Submissions Published on 07.06.24 17 04 CET.pdf",
+    "path": "Data/UpdateData/2024/2024-06-07-09 - Canadian Grand Prix - Car Presentation Submissions Published on 07.06.24 17 04 CET.pdf"
+  },
+  "season": 2024,
+  "event": "2024 CANADIAN GRAND PRIX",
+  "eventDates": "07 - 09 June 2024",
+  "documentNumber": 10,
+  "publishedDate": "2024-06-07",
+  "publishedTime": "10:58",
+  "teams": [
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "ORACLE RED BULL RACING",
+      "pages": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Re-profiled rear wing flap across the span",
+          "description": "Optimising the flap geometry in an interation from the previous design to extracxt locally more load whilst maintaining adequate flow stability for all the conditions encountered.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Front Corner",
+          "reason": "Reliability",
+          "geometricDifferences": "a larger front brake cooling exit duct",
+          "description": "The brake energy for the Montreal circuit is high enough to necessitate an enlarged exit duct from the front wheel bodywork, moving both inboard and upwards.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        },
+        {
+          "item": 1,
+          "component": "Front Suspension",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Realignment of track rod and lower wishbone forward leg.",
+          "description": "Realigning both the track rod and the lower wishbone forward leg to the local onset flow from the front wing reduces boundary layer losses and hence improves the flow to the floor.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Front Corner",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Increased inlet size.",
+          "description": "Increasing the brake duct inlet size, increases mass flow to the disc, which in turn increases heat rejection from the disc to the air.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 1,
+          "component": "Beam Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Twist distribution is revised with lower tips.",
+          "description": "The spanwise loading of the beam wing is modified from the revised twist dirtibution which increases the load generated, particularly near the tips.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 1,
+          "component": "Front Suspension",
+          "reason": "Performance - Mechanical Setup",
+          "geometricDifferences": "A shorter steering arm is available for this event.",
+          "description": "This changes the ratio between steering wheel angle and road wheel angle and affects the drivers' ability to control of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Mechanical Setup"
+        },
+        {
+          "item": 2,
+          "component": "Rear Suspension",
+          "reason": "Performance - Mechanical Setup",
+          "geometricDifferences": "A new rear pullrod is availale. Geometrically it is unchanged other than it provides a larger range of ride height adjustment. The construction is updated to provide a weight saving benefit.",
+          "description": "The new pullrod design simply brings the car closer to the legal weight limit. It also allows the ride height to be adjusted within a larger range without the need to physically swap the pullrod component.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Mechanical Setup"
+        },
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The camber & incidence of the upper wing profiles is an evolution of the previous design.",
+          "description": "The profile redesign provides more efficient downforce generation than the previous wing, whilst retaining the same range of drag suitable for high-speed circuits.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "Shorter chord and reduced incidence compared to previous flap.",
+          "description": "This smaller front flap reduces the amount of overall load generated by the front wing assembly, in order to balance the low drag rear wings expected to be used at this circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        },
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Redesigned main plane and flap",
+          "description": "The new profile of the rear wing, with a reduced flap and redesigned main plane, fine-tune our aerodynamic profile for the low-drag requirements of the Canadian GP.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 2,
+          "component": "Beam Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Redesigned beam wing profile",
+          "description": "Together with the main rear wing update, this reprofiled beam wing improves the aerodynamic performance in the situations expected to be encountered in Montreal.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "Less cambered Front Wing Flap without IB hook",
+          "description": "Due to potential low front balance requirements a revised Front Wing Flap is available: the reduced camber lowers the front load and increase effieciency of the FW itself.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        }
+      ]
+    }
+  ]
+}

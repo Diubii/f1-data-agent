@@ -1,0 +1,265 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2026-10-02-04 - Bahrain Grand Prix - Doc 12 - Car Presentation Submissions Published on 02.10.26 04 06 CET.pdf",
+    "path": "Data/UpdateData/2026/2026-10-02-04 - Bahrain Grand Prix - Doc 12 - Car Presentation Submissions Published on 02.10.26 04 06 CET.pdf"
+  },
+  "season": 2026,
+  "event": "2026 BAHRAIN GRAND PRIX IN MALAYSIA",
+  "eventDates": "02 - 04 October 2026",
+  "documentNumber": 12,
+  "publishedDate": "2026-10-02",
+  "publishedTime": "10:03",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Mastercard F1 Team",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "High Cooling Bodywork",
+          "description": "To meet the high cooling demands of this and the upcoming circuits, a new engine cover aiming at increased cooling massflow has been designed.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Board",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Reprofiled horizontal elements, and vertical slotted upper element added.",
+          "description": "Reprofiled elements and new vertical elements added to improve local pressure distribution, reduce separations at the extremes of the operating envelope, and improve flow to the rear of the car, resulting in increased load.",
+          "reasonCategory": "Performance – Local Load",
+          "reasonDetail": null
+        },
+        {
+          "item": 2,
+          "component": "Floor Leading Edge",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Reprofiled and additional down-washing elements added.",
+          "description": "Additional down-washing elements increase local load and outwash, improving flow to the rear of the car and increasing rear floor load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Floor Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Additional slots and reprofiled elements.",
+          "description": "Re-optimisation of floor corner slot arrangement to both increase local load and to also improve flow into the diffuser and hence rear load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 4,
+          "component": "Floor Body",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Reprofiled diffuser roof, sidewall, and winglet.",
+          "description": "Through re-optimisation of the diffuser roof and sidewall we have increased local load and improved robustness throughout the operating envelope.",
+          "reasonCategory": "Performance – Local Load",
+          "reasonDetail": null
+        },
+        {
+          "item": 5,
+          "component": "Rear Suspension",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Reprofiled suspension fairings.",
+          "description": "Track rod and driveshaft camber re-distributed to increase local load whilst improving coupling with diffuser winglet and rear drum furniture.",
+          "reasonCategory": "Performance – Local Load",
+          "reasonDetail": null
+        },
+        {
+          "item": 6,
+          "component": "Rear Corner",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Rear winglet span and position change.",
+          "description": "Chord and position of the rear drum winglets re- optimised to work with above fairing update and to improve rear tyre wake control across the operating envelope.",
+          "reasonCategory": "Performance – Local Load",
+          "reasonDetail": null
+        },
+        {
+          "item": 7,
+          "component": "Rear Bodywork",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Reduce volume, increased sideview ramp.",
+          "description": "Reduce volume and increased sideview ramp increases downwash to the rear floor and rear drum, resulting in more load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Oracle Red Bull Racing",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Board",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised Floor Board geometry",
+          "description": "Applied above the existing floor foot geometry, the new board realises development work to extract more load locally whilst maintaining flow stability behind the front tyres.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "Scuderia Ferrari HP",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Diffuser",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Diffuser outboard winglet cascade element development",
+          "description": "Not Sepang track specific, this very localized development around the diffuser winglet cascade is providing a favourable additional downforce across the entire car operating envelope",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "Williams",
+      "pages": [
+        10
+      ],
+      "noUpdates": false,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        11,
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "New front flap",
+          "description": "A longer chord flap for the front wing that was introduced at the previous event increases the load that can be generated by the wing, meeting the aero balance requirements for this circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised rear wing auxiliary components",
+          "description": "An improved design of the rear wing support components allows the rear wing to perform more effectively, increasing the efficiency of load generated.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        13
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "TGR HAAS F1 TEAM",
+      "pages": [
+        14,
+        15
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Impact Structure",
+          "reason": "Rear Impact Structure",
+          "geometricDifferences": "Performance – Local Load",
+          "description": "Performance – Updated Rear Impact Structure geometry Updated Rear Impact Structure geometry An additional Rear Impact Structure device will be Local Load available on track, enabling targeted tuning of the car’s characteristics for this circuit.",
+          "reasonCategory": "Rear Impact Structure",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "audi",
+      "teamLabel": "Audi",
+      "teamNameAsPrinted": "Audi Revolut F1 Team",
+      "pages": [
+        16
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        17,
+        18
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Performance – Brake Cooling",
+          "geometricDifferences": "Revised front drum exit",
+          "description": "The front drum exit has been trimmed to increase brake cooling capacity, improving thermal management for the upcoming high-demand tracks.",
+          "reasonCategory": "Performance – Brake Cooling",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "cadillac",
+      "teamLabel": "Cadillac",
+      "teamNameAsPrinted": "Cadillac",
+      "pages": [
+        19
+      ],
+      "noUpdates": false,
+      "updates": []
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-10-17-25 - United States Grand Prix - Doc 10 - Car Presentation Submissions Published on 17.10.25 17 00 CET.pdf",
+    "path": "Data/UpdateData/2025/2025-10-17-25 - United States Grand Prix - Doc 10 - Car Presentation Submissions Published on 17.10.25 17 00 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 UNITED STATES GRAND PRIX",
+  "eventDates": "17 - 19 October 2025",
+  "documentNumber": 10,
+  "publishedDate": "2025-10-17",
+  "publishedTime": "09:54",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        3
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        4
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        5,
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Corner",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Reprofiled upper lip and reduced span winglets.",
+          "description": "Upper lip camber reduced to improve local flow quality around top wishbone, and winglet span reduced to increase tyre clearance.",
+          "reasonCategory": "Performance – Local Load",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        7
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        8
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        9,
+        10
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Body",
+          "reason": "Floor Body",
+          "geometricDifferences": "Performance - Local Load",
+          "description": "Performance - Expansion rate changed on main floor Expansion rate changed on main floor This update builds on the R12 upgrade by refining the floor fences and outboard edge to increase aerodynamic load, with a focus on high-speed corner performance. Local Load This update builds on the R12 upgrade by refining",
+          "reasonCategory": "Floor Body",
+          "reasonDetail": null
+        },
+        {
+          "item": 2,
+          "component": "Floor Fences",
+          "reason": "",
+          "geometricDifferences": "Performance - Local Load",
+          "description": "Fences re-aligned the floor fences and outboard edge to increase aerodynamic load, with a focus on high-speed corner performance.",
+          "reasonCategory": "",
+          "reasonDetail": null
+        },
+        {
+          "item": 3,
+          "component": "Floor Edge",
+          "reason": "",
+          "geometricDifferences": "Performance - Local Load",
+          "description": "Smaller Floor edge wing",
+          "reasonCategory": "",
+          "reasonDetail": null
+        },
+        {
+          "item": 4,
+          "component": "Rear Corner",
+          "reason": "",
+          "geometricDifferences": "Performance - Flow Conditioning",
+          "description": "Refined Rear Corner Winglet The new floor required an optimization of the rear corner winglet.",
+          "reasonCategory": "",
+          "reasonDetail": null
+        },
+        {
+          "item": 5,
+          "component": "Sidepod Inlet",
+          "reason": "",
+          "geometricDifferences": "Performance - Flow Conditioning",
+          "description": "Revised Mirror stay A minor refinement of the Mirror stay to improve flow alignment.",
+          "reasonCategory": "",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        11
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS RACING",
+      "pages": [
+        12
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "Stake F1 Team KICK Sauber",
+      "pages": [
+        13
+      ],
+      "noUpdates": true,
+      "updates": []
+    }
+  ]
+}

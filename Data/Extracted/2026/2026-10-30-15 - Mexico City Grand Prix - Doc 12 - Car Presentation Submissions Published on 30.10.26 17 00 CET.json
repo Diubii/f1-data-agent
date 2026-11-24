@@ -1,0 +1,218 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2026-10-30-15 - Mexico City Grand Prix - Doc 12 - Car Presentation Submissions Published on 30.10.26 17 00 CET.pdf",
+    "path": "Data/UpdateData/2026/2026-10-30-15 - Mexico City Grand Prix - Doc 12 - Car Presentation Submissions Published on 30.10.26 17 00 CET.pdf"
+  },
+  "season": 2026,
+  "event": "2026 MEXICO CITY GRAND PRIX",
+  "eventDates": "30 October - 01 November",
+  "documentNumber": 12,
+  "publishedDate": "2026-10-30",
+  "publishedTime": "09:53",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Mastercard F1 Team",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Cooling Louvres",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Larger Cooling Louvres",
+          "description": "To cope with the specific power unit cooling challenges in Mexico, the cooling louvres have been extended forwards and reshaped.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        4
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Oracle Red Bull Racing",
+      "pages": [
+        5,
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Engine Cover",
+          "reason": "Reliability",
+          "geometricDifferences": "Additional cooling exit louvres",
+          "description": "To recover cooling mass flow through the radiators, the exit area has been increased by extending the area of the existing louvres and optional louvres further outboard.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        },
+        {
+          "item": 2,
+          "component": "Sidepod",
+          "reason": "Performance Local Load",
+          "geometricDifferences": "Revised sidepod and floor to sidepod split line",
+          "description": "Attached to existing sidepod geometry to improve the flow characteristics below the inlet to the radiator duct gaining local load whilst maintaining stability.",
+          "reasonCategory": "Performance Local Load",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        7,
+        8
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Enlarged rear bodywork exit, additional top sidepod louvre panels",
+          "description": "Specific to the requirements of the Mexico City circuit, these new bodywork exit and additional louvre panels are extending the top end of the",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 2,
+          "component": "Cooling Louvres",
+          "reason": "",
+          "geometricDifferences": "",
+          "description": "engine cooling capacity, at the expense of car efficiency",
+          "reasonCategory": "",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "Williams",
+      "pages": [
+        9
+      ],
+      "noUpdates": false,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        10,
+        11
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Larger rear upper exit",
+          "description": "The main cooling exit at the rear of the bodywork has been enlarged, to increase the available engine cooling to suit the high demands of this circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 2,
+          "component": "Cooling Louvres",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Extended louvre panel options",
+          "description": "To further extend the cooling range in extreme conditions, an additional forward louvre panel is available which allows for increased airflow through the radiators.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        12
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "TGR HAAS F1 TEAM",
+      "pages": [
+        13
+      ],
+      "noUpdates": false,
+      "updates": []
+    },
+    {
+      "team": "audi",
+      "teamLabel": "Audi",
+      "teamNameAsPrinted": "Audi Revolut F1 Team",
+      "pages": [
+        14,
+        15
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Corner",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Updated rear brake duct deflector",
+          "description": "The revised rear brake duct deflector geometry represents a local rear corner aerodynamic load increase, improving the overall aerodynamic performance of the car.",
+          "reasonCategory": "Performance – Local Load",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        16,
+        17
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Exhaust Tailpipe",
+          "reason": "Reliability",
+          "geometricDifferences": "Reprofiled exhaust tailpipe vane",
+          "description": "For Mexico, the tailpipe vane configuration has been trimmed to suit the track’s unique ambient and aerodynamic requirements.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "cadillac",
+      "teamLabel": "Cadillac",
+      "teamNameAsPrinted": "Cadillac",
+      "pages": [
+        18
+      ],
+      "noUpdates": false,
+      "updates": []
+    }
+  ]
+}

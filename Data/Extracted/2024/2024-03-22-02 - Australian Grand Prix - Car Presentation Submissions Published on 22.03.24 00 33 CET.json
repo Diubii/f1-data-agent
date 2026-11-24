@@ -1,0 +1,14 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf",
+    "path": "Data/UpdateData/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf"
+  },
+  "season": 2024,
+  "event": "2024 AUSTRALIAN GRAND PRIX",
+  "eventDates": "22 - 24 March 2024",
+  "documentNumber": 9,
+  "publishedDate": "2024-03-22",
+  "publishedTime": "10:24",
+  "teams": []
+}

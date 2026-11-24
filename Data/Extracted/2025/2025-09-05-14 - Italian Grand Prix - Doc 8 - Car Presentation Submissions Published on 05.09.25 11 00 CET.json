@@ -1,0 +1,339 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-09-05-14 - Italian Grand Prix - Doc 8 - Car Presentation Submissions Published on 05.09.25 11 00 CET.pdf",
+    "path": "Data/UpdateData/2025/2025-09-05-14 - Italian Grand Prix - Doc 8 - Car Presentation Submissions Published on 05.09.25 11 00 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 ITALIAN GRAND PRIX",
+  "eventDates": "05 - 07 September 2025",
+  "documentNumber": 8,
+  "publishedDate": "2025-09-05",
+  "publishedTime": "10:56",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Suspension",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Reprofiled Front Suspension Fairings",
+          "description": "The Front Suspension fairings have been reprofiled for improved flow conditioning in combination with the low drag configuration that will be used at this event.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "Trimmed Front Wing Flap",
+          "description": "A trim has been applied to the front wing flap in order to extend balance range in combination with the low downforce rear wing.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        },
+        {
+          "item": 3,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Low Downforce Rear Wing",
+          "description": "A new, low downforce rear wing assembly has been developed, efficiently reducing both downforce and drag, suitable for high isochronal circuits.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 4,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Reduced Chord Rear Wing Flap",
+          "description": "Reduced chord rear wing flap providing the ability to reduce drag and downforce further on the aforementioned low downforce assembly.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 5,
+          "component": "Beam Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Low Downforce Beam Wing",
+          "description": "In conjunction with the new low downforce rear wing assembly, a new, less loaded beam wing has been developed to extend the drag range of this rear wing.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "Shorter chord front wing flap design",
+          "description": "The depowered front wing flap provides the required aero balance range associated to the optimum downforce level anticipated for Monza",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Performance – Drag reduction",
+          "geometricDifferences": "Offloaded top rear wing profiles, with flap modulation",
+          "description": "This top wing and lower beam wing options are carried-over components from last year’s low downforce events. Different top rear wing flap geometries and trim are available, to allow modulation",
+          "reasonCategory": "Performance – Drag reduction",
+          "reasonDetail": null
+        },
+        {
+          "item": 3,
+          "component": "Beam Wing",
+          "reason": "Performance - Drag reduction",
+          "geometricDifferences": "Offloaded single element lower beam wing",
+          "description": "This top wing and lower beam wing options are carried-over components from last year’s low downforce events. Different top rear wing flap geometries and trim are available, to allow modulation",
+          "sharedDescriptionWith": 2,
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag reduction"
+        }
+      ]
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Shorter chord front wing flaps",
+          "description": "The nature of the Monza circuit typically sees relatively low levels of rear wing necessitating a consummate change in the front wing. Shortening the chords of the 3rd and 4th elements achieves the target front wing load range",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Floor body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised floor surfaces.",
+          "description": "After a re-optimisation of floor surfaces, subtle changes have been made to extract more load through improved pressure distribution whilst maintaining flow stability",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Floor fences",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised fence geometries",
+          "description": "Changed firstly by revisions to the floor body surfaces and then re-optimised for pressure distribution spanwise to extract more load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 4,
+          "component": "Floor edge",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised floor edge wing profile",
+          "description": "Changed to be aligned with the changes to the floor body surfaces which in-turn allowed subtle re- profiling to extract locally more load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Performance – Drag Reduction",
+          "geometricDifferences": "A subtle change to the wing tip detail.",
+          "description": "Flap tip backed off and camber reduced to drop local downforce and drag; suitable for a high low downforce track such as Monza.",
+          "reasonCategory": "Performance – Drag Reduction",
+          "reasonDetail": null
+        },
+        {
+          "item": 2,
+          "component": "Floor Fences",
+          "reason": "Performance – Flow Conditioning",
+          "geometricDifferences": "Change in camber distribution to outboard fence.",
+          "description": "Change in camber distribution redistributes local load and vorticity, resulting in improved onset flow to floor edge and rear floor.",
+          "reasonCategory": "Performance – Flow Conditioning",
+          "reasonDetail": null
+        },
+        {
+          "item": 3,
+          "component": "Front Wing",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Reduced camber front wing flap.",
+          "description": "Reduced camber drops local front wing load to enable an appropriate car balance to be achieved with a low downforce Monza rear wing.",
+          "reasonCategory": "Performance – Local Load",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        10,
+        11
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "A new flap option on an existing rear wing assembly with reduced aggression.",
+          "description": "The less aggressive rear wing flap option reduces the load generated by the wing, hence reducing drag to suit the high-speed nature of this circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        12
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        13,
+        14
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Front Wing",
+          "geometricDifferences": "Circuit specific - Balance Range",
+          "description": "Circuit specific - Front Wing Flap with localized shorter chord length Front Wing Flap with localized shorter chord length For this low-drag, low-downforce circuit, a front Balance Range wing flap with slightly reduced chord length will be introduced to achieve the desired aerodynamic balance.",
+          "reasonCategory": "Front Wing",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        15,
+        16
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Updated rear wing profiles.",
+          "description": "The upper rear wing has been changed to meet the needs of the target downforce & efficiency level for the circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 2,
+          "component": "Floor Body",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Underfloor and wing geometry has been updated.",
+          "description": "The shape of the underfloor and edge wing has been revised in order to increase the efficient load generated underneath the car.",
+          "reasonCategory": "Performance – Local Load",
+          "reasonDetail": null
+        },
+        {
+          "item": 3,
+          "component": "Coke/Engine Cover",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Bodywork sidepod shape has been updated.",
+          "description": "The shape of the bodywork has been revised to improve the flow quality of the air passing around it, and to the rear of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 4,
+          "component": "Mirrors",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Updated mirror housing",
+          "description": "The mirror geometry has been changed to meet the needs of the target downforce & efficiency level for the circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS RACING",
+      "pages": [
+        17,
+        18
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "",
+          "geometricDifferences": "Performance - Drag reduction",
+          "description": "There is an optional trim to the trailing edge of the rear wing flap. The reduction in area on the upper flap element leads to lower drag and downforce, which is appropriate for Monza.",
+          "reasonCategory": "",
+          "reasonDetail": null
+        },
+        {
+          "item": 2,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "",
+          "description": "There is an optional trim to the trailing edge of the front wing flap. The reduction in area on the upper flap element leads to lower drag and downforce, which is appropriate for correctly balancing the low drag rear wing options. This front wing trim may be applied irrespective of whether we use the rear wing trim described above.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "Stake F1 Team KICK Sauber",
+      "pages": [
+        19
+      ],
+      "noUpdates": true,
+      "updates": []
+    }
+  ]
+}
