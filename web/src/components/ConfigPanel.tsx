@@ -1,9 +1,10 @@
 import { For, Match, Show, Switch } from "solid-js";
 import { Select } from "@kobalte/core/select";
 import { RadioGroup } from "@kobalte/core/radio-group";
+import { Switch as Toggle } from "@kobalte/core/switch";
 import type { Approach, ModelInfo } from "../agent";
 import { PRESET_QUERIES } from "../data/queries";
-import { APPROACH_LABELS, approach, setApproach } from "../lib/settings";
+import { APPROACH_LABELS, approach, setApproach, setWebSearch, webSearch } from "../lib/settings";
 import { Check, ChevronDown, Play, Stop } from "./icons";
 import { LocationBadge } from "./LocationBadge";
 
@@ -135,6 +136,24 @@ export function ConfigPanel(props: Props) {
             </For>
           </div>
         </RadioGroup>
+
+        <Toggle
+          class="flex items-start justify-between gap-4"
+          checked={webSearch()}
+          onChange={setWebSearch}
+          disabled={props.busy || props.model?.location === "simulated"}
+        >
+          <div class="flex flex-col gap-0.5">
+            <Toggle.Label class="label text-ink-2">Web search</Toggle.Label>
+            <Toggle.Description class="text-sm text-muted">
+              Off: answers come only from the FIA documents. On: the agent may also search the web and cite the pages.
+            </Toggle.Description>
+          </div>
+          <Toggle.Input class="peer" />
+          <Toggle.Control class="mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center border border-muted bg-paper p-0.5 transition-colors duration-(--dur-micro) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-focus) data-checked:border-accent data-checked:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-55">
+            <Toggle.Thumb class="size-4 bg-ink-2 transition-transform duration-(--dur-micro) data-checked:translate-x-5 data-checked:bg-accent-ink" />
+          </Toggle.Control>
+        </Toggle>
       </section>
 
       <section class="flex flex-col gap-4 p-6">

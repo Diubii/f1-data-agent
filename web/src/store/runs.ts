@@ -14,6 +14,8 @@ export interface RunRecord {
   modelId: string;
   modelLabel: string;
   approach: Approach;
+  /** Web search was allowed for this run. Missing on runs saved before the toggle existed: read it as false. */
+  webSearch?: boolean;
   startedAt: string;
   finishedAt: string | null;
   status: "running" | "ok" | "error";

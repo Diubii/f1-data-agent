@@ -22,7 +22,14 @@ const [approach, setApproachSignal] = createSignal<Approach>(
   params.get("approach") === "validated" ? "validated" : "direct",
 );
 
-export { modelId, approach };
+const [webSearch, setWebSearchSignal] = createSignal<boolean>(params.get("web") === "on");
+
+export { modelId, approach, webSearch };
+
+export function setWebSearch(value: boolean) {
+  setWebSearchSignal(value);
+  writeParam("web", value ? "on" : null);
+}
 
 export function setModelId(id: string) {
   setModelIdSignal(id);
