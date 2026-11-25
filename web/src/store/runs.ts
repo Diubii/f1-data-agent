@@ -1,6 +1,6 @@
 import { createRoot, createEffect } from "solid-js";
 import { createStore, produce } from "solid-js/store";
-import type { AgentStep, Approach, SourceRef } from "../agent";
+import type { AgentStep, Approach, DataSource, SourceRef } from "../agent";
 import { METRICS, type MetricValues } from "../metrics/definitions";
 
 /** One agent run: the unit that is saved and exported (STEP 0). */
@@ -16,6 +16,8 @@ export interface RunRecord {
   approach: Approach;
   /** Web search was allowed for this run. Missing on runs saved before the toggle existed: read it as false. */
   webSearch?: boolean;
+  /** Data the agent read. Missing on runs saved before the toggle existed: read it as "pdf". */
+  dataSource?: DataSource;
   startedAt: string;
   finishedAt: string | null;
   status: "running" | "ok" | "error";

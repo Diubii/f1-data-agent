@@ -8,6 +8,11 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from .config import ModelConfig, google_api_key, ollama_base_url
 
 
+# Ollama loads models with a 4096-token window unless told otherwise, and silently drops the start of
+# longer prompts (system prompt and question included). A few PDF pages already exceed that.
+DEFAULT_NUM_CTX = 32768
+
+
 class ModelUnavailable(RuntimeError):
     """The model cannot run right now (missing key, local server down, model not pulled)."""
 
@@ -24,7 +29,12 @@ def build_llm(cfg: ModelConfig, temperature: float = 0) -> BaseChatModel:
     if cfg.provider == "ollama":
         from langchain_ollama import ChatOllama
 
-        return ChatOllama(model=cfg.model, temperature=temperature, base_url=ollama_base_url())
+        return ChatOllama(
+            model=cfg.model,
+            temperature=temperature,
+            base_url=ollama_base_url(),
+            num_ctx=cfg.num_ctx or DEFAULT_NUM_CTX,
+        )
 
     raise ModelUnavailable(f"Unknown provider: {cfg.provider}")
 

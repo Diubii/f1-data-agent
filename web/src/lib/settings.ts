@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import type { Approach } from "../agent";
+import type { Approach, DataSource } from "../agent";
 
 /**
  * Model and approach live in the query string (?model=…&approach=…),
@@ -24,7 +24,14 @@ const [approach, setApproachSignal] = createSignal<Approach>(
 
 const [webSearch, setWebSearchSignal] = createSignal<boolean>(params.get("web") === "on");
 
-export { modelId, approach, webSearch };
+const [dataSource, setDataSourceSignal] = createSignal<DataSource>(params.get("source") === "json" ? "json" : "pdf");
+
+export { modelId, approach, webSearch, dataSource };
+
+export function setDataSource(value: DataSource) {
+  setDataSourceSignal(value);
+  writeParam("source", value === "pdf" ? null : value);
+}
 
 export function setWebSearch(value: boolean) {
   setWebSearchSignal(value);
@@ -44,4 +51,9 @@ export function setApproach(value: Approach) {
 export const APPROACH_LABELS: Record<Approach, string> = {
   direct: "Direct query",
   validated: "With validation",
+};
+
+export const DATA_SOURCE_LABELS: Record<DataSource, string> = {
+  pdf: "PDF documents",
+  json: "Extracted JSON",
 };

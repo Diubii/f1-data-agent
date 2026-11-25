@@ -20,7 +20,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import create_react_agent
 from pydantic import BaseModel, Field
 
-from .tools import get_tools
+from .tools import DataSource, get_tools
 
 Approach = Literal["direct", "validated"]
 
@@ -36,8 +36,7 @@ Rules:
 1. Data exists only for the 2024, 2025 and 2026 seasons. If the question is about any other season, \
 say it is out of scope and give no figure.
 2. Use only what the tools return. Never answer from memory and never invent a value. {missing_rule}
-3. Start with list_documents. Open a document without a page to get its page index, then read only the \
-pages you need (each team has its own page).
+3. {tools_rule}
 4. If the question is ambiguous (e.g. "most active" could mean number of upgrades or number of Grand Prix \
 with upgrades), state the interpretation you chose before the answer.
 5. Cite the documents (path and page) your figures come from.
@@ -54,8 +53,21 @@ data is unavailable. Prefer fia.com and team sites, cite every web page you use 
 which figures come from the web rather than from the local documents."""
 
 
-def system_prompt(web_search: bool) -> str:
-    return SYSTEM_PROMPT.format(missing_rule=WEB_MISSING_RULE if web_search else NO_WEB_MISSING_RULE)
+PDF_TOOLS_RULE = """Start with list_documents. Open a document without a page to get its page index, then \
+read only the pages you need (each team has its own page)."""
+
+JSON_TOOLS_RULE = """The documents are available as structured data extracted from the FIA PDFs. For any \
+count, ranking or comparison call query_updates with filters (season, team, grand_prix, reason_category, \
+component) and use its TOTAL and breakdowns as they are: do not count rows yourself. Use list_events to see \
+which Grand Prix exist, and read_event only when you need the descriptions of the updates. Cite the PDF path \
+and page that each row carries."""
+
+
+def system_prompt(web_search: bool, data_source: DataSource = "pdf") -> str:
+    return SYSTEM_PROMPT.format(
+        missing_rule=WEB_MISSING_RULE if web_search else NO_WEB_MISSING_RULE,
+        tools_rule=JSON_TOOLS_RULE if data_source == "json" else PDF_TOOLS_RULE,
+    )
 
 
 class Validation(BaseModel):
@@ -89,11 +101,28 @@ def text_of(content: Any) -> str:
     return str(content or "").strip()
 
 
+def truncated(msg: BaseMessage) -> bool:
+    """The provider stopped generating because the token budget ran out, not because the model finished."""
+    meta = getattr(msg, "response_metadata", None) or {}
+    reason = str(meta.get("done_reason") or meta.get("finish_reason") or "").lower()
+    return reason in {"length", "max_tokens"}
+
+
+TRUNCATED_STEP = {
+    "kind": "validation",
+    "title": "Warning: output cut by the token limit",
+    "content": "The provider stopped this reply because the context window or output budget was full "
+    "(done_reason/finish_reason = length). The reply below is incomplete.",
+}
+
+
 def _attempt_steps(messages: list[BaseMessage], draft_title: str | None) -> list[dict[str, str]]:
     steps: list[dict[str, str]] = []
     for msg in messages:
         if isinstance(msg, AIMessage):
             text = text_of(msg.content)
+            if truncated(msg):
+                steps.append(TRUNCATED_STEP)
             if msg.tool_calls:
                 if text:
                     steps.append({"kind": "thought", "title": "Thought", "content": text})
@@ -131,7 +160,17 @@ def _final_answer(messages: list[BaseMessage]) -> str:
             f"No answer: the agent reached the step limit ({RECURSION_LIMIT}) before answering. "
             "See the reasoning for what it tried."
         )
-    return text_of(last.content)
+    text = text_of(last.content)
+    if truncated(last):
+        return (text + "\n\n" if text else "") + "(Incomplete: the reply was cut by the token limit.)"
+    if text:
+        return text
+    # Small local models sometimes end the loop with an empty turn, or put everything in their hidden
+    # thinking. Say so instead of showing a blank answer.
+    thinking = text_of(last.additional_kwargs.get("reasoning_content", "")) if isinstance(last, AIMessage) else ""
+    if thinking:
+        return f"No answer: the model ended with an empty reply. Its last thinking was:\n\n{thinking}"
+    return "No answer: the model ended with an empty reply after its tool calls. See the reasoning for what it tried."
 
 
 def _sources(messages: list[BaseMessage]) -> list[dict[str, Any]]:
@@ -155,6 +194,14 @@ def _sources(messages: list[BaseMessage]) -> list[dict[str, Any]]:
             if body:
                 source["excerpt"] = body[:280] + ("…" if len(body) > 280 else "")
             sources.append(source)
+    # JSON tools return their FIA sources (PDF path and first page of the team) as the artifact.
+    for msg in messages:
+        if isinstance(msg, ToolMessage) and msg.name in ("query_updates", "read_event") and isinstance(msg.artifact, list):
+            for src in msg.artifact:
+                key = (src.get("path", ""), src.get("page"))
+                if src.get("path") and key not in seen:
+                    seen.add(key)
+                    sources.append(src)
     # Web pages the agent opened are its sources. Bare search hits count only if it opened none.
     opened = False
     for msg in messages:
@@ -208,12 +255,12 @@ def _evidence(messages: list[BaseMessage]) -> str:
 # ---------------------------------------------------------------- graphs
 
 
-def build_direct(llm: BaseChatModel, web_search: bool):
-    return create_react_agent(llm, get_tools(web_search), prompt=system_prompt(web_search))
+def build_direct(llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf"):
+    return create_react_agent(llm, get_tools(web_search, data_source), prompt=system_prompt(web_search, data_source))
 
 
-def build_validated(llm: BaseChatModel, web_search: bool):
-    solver_agent = create_react_agent(llm, get_tools(web_search), prompt=system_prompt(web_search))
+def build_validated(llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf"):
+    solver_agent = create_react_agent(llm, get_tools(web_search, data_source), prompt=system_prompt(web_search, data_source))
     judge = llm.with_structured_output(Validation, include_raw=True)
 
     async def solver(state: SolveState, config: RunnableConfig) -> SolveState:
@@ -276,12 +323,14 @@ def build_validated(llm: BaseChatModel, web_search: bool):
 # ---------------------------------------------------------------- entry point
 
 
-async def run_agent(llm: BaseChatModel, question: str, approach: Approach, web_search: bool = False) -> dict[str, Any]:
+async def run_agent(
+    llm: BaseChatModel, question: str, approach: Approach, web_search: bool = False, data_source: DataSource = "pdf"
+) -> dict[str, Any]:
     """Run one question and return the dashboard's AgentResponse shape."""
     config: RunnableConfig = {"recursion_limit": RECURSION_LIMIT}
 
     if approach == "direct":
-        result = await build_direct(llm, web_search).ainvoke({"messages": [HumanMessage(question)]}, config)
+        result = await build_direct(llm, web_search, data_source).ainvoke({"messages": [HumanMessage(question)]}, config)
         messages: list[BaseMessage] = result["messages"]
         llm_calls = [m for m in messages if _is_llm_call(m)]
         tool_calls = sum(len(m.tool_calls) for m in llm_calls)
@@ -291,10 +340,10 @@ async def run_agent(llm: BaseChatModel, question: str, approach: Approach, web_s
             "sources": _sources(messages),
             "usage": _usage(messages),
             "stepCount": len(llm_calls) + tool_calls,
-            "raw": {"approach": approach, "webSearch": web_search, "messages": messages_to_dict(messages)},
+            "raw": {"approach": approach, "webSearch": web_search, "dataSource": data_source, "messages": messages_to_dict(messages)},
         }
 
-    state = await build_validated(llm, web_search).ainvoke({"question": question, "iterations": 0}, config)
+    state = await build_validated(llm, web_search, data_source).ainvoke({"question": question, "iterations": 0}, config)
     reasoning: list[dict[str, str]] = []
     all_messages: list[BaseMessage] = []
     for entry in state["trace"]:
@@ -328,6 +377,7 @@ async def run_agent(llm: BaseChatModel, question: str, approach: Approach, web_s
         "raw": {
             "approach": approach,
             "webSearch": web_search,
+            "dataSource": data_source,
             "approved": bool(state.get("approved")),
             "attempts": state.get("iterations"),
             "messages": messages_to_dict(all_messages),
