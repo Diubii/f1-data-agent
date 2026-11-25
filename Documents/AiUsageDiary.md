@@ -53,6 +53,8 @@ In accordance with academic integrity and reproducibility standards, this docume
 * **Verification:** Cross-checked all AI-suggested evaluation metric implementations against official `scikit-learn` / `scipy` documentation and verified plotted values directly against raw summary tables.
 
 * **Local model failures (Nov 24):** Claude Code diagnosed why small Ollama models (Llama 3.2 3B, Qwen3.5 2B) crashed or returned blank answers: an invented PDF path raised an exception, and Ollama ran them with a 4096-token context that silently cut long prompts. Fixes: tool errors returned to the model as text, `num_ctx` raised to 32768 (configurable per model), truncated or empty replies flagged in the answer. Verified with `ollama ps` and unit calls on the backend functions.
+* **JSON reading tool (Nov 25, issue #8):** Claude Code added a data source switch (PDF or extracted JSON) to the backend and the dashboard, with tools that filter and count the extracted rows in Python so the model only reads the totals. Checked on the Ferrari 2024 question with Qwen3.5 2B: blank answer from the PDFs, 39 updates in 3 steps from the JSON, every row traceable to its PDF page. The 39 is the extractor's count and is not yet a verified gold answer.
+
 ### Phase 4: Report Writing, Documentation & Presentation
 * **Timeframe:** [e.g., November 25 – December 16]
 * **What we did (broadly speaking):** Used AI for grammar checking, improving clarity and flow in our own draft paragraphs, formatting LaTeX tables, and structuring the `README.md` file.

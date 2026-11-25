@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js";
 import { useMutation } from "@tanstack/solid-query";
-import { agentClient, type Approach, type ModelInfo } from "../agent";
+import { agentClient, type Approach, type DataSource, type ModelInfo } from "../agent";
 import { presetById } from "../data/queries";
 import { computeMetrics } from "../metrics/evaluate";
 import { addRun, updateRun } from "../store/runs";
@@ -11,6 +11,7 @@ export interface RunInput {
   model: ModelInfo;
   approach: Approach;
   webSearch: boolean;
+  dataSource: DataSource;
   batchId?: string | null;
 }
 
@@ -33,6 +34,7 @@ export function useRunner() {
         modelId: input.model.id,
         approach: input.approach,
         webSearch: input.webSearch,
+        dataSource: input.dataSource,
         signal: input.signal,
       });
       return { response, latencyMs: performance.now() - started };
@@ -47,6 +49,7 @@ export function useRunner() {
         modelLabel: input.model.label,
         approach: input.approach,
         webSearch: input.webSearch,
+        dataSource: input.dataSource,
         startedAt: new Date().toISOString(),
         finishedAt: null,
         status: "running",
@@ -95,6 +98,7 @@ export function useRunner() {
     model: ModelInfo,
     approach: Approach,
     webSearch: boolean,
+    dataSource: DataSource,
   ) {
     const batchId = newId();
     controller = new AbortController();
@@ -104,7 +108,7 @@ export function useRunner() {
       for (const [i, item] of items.entries()) {
         if (signal.aborted) break;
         try {
-          await mutation.mutateAsync({ ...item, model, approach, webSearch, batchId, runId: newId(), signal });
+          await mutation.mutateAsync({ ...item, model, approach, webSearch, dataSource, batchId, runId: newId(), signal });
         } catch {
           // A failed query does not stop the batch.
         }

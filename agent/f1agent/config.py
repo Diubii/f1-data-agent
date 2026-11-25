@@ -13,6 +13,8 @@ from dotenv import load_dotenv
 AGENT_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = AGENT_DIR.parent
 DATA_DIR = REPO_ROOT / "Data" / "UpdateData"
+# JSON written by Scripts/ExtractCarPresentationSubmissions, one file per Grand Prix.
+EXTRACTED_DIR = REPO_ROOT / "Data" / "Extracted"
 
 # One .env at the repo root, shared with the dashboard (Vite reads only VITE_* from it).
 load_dotenv(REPO_ROOT / ".env")

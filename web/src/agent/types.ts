@@ -46,12 +46,16 @@ export interface SourceRef {
   excerpt?: string;
 }
 
+export type DataSource = "pdf" | "json";
+
 export interface AgentRequest {
   query: string;
   modelId: string;
   approach: Approach;
   /** Lets the agent search the web besides the FIA documents. Off by default. */
   webSearch?: boolean;
+  /** Where the agent reads the data: the FIA PDFs (default) or the JSON extracted from them. */
+  dataSource?: DataSource;
   signal?: AbortSignal;
 }
 

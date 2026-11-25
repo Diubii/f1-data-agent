@@ -2,7 +2,7 @@ import { createEffect } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
 import { agentClient, type ModelInfo } from "./agent";
 import { PRESET_QUERIES } from "./data/queries";
-import { approach, modelId, setModelId, webSearch } from "./lib/settings";
+import { approach, dataSource, modelId, setModelId, webSearch } from "./lib/settings";
 import { useRunner } from "./lib/runner";
 import type { RunRecord } from "./store/runs";
 import { AppHeader } from "./components/AppHeader";
@@ -33,7 +33,7 @@ export default function App() {
 
   const run = (query: string, queryId: string | null) => {
     const m = model();
-    if (m) void runner.runOne({ query, queryId, model: m, approach: approach(), webSearch: webSearch() });
+    if (m) void runner.runOne({ query, queryId, model: m, approach: approach(), webSearch: webSearch(), dataSource: dataSource() });
   };
 
   const runAll = () => {
@@ -44,6 +44,7 @@ export default function App() {
         m,
         approach(),
         webSearch(),
+        dataSource(),
       );
     }
   };
@@ -56,6 +57,7 @@ export default function App() {
         model: m,
         approach: r.approach,
         webSearch: r.webSearch ?? false,
+        dataSource: r.dataSource ?? "pdf",
       });
   };
 

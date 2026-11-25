@@ -38,6 +38,7 @@ export function createHttpAgentClient(baseUrl: string): AgentClient {
           modelId: req.modelId,
           approach: req.approach,
           webSearch: req.webSearch ?? false,
+          dataSource: req.dataSource ?? "pdf",
         }),
         signal: req.signal,
       }),

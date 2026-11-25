@@ -1,0 +1,210 @@
+"""Tools over the extracted JSON (Data/Extracted, schema f1-car-presentation/v1).
+
+The extractor (Scripts/ExtractCarPresentationSubmissions) turns each FIA PDF into one JSON file per
+Grand Prix. With these tools the agent reads structured rows instead of raw PDF text: counting is done
+here, not by the model, and every row keeps the PDF path and page so answers stay traceable to the
+FIA document.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from langchain_core.tools import tool
+
+from .config import EXTRACTED_DIR, REPO_ROOT
+
+SEASONS = (2024, 2025, 2026)
+MAX_ROWS = 80
+MAX_SOURCES = 30
+TEAMS = (
+    "red-bull, ferrari, mercedes, mclaren, aston-martin, alpine, williams, racing-bulls, haas, sauber, audi, cadillac"
+)
+
+
+@lru_cache(maxsize=1)
+def _events() -> tuple[dict[str, Any], ...]:
+    """Every extracted event, oldest first, with its repo-relative JSON path."""
+    events = []
+    for season in SEASONS:
+        folder = EXTRACTED_DIR / str(season)
+        for file in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+            data = json.loads(file.read_text(encoding="utf-8"))
+            data["jsonPath"] = file.relative_to(REPO_ROOT).as_posix()
+            events.append(data)
+    return tuple(events)
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def _team_matches(team: dict[str, Any], wanted: str) -> bool:
+    w = _norm(wanted)
+    return bool(w) and any(w in _norm(team.get(k) or "") for k in ("team", "teamLabel", "teamNameAsPrinted"))
+
+
+def _event_name(event: dict[str, Any]) -> str:
+    return event.get("event") or Path(event["source"]["file"]).stem
+
+
+def _filter_events(season: int | None, grand_prix: str | None) -> list[dict[str, Any]]:
+    events = [e for e in _events() if season is None or e.get("season") == season]
+    if grand_prix:
+        g = _norm(grand_prix)
+        events = [e for e in events if g in _norm(_event_name(e)) or g in _norm(e["source"]["file"])]
+    return events
+
+
+def _source(event: dict[str, Any], team: dict[str, Any]) -> dict[str, Any]:
+    pages = team.get("pages") or []
+    src: dict[str, Any] = {
+        "label": f"{_event_name(event)}, {team.get('teamLabel') or team.get('team')}",
+        "path": event["source"]["path"],
+    }
+    if pages:
+        src["page"] = int(pages[0])
+    return src
+
+
+def _out_of_scope(season: int | None) -> str | None:
+    if season is not None and season not in SEASONS:
+        return f"Out of scope: only the seasons {', '.join(map(str, SEASONS))} are available."
+    return None
+
+
+@tool
+def list_events(season: int | None = None, grand_prix: str | None = None) -> str:
+    """List the Grand Prix events available as extracted data, with how many updates each team declared.
+
+    Args:
+        season: 2024, 2025 or 2026. Omit to list every season.
+        grand_prix: optional case-insensitive filter on the Grand Prix name, e.g. "Monaco".
+    """
+    if msg := _out_of_scope(season):
+        return msg
+    events = _filter_events(season, grand_prix)
+    if not events:
+        return "No extracted events found. Run Scripts/ExtractCarPresentationSubmissions to create Data/Extracted."
+    lines = []
+    for e in events:
+        counts = ", ".join(
+            f"{t['team']} {'none' if t.get('noUpdates') else len(t.get('updates') or [])}" for t in e.get("teams", [])
+        )
+        lines.append(f"- {e['jsonPath']}\n  {_event_name(e)} (published {e.get('publishedDate')}): {counts}")
+    return f"{len(events)} event(s):\n" + "\n".join(lines)
+
+
+@tool(response_format="content_and_artifact")
+def query_updates(
+    season: int | None = None,
+    team: str | None = None,
+    grand_prix: str | None = None,
+    reason_category: str | None = None,
+    component: str | None = None,
+) -> tuple[str, list[dict[str, Any]]]:
+    """Find the declared upgrades that match the filters and count them. Use it for every count, ranking or
+    comparison: the totals are computed for you. Each row is one declared update (one table row in the FIA
+    document) and carries the PDF path and page it comes from.
+
+    Args:
+        season: 2024, 2025 or 2026. Omit for every season.
+        team: team id or name, one of: red-bull, ferrari, mercedes, mclaren, aston-martin, alpine, williams,
+            racing-bulls, haas, sauber, audi, cadillac.
+        grand_prix: case-insensitive part of the Grand Prix name, e.g. "Monaco" or "Saudi".
+        reason_category: "Performance", "Circuit specific", "Reliability" or "Other" (case-insensitive).
+        component: case-insensitive part of the component name, e.g. "floor" or "rear wing".
+    """
+    if msg := _out_of_scope(season):
+        return msg, []
+    rows: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]] = []
+    no_update_events: list[str] = []
+    teams_seen: set[str] = set()
+    for event in _filter_events(season, grand_prix):
+        for t in event.get("teams", []):
+            if team and not _team_matches(t, team):
+                continue
+            teams_seen.add(t["team"])
+            if t.get("noUpdates") and not t.get("updates"):
+                no_update_events.append(f"{_event_name(event)} ({t['team']})")
+            for u in t.get("updates") or []:
+                if reason_category and _norm(reason_category) not in _norm(u.get("reasonCategory") or u.get("reason") or ""):
+                    continue
+                if component and _norm(component) not in _norm(u.get("component") or ""):
+                    continue
+                rows.append((event, t, u))
+
+    if team and not teams_seen:
+        return f"No team matches '{team}'. Team ids: {TEAMS}.", []
+
+    filters = ", ".join(
+        f"{k}={v}"
+        for k, v in (
+            ("season", season),
+            ("team", team),
+            ("grand_prix", grand_prix),
+            ("reason_category", reason_category),
+            ("component", component),
+        )
+        if v is not None
+    )
+    lines = [f"Filters: {filters or 'none'}", f"TOTAL updates: {len(rows)}"]
+    if rows:
+        by_team = Counter(t["team"] for _, t, _ in rows)
+        by_event = Counter((e.get("season"), _event_name(e)) for e, _, _ in rows)
+        by_reason = Counter(u.get("reasonCategory") or "?" for _, _, u in rows)
+        lines.append("By team: " + ", ".join(f"{k} {n}" for k, n in by_team.most_common()))
+        lines.append("By reason: " + ", ".join(f"{k} {n}" for k, n in by_reason.most_common()))
+        lines.append(f"Grand Prix with at least one update: {len(by_event)}")
+        lines.append("By Grand Prix: " + ", ".join(f"{name} {n}" for (_, name), n in by_event.items()))
+    if no_update_events:
+        lines.append(f"Declared no updates at: {', '.join(no_update_events)}")
+    if rows:
+        lines.append(f"\nRows (season | Grand Prix | team | item | component | reason | source){' first ' + str(MAX_ROWS) if len(rows) > MAX_ROWS else ''}:")
+        for e, t, u in rows[:MAX_ROWS]:
+            page = (t.get("pages") or ["?"])[0]
+            lines.append(
+                f"{e.get('season')} | {_event_name(e)} | {t['team']} | {u.get('item')} | {u.get('component')} | "
+                f"{u.get('reason')} | {e['source']['path']} p.{page}"
+            )
+        if len(rows) > MAX_ROWS:
+            lines.append(f"[{len(rows) - MAX_ROWS} more rows not shown; the totals above include them]")
+
+    sources: list[dict[str, Any]] = []
+    seen: set[tuple[str, int | None]] = set()
+    for e, t, _ in rows:
+        src = _source(e, t)
+        key = (src["path"], src.get("page"))
+        if key not in seen and len(sources) < MAX_SOURCES:
+            seen.add(key)
+            sources.append(src)
+    return "\n".join(lines), sources
+
+
+@tool(response_format="content_and_artifact")
+def read_event(path: str, team: str | None = None) -> tuple[str, list[dict[str, Any]]]:
+    """Read the full extracted record of one Grand Prix (components, reasons, geometric differences and
+    descriptions), optionally for one team only. Use it when you need the details, not for counting.
+
+    Args:
+        path: a JSON path exactly as returned by list_events.
+        team: optional team id or name to keep only that team.
+    """
+    event = next((e for e in _events() if e["jsonPath"] == path), None)
+    if event is None:
+        return f"Not an extracted event path: {path}. Use a path returned by list_events.", []
+    teams = [t for t in event.get("teams", []) if not team or _team_matches(t, team)]
+    if team and not teams:
+        return f"No team matches '{team}' in {path}. Team ids: {TEAMS}.", []
+    record = {k: event[k] for k in ("season", "event", "eventDates", "publishedDate") if k in event}
+    record["pdf"] = event["source"]["path"]
+    record["teams"] = teams
+    return json.dumps(record, ensure_ascii=False, indent=1), [_source(event, t) for t in teams[:MAX_SOURCES]]
+
+
+JSON_TOOLS = [list_events, query_updates, read_event]
