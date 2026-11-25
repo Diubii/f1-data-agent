@@ -29,6 +29,7 @@ class ModelConfig:
     location: Location
     model: str
     description: str = ""
+    num_ctx: int | None = None  # Ollama only: context window in tokens; None means DEFAULT_NUM_CTX
 
 
 def load_models() -> list[ModelConfig]:

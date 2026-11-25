@@ -52,6 +52,7 @@ In accordance with academic integrity and reproducibility standards, this docume
 * **Human vs. AI contribution:** All model selection decisions, hyperparameter tuning strategies, and statistical interpretations were executed by the team.
 * **Verification:** Cross-checked all AI-suggested evaluation metric implementations against official `scikit-learn` / `scipy` documentation and verified plotted values directly against raw summary tables.
 
+* **Local model failures (Nov 24):** Claude Code diagnosed why small Ollama models (Llama 3.2 3B, Qwen3.5 2B) crashed or returned blank answers: an invented PDF path raised an exception, and Ollama ran them with a 4096-token context that silently cut long prompts. Fixes: tool errors returned to the model as text, `num_ctx` raised to 32768 (configurable per model), truncated or empty replies flagged in the answer. Verified with `ollama ps` and unit calls on the backend functions.
 ### Phase 4: Report Writing, Documentation & Presentation
 * **Timeframe:** [e.g., November 25 – December 16]
 * **What we did (broadly speaking):** Used AI for grammar checking, improving clarity and flow in our own draft paragraphs, formatting LaTeX tables, and structuring the `README.md` file.

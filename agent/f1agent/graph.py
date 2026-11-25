@@ -89,11 +89,28 @@ def text_of(content: Any) -> str:
     return str(content or "").strip()
 
 
+def truncated(msg: BaseMessage) -> bool:
+    """The provider stopped generating because the token budget ran out, not because the model finished."""
+    meta = getattr(msg, "response_metadata", None) or {}
+    reason = str(meta.get("done_reason") or meta.get("finish_reason") or "").lower()
+    return reason in {"length", "max_tokens"}
+
+
+TRUNCATED_STEP = {
+    "kind": "validation",
+    "title": "Warning: output cut by the token limit",
+    "content": "The provider stopped this reply because the context window or output budget was full "
+    "(done_reason/finish_reason = length). The reply below is incomplete.",
+}
+
+
 def _attempt_steps(messages: list[BaseMessage], draft_title: str | None) -> list[dict[str, str]]:
     steps: list[dict[str, str]] = []
     for msg in messages:
         if isinstance(msg, AIMessage):
             text = text_of(msg.content)
+            if truncated(msg):
+                steps.append(TRUNCATED_STEP)
             if msg.tool_calls:
                 if text:
                     steps.append({"kind": "thought", "title": "Thought", "content": text})
@@ -131,7 +148,17 @@ def _final_answer(messages: list[BaseMessage]) -> str:
             f"No answer: the agent reached the step limit ({RECURSION_LIMIT}) before answering. "
             "See the reasoning for what it tried."
         )
-    return text_of(last.content)
+    text = text_of(last.content)
+    if truncated(last):
+        return (text + "\n\n" if text else "") + "(Incomplete: the reply was cut by the token limit.)"
+    if text:
+        return text
+    # Small local models sometimes end the loop with an empty turn, or put everything in their hidden
+    # thinking. Say so instead of showing a blank answer.
+    thinking = text_of(last.additional_kwargs.get("reasoning_content", "")) if isinstance(last, AIMessage) else ""
+    if thinking:
+        return f"No answer: the model ended with an empty reply. Its last thinking was:\n\n{thinking}"
+    return "No answer: the model ended with an empty reply after its tool calls. See the reasoning for what it tried."
 
 
 def _sources(messages: list[BaseMessage]) -> list[dict[str, Any]]:

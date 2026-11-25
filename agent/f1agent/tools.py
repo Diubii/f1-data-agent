@@ -100,7 +100,13 @@ def read_document(path: str, page: int | None = None) -> str:
         page: 1-based page number. Omit it first to get an index of the pages (one line each), then read
             the pages you need.
     """
-    return _read_pdf(path, _pages(_resolve(path)), page)
+    # Return the error as text instead of raising: an exception ends the whole run, while a message
+    # lets the model (small local ones often invent file names) call list_documents and retry.
+    try:
+        resolved = _resolve(path)
+    except ValueError as exc:
+        return str(exc)
+    return _read_pdf(path, _pages(resolved), page)
 
 
 @tool(response_format="content_and_artifact")

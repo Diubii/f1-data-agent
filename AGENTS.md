@@ -210,7 +210,7 @@ Python, built like the course notebooks: LangChain chat models, `create_react_ag
 
 | File | Role |
 | --- | --- |
-| `agent/models.json` | **The model list**: `id`, `label`, `provider` (`google` or `ollama`), `location` (`remote` or `local`), `model` (the provider's model name), `description`. Add a model here and it appears in the picker |
+| `agent/models.json` | **The model list**: `id`, `label`, `provider` (`google` or `ollama`), `location` (`remote` or `local`), `model` (the provider's model name), `description`, optional `num_ctx` (Ollama context window, default 32768: Ollama's own default of 4096 silently cuts the prompt). Add a model here and it appears in the picker |
 | `f1agent/config.py` | Paths, loads the root `.env`, reads `models.json` |
 | `f1agent/llms.py` | `ChatGoogleGenerativeAI` (remote) or `ChatOllama` (local); availability check for the picker |
 | `f1agent/tools.py` | Tools: `list_documents(season, grand_prix)` and `read_document(path, page)` over `Data/UpdateData`; `web_search(query)` (DuckDuckGo, no key) only when the run has web search on |
@@ -227,6 +227,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 **Web search** is a toggle in the configuration panel, off by default. Off: the agent gets only the PDF tools. On: it also gets `web_search`, the system prompt allows it only for what the PDFs lack, web pages appear in `sources` with their `url`, and the validator accepts web figures only if the answer says so and cites the URL. Each run records `webSearch`, so runs with and without web can be compared.
+
+A reply the provider cut at the token limit (`done_reason`/`finish_reason` = `length`) gets a warning step in `reasoning` and is marked incomplete in the answer; an empty final reply is reported as "No answer", never shown blank.
 
 `stepCount` counts LLM calls plus tool calls (validator calls included). Token usage is the sum reported by the provider over every call; if any call does not report it, both counts are `null`.
 
