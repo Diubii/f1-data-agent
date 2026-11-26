@@ -148,6 +148,25 @@ def _attempt_steps(messages: list[BaseMessage], draft_title: str | None) -> list
     return steps
 
 
+MAX_TOOL_OUTPUT = 20_000
+
+
+def _tool_calls(messages: list[BaseMessage]) -> list[dict[str, Any]]:
+    """Every tool call with its arguments and full output, in order, for the dashboard's Tool output list."""
+    outputs = {m.tool_call_id: m for m in messages if isinstance(m, ToolMessage)}
+    calls: list[dict[str, Any]] = []
+    for msg in messages:
+        if not isinstance(msg, AIMessage):
+            continue
+        for call in msg.tool_calls:
+            result = outputs.get(call.get("id") or "")
+            output = text_of(result.content) if result else "(no output: the run stopped before the tool answered)"
+            if len(output) > MAX_TOOL_OUTPUT:
+                output = output[:MAX_TOOL_OUTPUT] + f"\n[cut at {MAX_TOOL_OUTPUT} characters]"
+            calls.append({"name": call["name"], "args": call.get("args", {}), "output": output})
+    return calls
+
+
 def _is_llm_call(msg: BaseMessage) -> bool:
     """A real model call: excludes the placeholder create_react_agent writes when it runs out of steps."""
     return isinstance(msg, AIMessage) and not (not msg.tool_calls and text_of(msg.content) == STEP_LIMIT_TEXT)
@@ -196,7 +215,7 @@ def _sources(messages: list[BaseMessage]) -> list[dict[str, Any]]:
             sources.append(source)
     # JSON tools return their FIA sources (PDF path and first page of the team) as the artifact.
     for msg in messages:
-        if isinstance(msg, ToolMessage) and msg.name in ("query_updates", "read_event") and isinstance(msg.artifact, list):
+        if isinstance(msg, ToolMessage) and msg.name in ("list_events", "query_updates", "read_event") and isinstance(msg.artifact, list):
             for src in msg.artifact:
                 key = (src.get("path", ""), src.get("page"))
                 if src.get("path") and key not in seen:
@@ -338,6 +357,7 @@ async def run_agent(
             "reasoning": _attempt_steps(messages, draft_title=None),
             "answer": _final_answer(messages),
             "sources": _sources(messages),
+            "toolCalls": _tool_calls(messages),
             "usage": _usage(messages),
             "stepCount": len(llm_calls) + tool_calls,
             "raw": {"approach": approach, "webSearch": web_search, "dataSource": data_source, "messages": messages_to_dict(messages)},
@@ -372,6 +392,7 @@ async def run_agent(
         "reasoning": reasoning,
         "answer": answer,
         "sources": _sources(final_attempt),
+        "toolCalls": _tool_calls(final_attempt),
         "usage": _usage(all_messages),
         "stepCount": len(llm_calls) + tool_calls,
         "raw": {

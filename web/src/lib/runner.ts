@@ -67,6 +67,7 @@ export function useRunner() {
         reasoning: response.reasoning,
         answer: response.answer,
         sources: response.sources,
+        toolCalls: response.toolCalls,
         metrics: computeMetrics(response, latencyMs, presetById(input.queryId)?.expected ?? null),
         raw: response.raw,
       });

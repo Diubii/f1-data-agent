@@ -1,6 +1,6 @@
 import { createRoot, createEffect } from "solid-js";
 import { createStore, produce } from "solid-js/store";
-import type { AgentStep, Approach, DataSource, SourceRef } from "../agent";
+import type { AgentStep, Approach, DataSource, SourceRef, ToolCall } from "../agent";
 import { METRICS, type MetricValues } from "../metrics/definitions";
 
 /** One agent run: the unit that is saved and exported (STEP 0). */
@@ -24,6 +24,8 @@ export interface RunRecord {
   reasoning: AgentStep[];
   answer: string | null;
   sources: SourceRef[];
+  /** Tool calls and their outputs. Missing on older runs and for the mock. */
+  toolCalls?: ToolCall[];
   metrics: MetricValues;
   error: string | null;
   raw?: unknown;
