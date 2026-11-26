@@ -93,3 +93,25 @@
 
 /* Chat composer: grows with its content up to max-height, where supported. */
 .composer { field-sizing: content; }
+
+/* Markdown rendered from model output (see Markdown.tsx). */
+.prose > * + * { margin-top: var(--space-3); }
+.prose :is(h1, h2, h3, h4) { font-weight: 700; color: var(--color-ink); }
+.prose h1 { font-size: var(--text-xl); }
+.prose h2 { font-size: var(--text-lg); }
+.prose :is(ul, ol) { padding-left: 24px; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li + li { margin-top: 4px; }
+.prose strong { font-weight: 700; color: var(--color-ink); }
+.prose em { font-style: italic; }
+.prose a { color: var(--color-ink); text-decoration: underline; text-underline-offset: 2px; }
+.prose a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.prose code { font-size: var(--text-sm); background: var(--color-paper-2); padding: 0 4px; }
+.prose pre { overflow-x: auto; background: var(--color-paper-2); border-left: 2px solid var(--color-rule); padding: var(--space-2) var(--space-3); }
+.prose pre code { background: none; padding: 0; }
+.prose blockquote { border-left: 2px solid var(--color-rule); padding-left: var(--space-3); color: var(--color-ink-2); }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.prose :is(th, td) { border: 1px solid var(--color-rule); padding: 4px var(--space-2); text-align: left; }
+.prose th { font-weight: 700; background: var(--color-paper-2); }
+.prose hr { border: 0; border-top: 1px solid var(--color-rule); }
