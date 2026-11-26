@@ -5,6 +5,7 @@ import { METRICS, formatMetric } from "../metrics/definitions";
 import { APPROACH_LABELS } from "../lib/settings";
 import type { RunRecord } from "../store/runs";
 import { ChevronRight } from "./icons";
+import { Markdown } from "./Markdown";
 
 const STEP_LABEL: Record<AgentStepKind, string> = {
   thought: "Thought",
@@ -93,7 +94,7 @@ export function RunEntry(props: Props) {
                           <span class="text-sm text-muted">
                             {STEP_LABEL[step.kind]}: {step.title}
                           </span>
-                          <Show when={step.kind === "query"} fallback={<p class="text-ink-2">{step.content}</p>}>
+                          <Show when={step.kind === "query"} fallback={<Markdown text={step.content} class="text-ink-2" />}>
                             <pre class="overflow-x-auto border-l-2 border-rule bg-paper-2 px-3 py-2 text-sm leading-relaxed text-ink">
                               <code>{step.content}</code>
                             </pre>
@@ -108,7 +109,7 @@ export function RunEntry(props: Props) {
 
             <section class="flex flex-col gap-2" aria-label="Answer">
               <span class="text-sm text-muted">Answer</span>
-              <p class="max-w-[72ch] text-base leading-relaxed text-ink">{r().answer}</p>
+              <Markdown text={r().answer ?? ""} class="max-w-[72ch] text-base leading-relaxed text-ink" />
             </section>
 
             <Show when={r().sources.length > 0}>
