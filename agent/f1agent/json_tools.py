@@ -124,6 +124,8 @@ def query_updates(
         return msg, []
     rows: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]] = []
     no_update_events: list[str] = []
+    # A "no updates" declaration is evidence too: a count of 0 must still point to the page that says so.
+    no_update_teams: list[tuple[dict[str, Any], dict[str, Any]]] = []
     teams_seen: set[str] = set()
     for event in _filter_events(season, grand_prix):
         for t in event.get("teams", []):
@@ -131,7 +133,9 @@ def query_updates(
                 continue
             teams_seen.add(t["team"])
             if t.get("noUpdates") and not t.get("updates"):
-                no_update_events.append(f"{_event_name(event)} ({t['team']})")
+                page = (t.get("pages") or ["?"])[0]
+                no_update_events.append(f"{_event_name(event)} ({t['team']}, {event['source']['path']} p.{page})")
+                no_update_teams.append((event, t))
             for u in t.get("updates") or []:
                 if reason_category and _norm(reason_category) not in _norm(u.get("reasonCategory") or u.get("reason") or ""):
                     continue
@@ -177,7 +181,7 @@ def query_updates(
 
     sources: list[dict[str, Any]] = []
     seen: set[tuple[str, int | None]] = set()
-    for e, t, _ in rows:
+    for e, t in [(e, t) for e, t, _ in rows] + no_update_teams:
         src = _source(e, t)
         key = (src["path"], src.get("page"))
         if key not in seen and len(sources) < MAX_SOURCES:
