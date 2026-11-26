@@ -36,10 +36,10 @@ def _rel(path: Path) -> str:
 
 
 def _resolve(path: str) -> Path:
-    """Accept a repo-relative path from list_documents and refuse anything outside Data/UpdateData."""
+    """Accept a repo-relative path of an FIA PDF and refuse anything outside Data/UpdateData."""
     candidate = (REPO_ROOT / path).resolve()
     if not candidate.is_relative_to(DATA_DIR.resolve()) or candidate.suffix.lower() != ".pdf":
-        raise ValueError(f"Not an FIA document path: {path}. Use a path returned by list_documents.")
+        raise ValueError(f"Not an FIA document path: {path}. Use the repo-relative path of an existing document, e.g. Data/UpdateData/<season>/<file>.pdf.")
     if not candidate.is_file():
         raise ValueError(f"Document not found: {path}")
     return candidate
@@ -100,12 +100,13 @@ def read_document(path: str, page: int | None = None) -> str:
     """Read the text of one FIA Car Presentation Submissions PDF.
 
     Args:
-        path: a path exactly as returned by list_documents.
+        path: the repo-relative path of the PDF, e.g. Data/UpdateData/<season>/<file>.pdf.
         page: 1-based page number. Omit it first to get an index of the pages (one line each), then read
             the pages you need.
     """
     # Return the error as text instead of raising: an exception ends the whole run, while a message
-    # lets the model (small local ones often invent file names) call list_documents and retry.
+    # lets the model (small local ones often invent file names) look the path up again and retry.
+    # Neither the docstrings nor the messages name other tools: a tool the user switched off must stay unknown.
     try:
         resolved = _resolve(path)
     except ValueError as exc:
@@ -162,10 +163,10 @@ def _fetch(url: str) -> tuple[str, bytes]:
 
 @tool
 def read_web_page(url: str, page: int | None = None) -> str:
-    """Open a web page or an online PDF (for example an FIA document found with web_search) and return its text.
+    """Open a web page or an online PDF (for example an FIA document published on fia.com) and return its text.
 
     Args:
-        url: an http(s) URL, usually one returned by web_search.
+        url: an http(s) URL.
         page: for PDFs, the 1-based page number. Omit it first to get an index of the pages, then read
             the pages you need.
     """

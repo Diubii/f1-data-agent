@@ -44,36 +44,52 @@ with upgrades), state the interpretation you chose before the answer.
 
 NO_WEB_MISSING_RULE = "If the documents are missing or do not contain the answer, say so plainly."
 
-WEB_MISSING_RULE = """Web search is enabled. If the local documents are missing or do not contain \
+# The tool rules are assembled from the tools the run actually has: a tool the user switched off is never
+# named, so the model does not know it exists.
+WEB_SEARCH_RULE = """Web search is enabled. If the local documents are missing or do not contain \
 the answer, you MUST call web_search before answering: the FIA publishes every Car Presentation Submissions \
 document on fia.com, so search for it (e.g. "FIA <Grand Prix> <season> car presentation submissions") and for \
-reliable summaries of it. When a result points to the document itself (a fia.com PDF), open it with \
-read_web_page instead of searching again. Use at most 5 searches: if they find nothing, stop and say the \
-data is unavailable. Prefer fia.com and team sites, cite every web page you use by URL, and say clearly \
-which figures come from the web rather than from the local documents."""
+reliable summaries of it. Use at most 5 searches: if they find nothing, stop and say the data is unavailable. \
+Prefer fia.com and team sites, cite every web page you use by URL, and say clearly which figures come from the \
+web rather than from the local documents."""
+
+READ_WEB_PAGE_RULE = """When a result points to the document itself (a fia.com PDF), open it with \
+read_web_page instead of searching again."""
+
+PDF_RULES = {
+    "list_documents": "Start with list_documents.",
+    "read_document": "Open a document without a page to get its page index, then read only the pages you need "
+    "(each team has its own page).",
+}
+
+JSON_INTRO = "The documents are available as structured data extracted from the FIA PDFs."
+JSON_RULES = {
+    "query_updates": "For any count, ranking or comparison call query_updates with filters (season, team, "
+    "grand_prix, reason_category, component) and use its TOTAL and breakdowns as they are: do not count rows "
+    "yourself.",
+    "list_events": "Use list_events to see which Grand Prix exist.",
+    "read_event": "Use read_event when you need the descriptions of the updates.",
+}
+JSON_OUTRO = "Cite the PDF path and page that each row carries."
 
 
-PDF_TOOLS_RULE = """Start with list_documents. Open a document without a page to get its page index, then \
-read only the pages you need (each team has its own page)."""
+def _tools_rule(data_source: DataSource, names: set[str]) -> str:
+    if data_source == "json":
+        parts = [JSON_RULES[n] for n in JSON_RULES if n in names]
+        return " ".join([JSON_INTRO, *parts, JSON_OUTRO]) if parts else "No data tool is available for this run."
+    parts = [PDF_RULES[n] for n in PDF_RULES if n in names]
+    return " ".join(parts) or "No data tool is available for this run."
 
-JSON_TOOLS_RULE = """The documents are available as structured data extracted from the FIA PDFs. For any \
-count, ranking or comparison call query_updates with filters (season, team, grand_prix, reason_category, \
-component) and use its TOTAL and breakdowns as they are: do not count rows yourself. Use list_events to see \
-which Grand Prix exist, and read_event only when you need the descriptions of the updates. Cite the PDF path \
-and page that each row carries."""
+
+def _missing_rule(names: set[str]) -> str:
+    if "web_search" not in names:
+        return NO_WEB_MISSING_RULE
+    return WEB_SEARCH_RULE + (" " + READ_WEB_PAGE_RULE if "read_web_page" in names else "")
 
 
 def system_prompt(web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()) -> str:
-    prompt = SYSTEM_PROMPT.format(
-        missing_rule=WEB_MISSING_RULE if web_search else NO_WEB_MISSING_RULE,
-        tools_rule=JSON_TOOLS_RULE if data_source == "json" else PDF_TOOLS_RULE,
-    )
-    if disabled:
-        prompt += (
-            f"\n\nThese tools are switched off for this run, even if the rules above mention them: "
-            f"{', '.join(sorted(disabled))}. Work with the tools you have; if they are not enough, say so."
-        )
-    return prompt
+    names = {t.name for t in get_tools(web_search, data_source, disabled)}
+    return SYSTEM_PROMPT.format(missing_rule=_missing_rule(names), tools_rule=_tools_rule(data_source, names))
 
 
 class Validation(BaseModel):

@@ -192,12 +192,12 @@ def read_event(path: str, team: str | None = None) -> tuple[str, list[dict[str, 
     descriptions), optionally for one team only. Use it when you need the details, not for counting.
 
     Args:
-        path: a JSON path exactly as returned by list_events.
+        path: the repo-relative path of the extracted JSON, e.g. Data/Extracted/<season>/<file>.json.
         team: optional team id or name to keep only that team.
     """
     event = next((e for e in _events() if e["jsonPath"] == path), None)
     if event is None:
-        return f"Not an extracted event path: {path}. Use a path returned by list_events.", []
+        return f"Not an extracted event path: {path}. Use the repo-relative path of an existing extracted event, e.g. Data/Extracted/<season>/<file>.json.", []
     teams = [t for t in event.get("teams", []) if not team or _team_matches(t, team)]
     if team and not teams:
         return f"No team matches '{team}' in {path}. Team ids: {TEAMS}.", []
