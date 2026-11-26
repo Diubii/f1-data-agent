@@ -215,7 +215,7 @@ def _sources(messages: list[BaseMessage]) -> list[dict[str, Any]]:
             sources.append(source)
     # JSON tools return their FIA sources (PDF path and first page of the team) as the artifact.
     for msg in messages:
-        if isinstance(msg, ToolMessage) and msg.name in ("query_updates", "read_event") and isinstance(msg.artifact, list):
+        if isinstance(msg, ToolMessage) and msg.name in ("list_events", "query_updates", "read_event") and isinstance(msg.artifact, list):
             for src in msg.artifact:
                 key = (src.get("path", ""), src.get("page"))
                 if src.get("path") and key not in seen:

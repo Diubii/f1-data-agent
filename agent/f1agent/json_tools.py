@@ -78,8 +78,8 @@ def _out_of_scope(season: int | None) -> str | None:
     return None
 
 
-@tool
-def list_events(season: int | None = None, grand_prix: str | None = None) -> str:
+@tool(response_format="content_and_artifact")
+def list_events(season: int | None = None, grand_prix: str | None = None) -> tuple[str, list[dict[str, Any]]]:
     """List the Grand Prix events available as extracted data, with how many updates each team declared.
 
     Args:
@@ -87,17 +87,22 @@ def list_events(season: int | None = None, grand_prix: str | None = None) -> str
         grand_prix: optional case-insensitive filter on the Grand Prix name, e.g. "Monaco".
     """
     if msg := _out_of_scope(season):
-        return msg
+        return msg, []
     events = _filter_events(season, grand_prix)
     if not events:
-        return "No extracted events found. Run Scripts/ExtractCarPresentationSubmissions to create Data/Extracted."
+        return "No extracted events found. Run Scripts/ExtractCarPresentationSubmissions to create Data/Extracted.", []
     lines = []
     for e in events:
         counts = ", ".join(
             f"{t['team']} {'none' if t.get('noUpdates') else len(t.get('updates') or [])}" for t in e.get("teams", [])
         )
-        lines.append(f"- {e['jsonPath']}\n  {_event_name(e)} (published {e.get('publishedDate')}): {counts}")
-    return f"{len(events)} event(s):\n" + "\n".join(lines)
+        lines.append(
+            f"- {e['jsonPath']}\n  {_event_name(e)} (published {e.get('publishedDate')}, source {e['source']['path']}): "
+            f"{counts}"
+        )
+    # The counts come from these FIA documents: one source per event, so an answer built on them is traceable.
+    sources = [{"label": _event_name(e), "path": e["source"]["path"]} for e in events[:MAX_SOURCES]]
+    return f"{len(events)} event(s):\n" + "\n".join(lines), sources
 
 
 @tool(response_format="content_and_artifact")
