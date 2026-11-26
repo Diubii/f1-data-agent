@@ -151,6 +151,35 @@ export function RunEntry(props: Props) {
               </Collapsible>
             </Show>
 
+            <Show when={r().toolCalls?.length}>
+              <Collapsible
+                class={`border-rule ${r().sources.length > 0 ? "-mt-4 border-b" : "border-y"}`}
+                aria-label="Tool output"
+              >
+                <Collapsible.Trigger class="flex w-full cursor-pointer items-center gap-2 py-2.5 text-left text-sm font-semibold text-ink-2 outline-offset-[-2px] hover:text-ink">
+                  <ChevronRight class="chevron shrink-0" />
+                  Tool output, {r().toolCalls?.length} calls
+                </Collapsible.Trigger>
+                <Collapsible.Content>
+                  <ol class="flex flex-col gap-4 pb-4 pl-6">
+                    <For each={r().toolCalls}>
+                      {(call) => (
+                        <li class="flex min-w-0 flex-col gap-1">
+                          <span class="text-sm text-ink-2">
+                            <code class="font-semibold text-ink">{call.name}</code>{" "}
+                            <code class="break-all text-muted">{JSON.stringify(call.args)}</code>
+                          </span>
+                          <pre class="max-h-80 overflow-auto border-l-2 border-rule bg-paper-2 px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-ink">
+                            {call.output}
+                          </pre>
+                        </li>
+                      )}
+                    </For>
+                  </ol>
+                </Collapsible.Content>
+              </Collapsible>
+            </Show>
+
             <dl class="flex flex-wrap gap-x-6 gap-y-2 border-t border-rule pt-3 text-sm">
               <For each={METRICS}>
                 {(m) => (

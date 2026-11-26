@@ -187,6 +187,7 @@ interface AgentResponse {
   reasoning: AgentStep[];        // { kind: "thought" | "query" | "result" | "validation", title, content }
   answer: string;
   sources: SourceRef[];          // { label, path?, page?, excerpt? }
+  toolCalls?: ToolCall[];        // { name, args, output }: every tool call with its full output (cut at 20,000 chars)
   usage: { inputTokens: number | null; outputTokens: number | null };
   stepCount?: number;            // LLM + tool calls; falls back to reasoning.length
   raw?: unknown;                 // saved as-is in the export
@@ -267,7 +268,7 @@ The metrics strip, the output rows and the export show it with no other change. 
 
 ## Saving and export
 
-- Each run is a `RunRecord` (`src/store/runs.ts`): `id`, `batchId` (shared by the runs of one batch), `queryId` (`null` for free queries), `query`, `modelId`, `modelLabel`, `approach`, `webSearch` (optional, missing means off), `dataSource` (optional, missing means `pdf`), `disabledTools` (optional, missing means none), `startedAt`, `finishedAt`, `status` (`running`/`ok`/`error`), `reasoning`, `answer`, `sources`, `metrics`, `error`, `raw`.
+- Each run is a `RunRecord` (`src/store/runs.ts`): `id`, `batchId` (shared by the runs of one batch), `queryId` (`null` for free queries), `query`, `modelId`, `modelLabel`, `approach`, `webSearch` (optional, missing means off), `dataSource` (optional, missing means `pdf`), `disabledTools` (optional, missing means none), `startedAt`, `finishedAt`, `status` (`running`/`ok`/`error`), `reasoning`, `answer`, `sources`, `toolCalls` (optional), `metrics`, `error`, `raw`.
 - The history lives in `localStorage` under the key `f1-agent.runs.v1`. Runs left `running` (page closed mid-run) are dropped on load.
 - **Export JSON** downloads `f1-agent-runs-<date>.json`:
 

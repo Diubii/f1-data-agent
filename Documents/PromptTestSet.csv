@@ -1,0 +1,18 @@
+id,type,expected_difficulty,Enable web search,aspetto_testato,Agent Persona,Prompt & User Persona,expected_output_description
+1,Factual counting ,,,,,How many upgrades did Ferrari declare in the 2024 season?,
+2,,,,,,Which team introduced the most upgrades in 2025?,
+3,,,,,,Compare the number of upgrades brought by McLaren and Red Bull in 2024 and 2025.,
+4,,,,,,At which 2024 Grand Prix were the most upgrades presented in total?,
+5,,,,,,Which car components were updated most often in 2025?,
+6,,,,,,"How many 2026 upgrades list performance as the primary reason, and how many are circuit specific?",
+7,,,,,,How did Aston Martin’s upgrade pace change between the first and second half of 2025?,
+8,,,,,,Which team is the most active?,
+9,,,,,,List the 2026 floor upgrades and name the FIA document each one comes from.,
+10,,,,,,What is each team’s average number of upgrades per Grand Prix in 2024?,
+11,Factual / Retrieval,Easy,Yes/No,Up to date knowledge and retrieval,,"Which updates did Ferrari  bring at the last f1 race?","List of upgrades according to official Fia document"
+12,Variant ,Easy,Yes/no,Up to date knowledge and retrieval indicating a source for the data,,Which car updates did the Ferrari F1 team bring at the last race according to the official FIA car modifications document pubblished?,List of upgrades according to official Fia document
+13,Data Analysis,Hard,Yes/no,Capability of deciding a criterion and supporting it to derive a conclusion on a complex debatable problem,,Which team is the most efficient in bringing car updates?,Definition of an efficiency metric justifying it. Procedure to obtain results and final results.
+14,Variant ,Hard,Yes/no,,,Which team is the most efficient in bringing car updates in terms of time gained per update?,Opinion on the efficiency metric justifying it. Procedure to obtain results and final results.
+15,,,,,You are a dude at the bar,I'm a stakeholder of team Ferrari what should i focus on?,Analysis of the context of car upgrades and performance and possible take aways supported by evidence.
+16,,,,,You are the Team principal of Ferrari,I'm a stakeholder of team Ferrari would you confirm that we should focus on the engine this season?,Analysis of the context of car upgrades and performance and possible take aways supported by evidence.
+,,,,,,,
