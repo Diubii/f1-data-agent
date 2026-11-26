@@ -18,6 +18,12 @@ export default function App() {
     staleTime: Infinity,
   }));
 
+  const tools = useQuery(() => ({
+    queryKey: ["tools"],
+    queryFn: () => agentClient.listTools(),
+    staleTime: Infinity,
+  }));
+
   const model = (): ModelInfo | null => {
     const list = models.data;
     if (!list?.length) return null;
@@ -34,7 +40,7 @@ export default function App() {
 
   // Only the switched-off tools that this run's set actually contains reach the backend.
   const activeDisabled = () => {
-    const names = new Set(toolsFor(dataSource(), webSearch()).map((t) => t.name));
+    const names = new Set(toolsFor(tools.data ?? [], dataSource(), webSearch()).map((t) => t.name));
     return disabledTools().filter((n) => names.has(n));
   };
 
@@ -81,6 +87,7 @@ export default function App() {
         left={
           <ConfigPanel
             models={models.data}
+            tools={tools.data}
             modelsLoading={models.isPending}
             modelsError={models.error}
             onRetryModels={() => void models.refetch()}

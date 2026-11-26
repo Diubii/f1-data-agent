@@ -1,4 +1,4 @@
-import type { AgentClient, AgentResponse, ModelInfo } from "./types";
+import type { AgentClient, AgentResponse, ModelInfo, ToolInfo } from "./types";
 
 /**
  * Talks to the Python backend in `agent/` (FastAPI + LangChain/LangGraph).
@@ -28,6 +28,8 @@ export function createHttpAgentClient(baseUrl: string): AgentClient {
 
   return {
     listModels: () => request<ModelInfo[]>("/models"),
+
+    listTools: () => request<ToolInfo[]>("/tools"),
 
     run: (req) =>
       request<AgentResponse>("/run", {

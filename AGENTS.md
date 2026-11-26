@@ -169,6 +169,7 @@ The order in the file is the batch order. `queries.ts` checks on load that `vers
 // web/src/agent/types.ts
 interface AgentClient {
   listModels(): Promise<ModelInfo[]>;
+  listTools(): Promise<ToolInfo[]>;   // GET /tools; [] for the mock
   run(request: AgentRequest): Promise<AgentResponse>;
 }
 
@@ -178,7 +179,7 @@ interface AgentRequest {
   approach: "direct" | "validated";
   webSearch?: boolean;           // off by default: answers come only from the FIA PDFs
   dataSource?: "pdf" | "json";   // "pdf" by default: raw PDF text, or the JSON extracted from it
-  disabledTools?: string[];      // tools switched off for this run (names from src/agent/tools.ts)
+  disabledTools?: string[];      // tools switched off for this run (names from listTools())
   signal?: AbortSignal;          // must be honoured: the Stop button relies on it
 }
 
@@ -218,7 +219,7 @@ Python, built like the course notebooks: LangChain chat models, `create_react_ag
 | `f1agent/tools.py` | `get_tools(web_search, data_source, disabled)`. PDF tools: `list_documents(season, grand_prix)` and `read_document(path, page)` over `Data/UpdateData`; `web_search(query)` and `read_web_page(url, page)` only when the run has web search on |
 | `f1agent/json_tools.py` | JSON tools over `Data/Extracted` (schema in `Scripts/ExtractCarPresentationSubmissions/Documentation.md`): `list_events`, `query_updates(season, team, grand_prix, reason_category, component)` (rows plus totals and breakdowns computed in Python) and `read_event(path, team)`. Every row carries its PDF path and page, returned as `sources` |
 | `f1agent/graph.py` | `direct`: ReAct agent. `validated`: Solver (ReAct) → Validator (structured output) → retry with feedback, at most 2 attempts. Maps messages to `reasoning`, `sources`, `usage`, `stepCount` |
-| `f1agent/server.py` | FastAPI: `GET /models`, `POST /run`; cancels the run when the browser aborts (Stop) |
+| `f1agent/server.py` | FastAPI: `GET /models`, `GET /tools`, `POST /run`; cancels the run when the browser aborts (Stop) |
 
 Environment (`.env` at the repo root, template in `.env.example`): `GOOGLE_API_KEY` for remote Gemini models; local Ollama models need no key, only `OLLAMA_BASE_URL`; `VITE_AGENT_URL` for the dashboard; `AGENT_CORS_ORIGINS`.
 
@@ -231,7 +232,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 **Data source** is a selector in the configuration panel: `PDF documents` (default) gives the agent the PDF tools, `Extracted JSON` the JSON tools. The system prompt changes with it; the validator does not. Each run records `dataSource` (missing means `pdf`), so the two can be compared on the same questions and models.
 
-**Tools** is a list of checkboxes in the configuration panel, one per tool of the current set (data source, plus web tools when web search is on). A tool switched off is removed from the agent and named in the system prompt, so the model does not try it. The catalogue lives in `web/src/agent/tools.ts` and must match the tool names in the backend, which rejects unknown names with 422. The choice is in the query string (`?off=read_event,web_search`) and each run records `disabledTools` (missing means none).
+**Tools** is a list of checkboxes in the configuration panel, one per tool of the current set (data source, plus web tools when web search is on). A tool switched off is removed from the agent and named in the system prompt, so the model does not try it. The dashboard reads the list from `GET /tools` (`tool_catalogue()` in `tools.py`: name, label, first paragraph of the docstring, group `pdf`/`json`/`web`), so a new tool shows up with no change in `web/`; the backend rejects unknown names with 422. The choice is in the query string (`?off=read_event,web_search`) and each run records `disabledTools` (missing means none).
 
 **Web search** is a toggle in the configuration panel, off by default. Off: the agent gets only the PDF tools. On: it also gets `web_search`, the system prompt allows it only for what the PDFs lack, web pages appear in `sources` with their `url`, and the validator accepts web figures only if the answer says so and cites the URL. Each run records `webSearch`, so runs with and without web can be compared.
 

@@ -56,7 +56,7 @@ export interface AgentRequest {
   webSearch?: boolean;
   /** Where the agent reads the data: the FIA PDFs (default) or the JSON extracted from them. */
   dataSource?: DataSource;
-  /** Tools switched off for this run (names from `TOOLS`). Empty or missing: every tool of the set. */
+  /** Tools switched off for this run (names from `listTools()`). Empty or missing: every tool of the set. */
   disabledTools?: string[];
   signal?: AbortSignal;
 }
@@ -75,8 +75,21 @@ export interface AgentResponse {
   raw?: unknown;
 }
 
+/** Which runs get the tool: those on that data source, or those with web search on. */
+export type ToolGroup = DataSource | "web";
+
+/** One tool of the agent, as the backend lists it (`GET /tools`). */
+export interface ToolInfo {
+  name: string;
+  label: string;
+  description: string;
+  group: ToolGroup;
+}
+
 export interface AgentClient {
   listModels(): Promise<ModelInfo[]>;
+  /** The agent's tools; the user can switch them off one by one. Empty when the client has none (mock). */
+  listTools(): Promise<ToolInfo[]>;
   /** Must honour `signal` and throw a readable `Error` on failure. */
   run(request: AgentRequest): Promise<AgentResponse>;
 }

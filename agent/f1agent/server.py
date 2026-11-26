@@ -16,7 +16,7 @@ from pydantic import BaseModel
 from .config import FRONTEND_ORIGINS, load_models
 from .graph import run_agent
 from .llms import ModelUnavailable, availability, build_llm
-from .tools import all_tool_names
+from .tools import all_tool_names, tool_catalogue
 
 app = FastAPI(title="F1 upgrade agent")
 app.add_middleware(CORSMiddleware, allow_origins=FRONTEND_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["*"])
@@ -48,6 +48,11 @@ async def models() -> list[dict]:
         }
         for m, (ok, reason) in zip(configs, checks)
     ]
+
+
+@app.get("/tools")
+async def tools() -> list[dict[str, str]]:
+    return tool_catalogue()
 
 
 @app.post("/run")

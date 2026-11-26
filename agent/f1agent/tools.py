@@ -196,10 +196,25 @@ PDF_TOOLS = [list_documents, read_document]
 WEB_TOOLS = [web_search, read_web_page]
 
 
-def all_tool_names() -> set[str]:
+def tool_catalogue() -> list[dict[str, str]]:
+    """Every tool the agent can get, for the dashboard's Tools list: name, label, first paragraph of the docstring, group."""
     from .json_tools import JSON_TOOLS
 
-    return {t.name for t in (*PDF_TOOLS, *JSON_TOOLS, *WEB_TOOLS)}
+    groups = (("pdf", PDF_TOOLS), ("json", JSON_TOOLS), ("web", WEB_TOOLS))
+    return [
+        {
+            "name": t.name,
+            "label": t.name.replace("_", " ").capitalize(),
+            "description": " ".join(t.description.strip().split("\n\n")[0].split()),
+            "group": group,
+        }
+        for group, tools in groups
+        for t in tools
+    ]
+
+
+def all_tool_names() -> set[str]:
+    return {t["name"] for t in tool_catalogue()}
 
 
 def get_tools(

@@ -3,7 +3,7 @@ import { Select } from "@kobalte/core/select";
 import { RadioGroup } from "@kobalte/core/radio-group";
 import { Switch as Toggle } from "@kobalte/core/switch";
 import { Checkbox } from "@kobalte/core/checkbox";
-import { toolsFor, type Approach, type DataSource, type ModelInfo } from "../agent";
+import { toolsFor, type Approach, type DataSource, type ModelInfo, type ToolInfo } from "../agent";
 import { PRESET_QUERIES } from "../data/queries";
 import {
   APPROACH_LABELS,
@@ -22,6 +22,8 @@ import { LocationBadge } from "./LocationBadge";
 
 interface Props {
   models: ModelInfo[] | undefined;
+  /** From the backend; the Tools list stays hidden while it is empty. */
+  tools: ToolInfo[] | undefined;
   modelsLoading: boolean;
   modelsError: Error | null;
   onRetryModels: () => void;
@@ -191,9 +193,10 @@ export function ConfigPanel(props: Props) {
           </Toggle.Control>
         </Toggle>
 
+        <Show when={toolsFor(props.tools ?? [], dataSource(), webSearch()).length > 0}>
         <fieldset class="flex flex-col gap-2" disabled={props.busy || props.model?.location === "simulated"}>
           <legend class="label mb-2">Tools</legend>
-          <For each={toolsFor(dataSource(), webSearch())}>
+          <For each={toolsFor(props.tools ?? [], dataSource(), webSearch())}>
             {(tool) => (
               <Checkbox
                 class="flex items-start gap-3"
@@ -217,6 +220,7 @@ export function ConfigPanel(props: Props) {
             )}
           </For>
         </fieldset>
+        </Show>
       </section>
 
       <section class="flex flex-col gap-4 p-6">
