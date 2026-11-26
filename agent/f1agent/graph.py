@@ -76,9 +76,9 @@ JSON_OUTRO = "Cite the PDF path and page that each row carries."
 def _tools_rule(data_source: DataSource, names: set[str]) -> str:
     if data_source == "json":
         parts = [JSON_RULES[n] for n in JSON_RULES if n in names]
-        return " ".join([JSON_INTRO, *parts, JSON_OUTRO]) if parts else "No data tool is available for this run."
+        return " ".join([JSON_INTRO, *parts, JSON_OUTRO]) if parts else "No extra tool is available."
     parts = [PDF_RULES[n] for n in PDF_RULES if n in names]
-    return " ".join(parts) or "No data tool is available for this run."
+    return " ".join(parts) or "No extra tool is available."
 
 
 def _missing_rule(names: set[str]) -> str:
