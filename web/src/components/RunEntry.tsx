@@ -113,9 +113,13 @@ export function RunEntry(props: Props) {
             </section>
 
             <Show when={r().sources.length > 0}>
-              <section class="flex flex-col gap-1" aria-label="Sources">
-                <span class="text-sm text-muted">Sources</span>
-                <ul class="flex flex-col gap-0.5 text-sm text-ink-2">
+              <Collapsible class="border-y border-rule" aria-label="Sources">
+                <Collapsible.Trigger class="flex w-full cursor-pointer items-center gap-2 py-2.5 text-left text-sm font-semibold text-ink-2 outline-offset-[-2px] hover:text-ink">
+                  <ChevronRight class="chevron shrink-0" />
+                  Sources, {r().sources.length}
+                </Collapsible.Trigger>
+                <Collapsible.Content>
+                  <ul class="flex flex-col gap-0.5 pb-4 pl-6 text-sm text-ink-2">
                   <For each={r().sources}>
                     {(s) => (
                       <li>
@@ -140,7 +144,8 @@ export function RunEntry(props: Props) {
                     )}
                   </For>
                 </ul>
-              </section>
+              </Collapsible.Content>
+              </Collapsible>
             </Show>
 
             <dl class="flex flex-wrap gap-x-6 gap-y-2 border-t border-rule pt-3 text-sm">
