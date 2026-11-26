@@ -63,11 +63,17 @@ which Grand Prix exist, and read_event only when you need the descriptions of th
 and page that each row carries."""
 
 
-def system_prompt(web_search: bool, data_source: DataSource = "pdf") -> str:
-    return SYSTEM_PROMPT.format(
+def system_prompt(web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()) -> str:
+    prompt = SYSTEM_PROMPT.format(
         missing_rule=WEB_MISSING_RULE if web_search else NO_WEB_MISSING_RULE,
         tools_rule=JSON_TOOLS_RULE if data_source == "json" else PDF_TOOLS_RULE,
     )
+    if disabled:
+        prompt += (
+            f"\n\nThese tools are switched off for this run, even if the rules above mention them: "
+            f"{', '.join(sorted(disabled))}. Work with the tools you have; if they are not enough, say so."
+        )
+    return prompt
 
 
 class Validation(BaseModel):
@@ -255,12 +261,22 @@ def _evidence(messages: list[BaseMessage]) -> str:
 # ---------------------------------------------------------------- graphs
 
 
-def build_direct(llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf"):
-    return create_react_agent(llm, get_tools(web_search, data_source), prompt=system_prompt(web_search, data_source))
+def _react(llm: BaseChatModel, web_search: bool, data_source: DataSource, disabled: frozenset[str]):
+    return create_react_agent(
+        llm, get_tools(web_search, data_source, disabled), prompt=system_prompt(web_search, data_source, disabled)
+    )
 
 
-def build_validated(llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf"):
-    solver_agent = create_react_agent(llm, get_tools(web_search, data_source), prompt=system_prompt(web_search, data_source))
+def build_direct(
+    llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()
+):
+    return _react(llm, web_search, data_source, disabled)
+
+
+def build_validated(
+    llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()
+):
+    solver_agent = _react(llm, web_search, data_source, disabled)
     judge = llm.with_structured_output(Validation, include_raw=True)
 
     async def solver(state: SolveState, config: RunnableConfig) -> SolveState:
@@ -292,7 +308,7 @@ def build_validated(llm: BaseChatModel, web_search: bool, data_source: DataSourc
             + (
                 "5) web search was enabled: if the local documents lacked the answer, the agent must have tried "
                 "web_search before reporting the data as unavailable."
-                if web_search
+                if web_search and "web_search" not in disabled
                 else "Missing data honestly reported is acceptable."
             )
         )
@@ -324,13 +340,18 @@ def build_validated(llm: BaseChatModel, web_search: bool, data_source: DataSourc
 
 
 async def run_agent(
-    llm: BaseChatModel, question: str, approach: Approach, web_search: bool = False, data_source: DataSource = "pdf"
+    llm: BaseChatModel,
+    question: str,
+    approach: Approach,
+    web_search: bool = False,
+    data_source: DataSource = "pdf",
+    disabled_tools: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """Run one question and return the dashboard's AgentResponse shape."""
     config: RunnableConfig = {"recursion_limit": RECURSION_LIMIT}
 
     if approach == "direct":
-        result = await build_direct(llm, web_search, data_source).ainvoke({"messages": [HumanMessage(question)]}, config)
+        result = await build_direct(llm, web_search, data_source, disabled_tools).ainvoke({"messages": [HumanMessage(question)]}, config)
         messages: list[BaseMessage] = result["messages"]
         llm_calls = [m for m in messages if _is_llm_call(m)]
         tool_calls = sum(len(m.tool_calls) for m in llm_calls)
@@ -340,10 +361,10 @@ async def run_agent(
             "sources": _sources(messages),
             "usage": _usage(messages),
             "stepCount": len(llm_calls) + tool_calls,
-            "raw": {"approach": approach, "webSearch": web_search, "dataSource": data_source, "messages": messages_to_dict(messages)},
+            "raw": {"approach": approach, "webSearch": web_search, "dataSource": data_source, "disabledTools": sorted(disabled_tools), "messages": messages_to_dict(messages)},
         }
 
-    state = await build_validated(llm, web_search, data_source).ainvoke({"question": question, "iterations": 0}, config)
+    state = await build_validated(llm, web_search, data_source, disabled_tools).ainvoke({"question": question, "iterations": 0}, config)
     reasoning: list[dict[str, str]] = []
     all_messages: list[BaseMessage] = []
     for entry in state["trace"]:
@@ -378,6 +399,7 @@ async def run_agent(
             "approach": approach,
             "webSearch": web_search,
             "dataSource": data_source,
+            "disabledTools": sorted(disabled_tools),
             "approved": bool(state.get("approved")),
             "attempts": state.get("iterations"),
             "messages": messages_to_dict(all_messages),

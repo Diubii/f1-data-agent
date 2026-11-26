@@ -192,8 +192,23 @@ def read_web_page(url: str, page: int | None = None) -> str:
     return f"{url}:\n{text}"
 
 
-def get_tools(web_search_enabled: bool, data_source: DataSource = "pdf") -> list:
+PDF_TOOLS = [list_documents, read_document]
+WEB_TOOLS = [web_search, read_web_page]
+
+
+def all_tool_names() -> set[str]:
     from .json_tools import JSON_TOOLS
 
-    tools = JSON_TOOLS if data_source == "json" else [list_documents, read_document]
-    return [*tools, web_search, read_web_page] if web_search_enabled else tools
+    return {t.name for t in (*PDF_TOOLS, *JSON_TOOLS, *WEB_TOOLS)}
+
+
+def get_tools(
+    web_search_enabled: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()
+) -> list:
+    """Tools for one run: the data source's set, the web set when enabled, minus the tools the user switched off."""
+    from .json_tools import JSON_TOOLS
+
+    tools = JSON_TOOLS if data_source == "json" else PDF_TOOLS
+    if web_search_enabled:
+        tools = [*tools, *WEB_TOOLS]
+    return [t for t in tools if t.name not in disabled]

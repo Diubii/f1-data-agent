@@ -12,6 +12,7 @@ export interface RunInput {
   approach: Approach;
   webSearch: boolean;
   dataSource: DataSource;
+  disabledTools: string[];
   batchId?: string | null;
 }
 
@@ -35,6 +36,7 @@ export function useRunner() {
         approach: input.approach,
         webSearch: input.webSearch,
         dataSource: input.dataSource,
+        disabledTools: input.disabledTools,
         signal: input.signal,
       });
       return { response, latencyMs: performance.now() - started };
@@ -50,6 +52,7 @@ export function useRunner() {
         approach: input.approach,
         webSearch: input.webSearch,
         dataSource: input.dataSource,
+        disabledTools: input.disabledTools,
         startedAt: new Date().toISOString(),
         finishedAt: null,
         status: "running",
@@ -99,6 +102,7 @@ export function useRunner() {
     approach: Approach,
     webSearch: boolean,
     dataSource: DataSource,
+    disabledTools: string[],
   ) {
     const batchId = newId();
     controller = new AbortController();
@@ -108,7 +112,7 @@ export function useRunner() {
       for (const [i, item] of items.entries()) {
         if (signal.aborted) break;
         try {
-          await mutation.mutateAsync({ ...item, model, approach, webSearch, dataSource, batchId, runId: newId(), signal });
+          await mutation.mutateAsync({ ...item, model, approach, webSearch, dataSource, disabledTools, batchId, runId: newId(), signal });
         } catch {
           // A failed query does not stop the batch.
         }

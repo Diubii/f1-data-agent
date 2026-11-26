@@ -2,14 +2,17 @@ import { For, Match, Show, Switch } from "solid-js";
 import { Select } from "@kobalte/core/select";
 import { RadioGroup } from "@kobalte/core/radio-group";
 import { Switch as Toggle } from "@kobalte/core/switch";
-import type { Approach, DataSource, ModelInfo } from "../agent";
+import { Checkbox } from "@kobalte/core/checkbox";
+import { toolsFor, type Approach, type DataSource, type ModelInfo } from "../agent";
 import { PRESET_QUERIES } from "../data/queries";
 import {
   APPROACH_LABELS,
   DATA_SOURCE_LABELS,
   approach,
   dataSource,
+  disabledTools,
   setApproach,
+  setToolEnabled,
   setDataSource,
   setWebSearch,
   webSearch,
@@ -187,6 +190,33 @@ export function ConfigPanel(props: Props) {
             <Toggle.Thumb class="size-4 bg-ink-2 transition-transform duration-(--dur-micro) data-checked:translate-x-5 data-checked:bg-accent-ink" />
           </Toggle.Control>
         </Toggle>
+
+        <fieldset class="flex flex-col gap-2" disabled={props.busy || props.model?.location === "simulated"}>
+          <legend class="label mb-2">Tools</legend>
+          <For each={toolsFor(dataSource(), webSearch())}>
+            {(tool) => (
+              <Checkbox
+                class="flex items-start gap-3"
+                checked={!disabledTools().includes(tool.name)}
+                onChange={(on) => setToolEnabled(tool.name, on)}
+                disabled={props.busy || props.model?.location === "simulated"}
+              >
+                <Checkbox.Input class="peer" />
+                <Checkbox.Control class="mt-0.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center border border-muted bg-paper transition-colors duration-(--dur-micro) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-focus) data-checked:border-accent data-checked:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-55">
+                  <Checkbox.Indicator class="text-accent-ink">
+                    <Check />
+                  </Checkbox.Indicator>
+                </Checkbox.Control>
+                <div class="flex flex-col gap-0.5">
+                  <Checkbox.Label class="cursor-pointer text-sm font-semibold text-ink-2">
+                    {tool.label} <code class="font-normal text-muted">{tool.name}</code>
+                  </Checkbox.Label>
+                  <Checkbox.Description class="text-sm text-muted">{tool.description}</Checkbox.Description>
+                </div>
+              </Checkbox>
+            )}
+          </For>
+        </fieldset>
       </section>
 
       <section class="flex flex-col gap-4 p-6">

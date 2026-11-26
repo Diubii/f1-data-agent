@@ -56,6 +56,8 @@ export interface AgentRequest {
   webSearch?: boolean;
   /** Where the agent reads the data: the FIA PDFs (default) or the JSON extracted from them. */
   dataSource?: DataSource;
+  /** Tools switched off for this run (names from `TOOLS`). Empty or missing: every tool of the set. */
+  disabledTools?: string[];
   signal?: AbortSignal;
 }
 

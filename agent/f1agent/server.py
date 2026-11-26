@@ -16,6 +16,7 @@ from pydantic import BaseModel
 from .config import FRONTEND_ORIGINS, load_models
 from .graph import run_agent
 from .llms import ModelUnavailable, availability, build_llm
+from .tools import all_tool_names
 
 app = FastAPI(title="F1 upgrade agent")
 app.add_middleware(CORSMiddleware, allow_origins=FRONTEND_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["*"])
@@ -27,6 +28,8 @@ class RunBody(BaseModel):
     approach: Literal["direct", "validated"]
     webSearch: bool = False
     dataSource: Literal["pdf", "json"] = "pdf"
+    # Tools the user switched off in the dashboard; the rest of the run's set stays available.
+    disabledTools: list[str] = []
 
 
 @app.get("/models")
@@ -57,8 +60,13 @@ async def run(body: RunBody, request: Request) -> dict:
     except ModelUnavailable as exc:
         raise HTTPException(503, str(exc)) from exc
 
+    unknown = set(body.disabledTools) - all_tool_names()
+    if unknown:
+        raise HTTPException(422, f"Unknown tools: {', '.join(sorted(unknown))}")
+    disabled = frozenset(body.disabledTools)
+
     # Honour the dashboard's Stop button: cancel the graph when the browser aborts the fetch.
-    task = asyncio.create_task(run_agent(llm, body.query, body.approach, body.webSearch, body.dataSource))
+    task = asyncio.create_task(run_agent(llm, body.query, body.approach, body.webSearch, body.dataSource, disabled))
     while not task.done():
         await asyncio.wait({task}, timeout=0.5)
         if not task.done() and await request.is_disconnected():
