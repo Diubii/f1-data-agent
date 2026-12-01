@@ -53,7 +53,10 @@ def _pdf_pages(source: Path | io.BytesIO) -> tuple[str, ...]:
 def _pages(path: Path) -> tuple[str, ...]:
     return _pdf_pages(path)
 
-
+#TODO Migliorare questo tool per rendere più fattibile consulatare i PDF, anche splittandolo in diversi tool
+#che permettano di consultare in modo chiaro la tabella all'LLM, magari aggiungere le coordinate dei campi della tabella
+# ( 1,1 ) in alto a sinistra. Usare PDF plumber per fare dei parsing migliori live un pò come fatto nello script per parsare
+#da PDF a Json... 
 def _read_pdf(name: str, pages: tuple[str, ...], page: int | None) -> str:
     """With a page: that page's text. Without: an index, one line per page, so the agent can jump to the
     right page (in Car Presentation Submissions each team's page opens with the team name)."""

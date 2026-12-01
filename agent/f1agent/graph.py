@@ -29,6 +29,12 @@ RECURSION_LIMIT = 40
 # What create_react_agent writes when it runs out of steps: not a model call, not an answer.
 STEP_LIMIT_TEXT = "Sorry, need more steps to process this request."
 
+# 1- un pò stringente che gli stiamo dicendo che deve dare informazioni solo sui documenti FIA Car Presentation Submissions documents perchè se do FASTAPI
+# Fare in modo che si possa cambiare la persona quindi SystemPrompt composto da varie parti: Agent persona + ....
+
+# N.B hard limits of 40 iterazioni e 5 web search decisi arbitrariamente magari si può provare a variarli e vedere se cambia qualcosa. 
+
+
 SYSTEM_PROMPT = """You are a data agent for Formula 1 teams. You answer questions about the technical \
 upgrades each team declared in the FIA Car Presentation Submissions documents.
 
@@ -52,10 +58,13 @@ read_web_page instead of searching again. Use at most 5 searches: if they find n
 data is unavailable. Prefer fia.com and team sites, cite every web page you use by URL, and say clearly \
 which figures come from the web rather than from the local documents."""
 
-
+#da rivedere forse cosa fare dopo aver aperto il documento giusto. 
 PDF_TOOLS_RULE = """Start with list_documents. Open a document without a page to get its page index, then \
 read only the pages you need (each team has its own page)."""
 
+#TODO Da vedere se solo qui passiamo delle descrizioni dei tool e nel caso sia così
+#aggiungere magari un file Markdown per ciascun tool (una skill) che l'agente può consultare
+#per avere maggiori dettagli e magari anche degli esempi di input output di ciascun tool
 JSON_TOOLS_RULE = """The documents are available as structured data extracted from the FIA PDFs. For any \
 count, ranking or comparison call query_updates with filters (season, team, grand_prix, reason_category, \
 component) and use its TOTAL and breakdowns as they are: do not count rows yourself. Use list_events to see \
@@ -69,7 +78,7 @@ def system_prompt(web_search: bool, data_source: DataSource = "pdf") -> str:
         tools_rule=JSON_TOOLS_RULE if data_source == "json" else PDF_TOOLS_RULE,
     )
 
-
+#TODO: espandere qui la validation delle query assomiglia a LLM as a JUDGE
 class Validation(BaseModel):
     approved: bool = Field(
         description="True only if every figure and claim in the answer is supported by the tool observations, "
