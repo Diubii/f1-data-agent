@@ -111,10 +111,10 @@ Open <http://localhost:5173>.
 ### 8. Use the dashboard
 
 1. **Model**: pick a model in the left panel. The badge says whether it is *Remote* (Gemini API) or *Local* (Ollama). A model that cannot run is disabled and tells you why (missing key, Ollama not running, model not pulled).
-2. **Approach**: `direct` (the agent answers in one pass) or `validated` (a second step checks the answer and asks for a retry if needed).
+2. **Evaluation**: with **Evaluate answers** on (default), once the agent has written its answer a **Judge model** (picked separately, default Gemini) scores it with RAGAS (faithfulness, answer relevancy, context utilization, factual correctness) and a 1 to 5 rubric (groundedness, completeness, scope, interpretation, citation, correctness). For RAGAS answer relevancy with a local judge, also run `ollama pull nomic-embed-text`.
 3. **Web search**: off by default, so answers come only from the FIA PDFs. Turn it on to let the agent search the web for what the PDFs lack; web pages then appear among the sources.
 4. **Run the queries**: click a preset query to run it alone, or **Run all and save** to run the whole set as a batch. You can also type your own question in the box at the bottom (Enter sends, Shift+Enter adds a new line). **Stop** cancels the run in progress.
-5. **Read the results**: every answer shows the reasoning steps (collapsed), the answer, the sources (FIA document and page) and its metrics: latency, tokens, steps, step efficiency and execution accuracy. The strip at the top shows the metrics of the last run, each with that model’s mean over all its runs.
+5. **Read the results**: every answer shows the reasoning steps (collapsed), the answer, the sources (FIA document and page) its evaluation (judge verdict, rubric, why a score is missing) and its metrics: latency, tokens, steps, step efficiency, execution accuracy, loop count, tool calls, repeated calls, RAGAS and judge scores. The strip at the top, one tab per metric group, shows the metrics of the last run, each with that model’s mean over all its runs.
 6. **Save**: results stay in the browser. **Export JSON** downloads them all (`f1-agent-runs-<date>.json`) to compare models offline; **Clear** deletes the history.
 
 ### Troubleshooting
