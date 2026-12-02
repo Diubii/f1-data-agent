@@ -18,6 +18,14 @@
       "description": "Google Gemini through the Gemini API, the model used in class."
     },
     {
+      "id": "phi-4-reasoning",
+      "label": "Phi-4 Reasoning",
+      "provider": "azure",
+      "location": "remote",
+      "model": "Phi-4-reasoning",
+      "description": "Microsoft Phi-4-reasoning hosted on Azure AI Foundry (Serverless)."
+    },
+    {
       "id": "gemma4-e4b",
       "label": "Gemma 4 E4B",
       "provider": "ollama",
@@ -32,6 +40,14 @@
       "location": "local",
       "model": "llama3.2:3b",
       "description": "Open-weights Llama running on this machine through Ollama."
+    },
+    {
+      "id": "qwen3.5-4b",
+      "label": "Qwen3.5 4B",
+      "provider": "ollama",
+      "location": "local",
+      "model": "qwen3.5:4b",
+      "description": "Qwen3.5 4B running on this machine through Ollama."
     },
     {
       "id": "qwen3.5-2b",

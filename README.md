@@ -66,6 +66,8 @@ Open `.env` and fill in:
 | Variable | Value |
 | --- | --- |
 | `GOOGLE_API_KEY` | your Gemini key (leave empty if you only use local models) |
+| `AZURE_AI_ENDPOINT` | your Azure AI Foundry / Azure OpenAI endpoint URL (leave empty if unused) |
+| `AZURE_AI_API_KEY` | your Azure AI API key (leave empty if unused) |
 | `OLLAMA_BASE_URL` | `http://localhost:11434` (the default) |
 | `VITE_AGENT_URL` | `http://localhost:8000`, the backend address. **Leave it empty** to run the dashboard with the mock agent, without any model |
 | `AGENT_CORS_ORIGINS` | `http://localhost:5173`, the dashboard address |

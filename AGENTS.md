@@ -212,7 +212,7 @@ Python, built like the course notebooks: LangChain chat models, `create_react_ag
 
 | File | Role |
 | --- | --- |
-| `agent/models.json` | **The model list**: `id`, `label`, `provider` (`google` or `ollama`), `location` (`remote` or `local`), `model` (the provider's model name), `description`, optional `num_ctx` (Ollama context window, default 32768: Ollama's own default of 4096 silently cuts the prompt). Add a model here and it appears in the picker |
+| `agent/models.json` | **The model list**: `id`, `label`, `provider` (`google`, `azure`, or `ollama`), `location` (`remote` or `local`), `model` (the provider's model or deployment name), `description`, optional `num_ctx` (Ollama context window, default 32768: Ollama's own default of 4096 silently cuts the prompt), optional `endpoint_env`/`api_key_env` (Azure env var overrides). Add a model here and it appears in the picker |
 | `f1agent/config.py` | Paths, loads the root `.env`, reads `models.json` |
 | `f1agent/llms.py` | `ChatGoogleGenerativeAI` (remote) or `ChatOllama` (local); availability check for the picker |
 | `f1agent/tools.py` | `get_tools(web_search, data_source)`. PDF tools: `list_documents(season, grand_prix)` and `read_document(path, page)` over `Data/UpdateData`; `web_search(query)` and `read_web_page(url, page)` only when the run has web search on |

@@ -19,7 +19,7 @@ EXTRACTED_DIR = REPO_ROOT / "Data" / "Extracted"
 # One .env at the repo root, shared with the dashboard (Vite reads only VITE_* from it).
 load_dotenv(REPO_ROOT / ".env")
 
-Provider = Literal["google", "ollama"]
+Provider = Literal["google", "ollama", "azure"]
 Location = Literal["remote", "local"]
 
 
@@ -32,6 +32,8 @@ class ModelConfig:
     model: str
     description: str = ""
     num_ctx: int | None = None  # Ollama only: context window in tokens; None means DEFAULT_NUM_CTX
+    endpoint_env: str | None = None  # Azure only: env var with the endpoint URL (default AZURE_AI_ENDPOINT)
+    api_key_env: str | None = None  # Azure only: env var with the API key (default AZURE_AI_API_KEY)
 
 
 def load_models() -> list[ModelConfig]:
@@ -56,6 +58,14 @@ def google_api_key() -> str | None:
 
 def ollama_base_url() -> str:
     return env("OLLAMA_BASE_URL", "http://localhost:11434") or "http://localhost:11434"
+
+
+def azure_endpoint(env_name: str | None = None) -> str | None:
+    return env(env_name or "AZURE_AI_ENDPOINT")
+
+
+def azure_api_key(env_name: str | None = None) -> str | None:
+    return env(env_name or "AZURE_AI_API_KEY")
 
 
 FRONTEND_ORIGINS = [o.strip() for o in (env("AGENT_CORS_ORIGINS", "http://localhost:5173") or "").split(",") if o.strip()]

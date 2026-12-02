@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import operator
+import re
 from pathlib import PurePosixPath
 from typing import Annotated, Any, Literal, TypedDict
 
@@ -100,6 +101,18 @@ class SolveState(TypedDict, total=False):
 # ---------------------------------------------------------------- message helpers
 
 
+_THINK_RE = re.compile(r"<think>(.*?)</think>", re.DOTALL)
+
+
+def _split_think(text: str) -> tuple[str, str]:
+    """Separate `<think>...</think>` reasoning blocks from the visible reply."""
+    matches = [m.strip() for m in _THINK_RE.findall(text) if m.strip()]
+    if not matches:
+        return "", text
+    visible = _THINK_RE.sub("", text).strip()
+    return "\n\n".join(matches), visible
+
+
 def text_of(content: Any) -> str:
     """Gemini may return a list of parts instead of a string (see notebook 03)."""
     if isinstance(content, str):
@@ -129,12 +142,13 @@ def _attempt_steps(messages: list[BaseMessage], draft_title: str | None) -> list
     steps: list[dict[str, str]] = []
     for msg in messages:
         if isinstance(msg, AIMessage):
-            text = text_of(msg.content)
+            thinking, visible = _split_think(text_of(msg.content))
             if truncated(msg):
                 steps.append(TRUNCATED_STEP)
             if msg.tool_calls:
-                if text:
-                    steps.append({"kind": "thought", "title": "Thought", "content": text})
+                combined = "\n\n".join(p for p in (thinking, visible) if p)
+                if combined:
+                    steps.append({"kind": "thought", "title": "Thought", "content": combined})
                 for call in msg.tool_calls:
                     steps.append(
                         {
@@ -143,8 +157,11 @@ def _attempt_steps(messages: list[BaseMessage], draft_title: str | None) -> list
                             "content": json.dumps(call.get("args", {}), ensure_ascii=False, indent=2),
                         }
                     )
-            elif draft_title and text:
-                steps.append({"kind": "thought", "title": draft_title, "content": text})
+            else:
+                if thinking:
+                    steps.append({"kind": "thought", "title": "Thought", "content": thinking})
+                if draft_title and visible:
+                    steps.append({"kind": "thought", "title": draft_title, "content": visible})
         elif isinstance(msg, ToolMessage):
             content = text_of(msg.content)
             steps.append(
@@ -188,14 +205,15 @@ def _final_answer(messages: list[BaseMessage]) -> str:
             f"No answer: the agent reached the step limit ({RECURSION_LIMIT}) before answering. "
             "See the reasoning for what it tried."
         )
-    text = text_of(last.content)
+    thinking, text = _split_think(text_of(last.content))
     if truncated(last):
         return (text + "\n\n" if text else "") + "(Incomplete: the reply was cut by the token limit.)"
     if text:
         return text
     # Small local models sometimes end the loop with an empty turn, or put everything in their hidden
     # thinking. Say so instead of showing a blank answer.
-    thinking = text_of(last.additional_kwargs.get("reasoning_content", "")) if isinstance(last, AIMessage) else ""
+    if not thinking and isinstance(last, AIMessage):
+        thinking = text_of(last.additional_kwargs.get("reasoning_content", ""))
     if thinking:
         return f"No answer: the model ended with an empty reply. Its last thinking was:\n\n{thinking}"
     return "No answer: the model ended with an empty reply after its tool calls. See the reasoning for what it tried."
