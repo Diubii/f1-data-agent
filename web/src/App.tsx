@@ -2,7 +2,7 @@ import { createEffect } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
 import { agentClient, type ModelInfo } from "./agent";
 import { PRESET_QUERIES } from "./data/queries";
-import { approach, modelId, setModelId, webSearch } from "./lib/settings";
+import { evaluate, judgeModelId, modelId, setJudgeModelId, setModelId, webSearch } from "./lib/settings";
 import { useRunner } from "./lib/runner";
 import type { RunRecord } from "./store/runs";
 import { AppHeader } from "./components/AppHeader";
@@ -23,17 +23,34 @@ export default function App() {
     return list.find((m) => m.id === modelId()) ?? list.find((m) => m.available !== false) ?? list[0];
   };
 
-  // If ?model= is missing or no longer exists, pin the first available model.
+  // Default judge: the first available remote model (a stronger judge than a small local one), else any available.
+  const judge = (): ModelInfo | null => {
+    const list = models.data;
+    if (!list?.length) return null;
+    return (
+      list.find((m) => m.id === judgeModelId()) ??
+      list.find((m) => m.available !== false && m.location === "remote") ??
+      list.find((m) => m.available !== false) ??
+      list[0]
+    );
+  };
+
+  // If ?model= or ?judge= is missing or no longer exists, pin the default.
   createEffect(() => {
     const m = model();
     if (m && m.id !== modelId()) setModelId(m.id);
+    const j = judge();
+    if (j && j.id !== judgeModelId()) setJudgeModelId(j.id);
   });
+
+  /** The judge to use now, or null when evaluation is off. */
+  const activeJudge = () => (evaluate() ? judge() : null);
 
   const runner = useRunner();
 
   const run = (query: string, queryId: string | null) => {
     const m = model();
-    if (m) void runner.runOne({ query, queryId, model: m, approach: approach(), webSearch: webSearch() });
+    if (m) void runner.runOne({ query, queryId, model: m, webSearch: webSearch(), judge: activeJudge() });
   };
 
   const runAll = () => {
@@ -42,21 +59,28 @@ export default function App() {
       void runner.runBatch(
         PRESET_QUERIES.map((q) => ({ query: q.text, queryId: q.id })),
         m,
-        approach(),
         webSearch(),
+        activeJudge(),
       );
     }
   };
 
   const retry = (r: RunRecord) => {
     const m = models.data?.find((x) => x.id === r.modelId) ?? model();
-    if (m) void runner.runOne({
+    if (m) {
+      void runner.runOne({
         query: r.query,
         queryId: r.queryId,
         model: m,
-        approach: r.approach,
         webSearch: r.webSearch ?? false,
+        judge: activeJudge(),
       });
+    }
+  };
+
+  const evaluateRun = (r: RunRecord) => {
+    const j = judge();
+    if (j) void runner.evaluateOne(r.id, j);
   };
 
   return (
@@ -75,6 +99,8 @@ export default function App() {
             onRetryModels={() => void models.refetch()}
             model={model()}
             onModelChange={(m) => setModelId(m.id)}
+            judge={judge()}
+            onJudgeChange={(m) => setJudgeModelId(m.id)}
             busy={runner.busy()}
             batch={runner.batch()}
             onRun={run}
@@ -87,6 +113,8 @@ export default function App() {
             onRunAll={runAll}
             runAllDisabled={runner.busy() || !model()}
             onRetry={retry}
+            onEvaluate={evaluateRun}
+            judge={judge()}
             busy={runner.busy()}
             model={model()}
             onSend={(q) => run(q, null)}

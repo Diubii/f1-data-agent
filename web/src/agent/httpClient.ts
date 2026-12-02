@@ -1,4 +1,4 @@
-import type { AgentClient, AgentResponse, ModelInfo } from "./types";
+import type { AgentClient, AgentResponse, EvaluationResponse, ModelInfo } from "./types";
 
 /**
  * Talks to the Python backend in `agent/` (FastAPI + LangChain/LangGraph).
@@ -36,10 +36,17 @@ export function createHttpAgentClient(baseUrl: string): AgentClient {
         body: JSON.stringify({
           query: req.query,
           modelId: req.modelId,
-          approach: req.approach,
           webSearch: req.webSearch ?? false,
         }),
         signal: req.signal,
+      }),
+
+    evaluate: ({ signal, ...body }) =>
+      request<EvaluationResponse>("/evaluate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal,
       }),
   };
 }

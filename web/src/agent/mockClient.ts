@@ -1,5 +1,5 @@
 import modelsFile from "../data/models.json";
-import type { AgentClient, AgentRequest, AgentResponse, AgentStep, ModelInfo } from "./types";
+import type { AgentClient, AgentRequest, AgentResponse, AgentStep, EvaluationResponse, ModelInfo } from "./types";
 
 /**
  * Fake agent. It holds no real F1 data and never invents numbers:
@@ -76,20 +76,6 @@ function buildSteps(req: AgentRequest, deliberate: boolean): AgentStep[] {
       content: "Upgrades are one row per component declared in the Car Presentation Submissions document; I count rows, not documents.",
     });
   }
-  if (req.approach === "validated") {
-    steps.push(
-      {
-        kind: "validation",
-        title: "Schema check",
-        content: "The columns used (team, season) exist in the documented schema.",
-      },
-      {
-        kind: "validation",
-        title: "Plausibility check",
-        content: "The result is not empty and each team appears at most once.",
-      },
-    );
-  }
   return steps;
 }
 
@@ -112,8 +98,7 @@ export function createMockAgentClient(): AgentClient {
 
       const [min, max] = model.latencyMs;
       const jitter = (hash(req.query + req.modelId + Date.now()) % 1000) / 1000;
-      const extra = req.approach === "validated" ? 400 : 0;
-      await wait(min + (max - min) * jitter + extra, req.signal);
+      await wait(min + (max - min) * jitter, req.signal);
 
       if (req.query.includes("[error]")) {
         throw new Error("The mock simulated a provider error (the query contains [error]).");
@@ -123,8 +108,7 @@ export function createMockAgentClient(): AgentClient {
       const reasoning = buildSteps(req, deliberate);
       const answer =
         `Simulated answer from the mock: no model is connected yet, so there is no real figure here. ` +
-        `With the real model, the question “${req.query}” would be answered with the query shown in the reasoning` +
-        (req.approach === "validated" ? " and checked before answering." : ".");
+        `With the real model, the question “${req.query}” would be answered with the query shown in the reasoning.`;
       const seasons = seasonsIn(req.query);
 
       const systemPrompt = 1200; // fixed tokens: instructions + dataset schema
@@ -136,11 +120,38 @@ export function createMockAgentClient(): AgentClient {
           path: `Data/UpdateData/${s}/`,
         })),
         usage: {
-          inputTokens: systemPrompt + estimateTokens(req.query) + (req.approach === "validated" ? 600 : 0),
+          inputTokens: systemPrompt + estimateTokens(req.query),
           outputTokens: estimateTokens(reasoning.map((s) => s.content).join("\n") + answer) * (deliberate ? 3 : 1),
         },
         stepCount: reasoning.length,
+        loop: {
+          llmCalls: reasoning.filter((s) => s.kind === "thought").length,
+          toolCalls: reasoning.filter((s) => s.kind === "query").length,
+          redundantToolCalls: 0,
+          stepLimitHit: false,
+        },
+        contexts: [],
         raw: { mock: true, modelId: model.id },
+      };
+    },
+
+    /** No judge behind the mock: every score is null, never a made-up value. */
+    async evaluate(req): Promise<EvaluationResponse> {
+      await wait(300, req.signal);
+      const why = "the mock has no judge model: connect the backend (VITE_AGENT_URL) to evaluate";
+      return {
+        judgeModelId: req.judgeModelId,
+        metrics: {
+          faithfulness: null,
+          answerRelevancy: null,
+          contextUtilization: null,
+          factualCorrectness: null,
+          judgeScore: null,
+          judgePass: null,
+        },
+        judge: null,
+        errors: { judge: why, faithfulness: why, answerRelevancy: why, contextUtilization: why, factualCorrectness: why },
+        latencyMs: 300,
       };
     },
   };

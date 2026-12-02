@@ -4,8 +4,11 @@
  * (see `src/agent/index.ts`) without touching any component.
  */
 
-/** Answering strategy, as the brief asks: direct query generation or a workflow with validation. */
-export type Approach = "direct" | "validated";
+/**
+ * Answering strategy of runs saved before the in-loop validator was removed. New runs have none:
+ * validation now happens after the answer is written (`AgentClient.evaluate`).
+ */
+export type LegacyApproach = "direct" | "validated";
 
 /** Where the model runs: a provider's API, this machine (Ollama), or the mock. */
 export type ModelLocation = "remote" | "local" | "simulated";
@@ -49,7 +52,6 @@ export interface SourceRef {
 export interface AgentRequest {
   query: string;
   modelId: string;
-  approach: Approach;
   /** Lets the agent search the web besides the FIA documents. Off by default. */
   webSearch?: boolean;
   signal?: AbortSignal;
@@ -65,12 +67,71 @@ export interface AgentResponse {
   usage: { inputTokens: number | null; outputTokens: number | null };
   /** LLM + tool calls performed. Falls back to `reasoning.length` when missing. */
   stepCount?: number;
+  /** How the agent loop went. Missing when the client cannot tell (e.g. the mock). */
+  loop?: LoopStats;
+  /** Full tool observations the answer can draw on: what the evaluator checks the answer against. */
+  contexts?: string[];
   /** Whatever the provider returns, saved as-is in the export. */
   raw?: unknown;
+}
+
+export interface LoopStats {
+  /** Iterations of the ReAct loop: one model call each. */
+  llmCalls: number;
+  toolCalls: number;
+  /** Tool calls that repeat an earlier call with the same arguments. */
+  redundantToolCalls: number;
+  /** The loop ran out of steps before answering. */
+  stepLimitHit: boolean;
+}
+
+/** Post-hoc evaluation request: sent only once the answer is written. */
+export interface EvaluationRequest {
+  question: string;
+  answer: string;
+  contexts: string[];
+  /** Verified answer (`expected.answer`), when the preset query has one. */
+  reference?: string | null;
+  judgeModelId: string;
+  signal?: AbortSignal;
+}
+
+export interface JudgeCriterion {
+  id: string;
+  label: string;
+  /** 1 to 5, null when the criterion does not apply. */
+  score: number | null;
+  comment: string;
+}
+
+export interface EvaluationResponse {
+  judgeModelId: string;
+  /** RAGAS scores (0–1) and the judge's score (0–1) and verdict (1/0). null = not measurable, see `errors`. */
+  metrics: {
+    faithfulness: number | null;
+    answerRelevancy: number | null;
+    contextUtilization: number | null;
+    factualCorrectness: number | null;
+    judgeScore: number | null;
+    judgePass: number | null;
+  };
+  judge: {
+    criteria: JudgeCriterion[];
+    passed: boolean;
+    feedback: string;
+    score: number | null;
+    usage: { inputTokens: number; outputTokens: number } | null;
+  } | null;
+  /** Why a score is missing, by metric id (or "judge"). */
+  errors: Record<string, string>;
+  /** Time the evaluation took on the backend. */
+  latencyMs: number;
 }
 
 export interface AgentClient {
   listModels(): Promise<ModelInfo[]>;
   /** Must honour `signal` and throw a readable `Error` on failure. */
   run(request: AgentRequest): Promise<AgentResponse>;
+  /** Scores a written answer with RAGAS and an LLM judge. Same error and `signal` rules as `run`. */
+  evaluate(request: EvaluationRequest): Promise<EvaluationResponse>;
 }

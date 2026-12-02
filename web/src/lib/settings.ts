@@ -1,8 +1,7 @@
 import { createSignal } from "solid-js";
-import type { Approach } from "../agent";
 
 /**
- * Model and approach live in the query string (?model=…&approach=…),
+ * Model, judge and toggles live in the query string (?model=…&judge=…&web=on&eval=off),
  * so a link reopens the same setup. When TanStack Router arrives
  * (charts page) they become typed search params of the route.
  */
@@ -18,13 +17,13 @@ function writeParam(key: string, value: string | null) {
 }
 
 const [modelId, setModelIdSignal] = createSignal<string | null>(params.get("model"));
-const [approach, setApproachSignal] = createSignal<Approach>(
-  params.get("approach") === "validated" ? "validated" : "direct",
-);
+const [judgeModelId, setJudgeModelIdSignal] = createSignal<string | null>(params.get("judge"));
+// On by default: every answer is judged once it is written.
+const [evaluate, setEvaluateSignal] = createSignal<boolean>(params.get("eval") !== "off");
 
 const [webSearch, setWebSearchSignal] = createSignal<boolean>(params.get("web") === "on");
 
-export { modelId, approach, webSearch };
+export { modelId, judgeModelId, webSearch, evaluate };
 
 export function setWebSearch(value: boolean) {
   setWebSearchSignal(value);
@@ -36,12 +35,12 @@ export function setModelId(id: string) {
   writeParam("model", id);
 }
 
-export function setApproach(value: Approach) {
-  setApproachSignal(value);
-  writeParam("approach", value === "direct" ? null : value);
+export function setJudgeModelId(id: string) {
+  setJudgeModelIdSignal(id);
+  writeParam("judge", id);
 }
 
-export const APPROACH_LABELS: Record<Approach, string> = {
-  direct: "Direct query",
-  validated: "With validation",
-};
+export function setEvaluate(value: boolean) {
+  setEvaluateSignal(value);
+  writeParam("eval", value ? null : "off");
+}

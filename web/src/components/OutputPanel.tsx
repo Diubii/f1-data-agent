@@ -9,6 +9,8 @@ interface Props {
   onRunAll: () => void;
   runAllDisabled: boolean;
   onRetry: (run: RunRecord) => void;
+  onEvaluate: (run: RunRecord) => void;
+  judge: ModelInfo | null;
   busy: boolean;
   model: ModelInfo | null;
   onSend: (query: string) => void;
@@ -69,7 +71,14 @@ export function OutputPanel(props: Props) {
         >
           <For each={runs}>
             {(run, i) => (
-              <RunEntry run={run} index={i()} onRetry={props.onRetry} retryDisabled={props.busy} />
+              <RunEntry
+                run={run}
+                index={i()}
+                onRetry={props.onRetry}
+                retryDisabled={props.busy}
+                onEvaluate={props.onEvaluate}
+                judge={props.judge}
+              />
             )}
           </For>
         </Show>
