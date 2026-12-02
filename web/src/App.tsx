@@ -2,7 +2,7 @@ import { createEffect } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
 import { agentClient, type ModelInfo } from "./agent";
 import { PRESET_QUERIES } from "./data/queries";
-import { evaluate, judgeModelId, modelId, setJudgeModelId, setModelId, webSearch } from "./lib/settings";
+import { dataSource, evaluate, judgeModelId, modelId, setJudgeModelId, setModelId, webSearch } from "./lib/settings";
 import { useRunner } from "./lib/runner";
 import type { RunRecord } from "./store/runs";
 import { AppHeader } from "./components/AppHeader";
@@ -50,7 +50,7 @@ export default function App() {
 
   const run = (query: string, queryId: string | null) => {
     const m = model();
-    if (m) void runner.runOne({ query, queryId, model: m, webSearch: webSearch(), judge: activeJudge() });
+    if (m) void runner.runOne({ query, queryId, model: m, webSearch: webSearch(), dataSource: dataSource(), judge: activeJudge() });
   };
 
   const runAll = () => {
@@ -60,6 +60,7 @@ export default function App() {
         PRESET_QUERIES.map((q) => ({ query: q.text, queryId: q.id })),
         m,
         webSearch(),
+        dataSource(),
         activeJudge(),
       );
     }
@@ -73,6 +74,7 @@ export default function App() {
         queryId: r.queryId,
         model: m,
         webSearch: r.webSearch ?? false,
+        dataSource: r.dataSource ?? "pdf",
         judge: activeJudge(),
       });
     }

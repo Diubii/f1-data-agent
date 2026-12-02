@@ -1,7 +1,7 @@
 import { createSignal } from "solid-js";
 import { TextField } from "@kobalte/core/text-field";
 import type { ModelInfo } from "../agent";
-import { evaluate, webSearch } from "../lib/settings";
+import { dataSource, evaluate, webSearch } from "../lib/settings";
 import { Send } from "./icons";
 
 interface Props {
@@ -45,7 +45,7 @@ export function ChatComposer(props: Props) {
         </div>
         <TextField.Description class="text-sm text-muted">
           {props.model
-            ? `${props.model.label}${webSearch() ? ", web search on" : ""}${evaluate() ? ", judged after answering" : ""}. `
+            ? `${props.model.label}${dataSource() === "json" ? ", extracted JSON" : ""}${webSearch() ? ", web search on" : ""}${evaluate() ? ", judged after answering" : ""}. `
             : ""}
           Enter to send, Shift+Enter for a new line.
         </TextField.Description>

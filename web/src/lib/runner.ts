@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js";
 import { useMutation } from "@tanstack/solid-query";
-import { agentClient, type ModelInfo } from "../agent";
+import { agentClient, type DataSource, type ModelInfo } from "../agent";
 import { presetById } from "../data/queries";
 import { METRICS, type MetricValues } from "../metrics/definitions";
 import { computeMetrics, evaluationMetrics } from "../metrics/evaluate";
@@ -11,6 +11,7 @@ export interface RunInput {
   queryId: string | null;
   model: ModelInfo;
   webSearch: boolean;
+  dataSource: DataSource;
   /** Judge for the post-hoc evaluation; null skips it. */
   judge: ModelInfo | null;
   batchId?: string | null;
@@ -58,6 +59,7 @@ export function useRunner() {
         query: input.query,
         modelId: input.model.id,
         webSearch: input.webSearch,
+        dataSource: input.dataSource,
         signal: input.signal,
       });
       return { response, latencyMs: performance.now() - started };
@@ -71,6 +73,7 @@ export function useRunner() {
         modelId: input.model.id,
         modelLabel: input.model.label,
         webSearch: input.webSearch,
+        dataSource: input.dataSource,
         startedAt: new Date().toISOString(),
         finishedAt: null,
         status: "running",
@@ -88,6 +91,7 @@ export function useRunner() {
         reasoning: response.reasoning,
         answer: response.answer,
         sources: response.sources,
+        toolCalls: response.toolCalls,
         metrics: computeMetrics(response, latencyMs, presetById(input.queryId)?.expected ?? null),
         loop: response.loop,
         contexts: response.contexts,
@@ -175,6 +179,7 @@ export function useRunner() {
     items: { query: string; queryId: string }[],
     model: ModelInfo,
     webSearch: boolean,
+    dataSource: DataSource,
     judge: ModelInfo | null,
   ) {
     const batchId = newId();
@@ -185,7 +190,7 @@ export function useRunner() {
       for (const [i, item] of items.entries()) {
         if (signal.aborted) break;
         try {
-          await runAndEvaluate({ ...item, model, webSearch, judge, batchId, runId: newId(), signal });
+          await runAndEvaluate({ ...item, model, webSearch, dataSource, judge, batchId, runId: newId(), signal });
         } catch {
           // A failed query does not stop the batch.
         }

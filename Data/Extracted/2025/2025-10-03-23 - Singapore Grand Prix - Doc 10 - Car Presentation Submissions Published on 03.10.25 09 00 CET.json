@@ -1,0 +1,146 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-10-03-23 - Singapore Grand Prix - Doc 10 - Car Presentation Submissions Published on 03.10.25 09 00 CET.pdf",
+    "path": "Data/UpdateData/2025/2025-10-03-23 - Singapore Grand Prix - Doc 10 - Car Presentation Submissions Published on 03.10.25 09 00 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 SINGAPORE GRAND PRIX",
+  "eventDates": "03 - 05 October 2025",
+  "documentNumber": 10,
+  "publishedDate": "2025-10-03",
+  "publishedTime": "14:45",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        3
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Locally increased cambers to extract more load",
+          "description": "An evolution of the design taking further research to increase the camber of some wing sections to extract more load whilst maintaining flow stability.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Engine Cover",
+          "reason": "Reliability",
+          "geometricDifferences": "Increased topbody exit areas",
+          "description": "Enlarged exit from the overall topbody which is more efficient than opening louvres or creating larger louvres to raise the overall cooling capacity.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Reprofiled front wing flap.",
+          "description": "The reprofiled front wing drops the local load to allow an appropriate car balance to be achieved for this circuit.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        8
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        9
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MoneyGram Haas F1 Team",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        11
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS RACING",
+      "pages": [
+        12
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "Stake F1 Team KICK Sauber",
+      "pages": [
+        13
+      ],
+      "noUpdates": true,
+      "updates": []
+    }
+  ]
+}

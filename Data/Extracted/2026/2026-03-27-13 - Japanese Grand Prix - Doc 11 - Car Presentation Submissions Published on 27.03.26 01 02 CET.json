@@ -1,0 +1,283 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2026-03-27-13 - Japanese Grand Prix - Doc 11 - Car Presentation Submissions Published on 27.03.26 01 02 CET.pdf",
+    "path": "Data/UpdateData/2026/2026-03-27-13 - Japanese Grand Prix - Doc 11 - Car Presentation Submissions Published on 27.03.26 01 02 CET.pdf"
+  },
+  "season": 2026,
+  "event": "2026 JAPANESE GRAND PRIX",
+  "eventDates": "27 - 29 March 2026",
+  "documentNumber": 11,
+  "publishedDate": "2026-03-27",
+  "publishedTime": "08:58",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Mastercard F1 Team",
+      "pages": [
+        2
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        3
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Oracle Red Bull Racing",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Sidepod Inlet",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Revised inlet and therefore surrounding to meet chassis and floor.",
+          "description": "To ingest higher pressure air to the sidepod inlet from upstream, the profile has been revised based upon simulation and initial running results yielding improved efficiency",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Coke/Engine Cover",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Surfaces adapted to meet the new sidepod inlet geometry",
+          "description": "As a consequence of the inlet changes, the sidepods have been revised to suit and offer an efficiency improvement for cooling and downstream surfaces.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Floor",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Upper surface revised to meet new sidepod",
+          "description": "Consequential changes to meet new sidepod geometry and extending forward to the chassis, benefitting from the efficiency to offer more load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 4,
+          "component": "Rear Corner",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Revised inlet and exit geometries",
+          "description": "Given the braking energy demands of Suzuka, minor changes have been made to the rear wheel bodywork to suit the brake material requirements.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "Scuderia Ferrari HP",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Reduced front brake duct inboard exit area",
+          "description": "The Suzuka Circuit braking duty allows us to introduce a smaller front brake duct geometry, trading off brake cooling for external aerodynamic performance benefits",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised front floor stay fairing profile",
+          "description": "Minor geometrical update and not specific to this event, the reprofiling of the front floor stay fairing improves local flow features and returns floor performance gains",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS F1",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Suspension",
+          "reason": "Performance – Structural Improvement",
+          "geometricDifferences": "Compared to the launch car, a revised set of suspension claddings are available to package efficiently around the updated suspension structures.",
+          "description": "The incidence and profiles of the external claddings have been optimised to work effectively with the new internal suspension structures to ensure that the impact on the downstream flow field is mitigated.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Structural Improvement"
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        11,
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The chord of the 3rd front wing profile is shorter in conjunction with a reduced length strake.",
+          "description": "In conjunction with the front wing endplate change the modifications improve the load distribution at the outboard end of the wing.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Front Wing Endplate",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The edge of the outboard footplate is raised.",
+          "description": "In conjunction with the front wing change the modifications improve the load distribution at the outboard end of the wing.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The floor leading edge devices have been revised.",
+          "description": "The new floor leading edge devices modify the spanwise generation of load across the width of the floor to improve performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "TGR HAAS F1 TEAM",
+      "pages": [
+        13,
+        14
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "The FW SM actuation system was simplified allowing smaller exposed geometries",
+          "description": "The FW SM linkage was simplified, enabling a reduced external envelope. The smaller linkages decrease blockage and consequently improve the airflow directed towards the rear of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "audi",
+      "teamLabel": "Audi",
+      "teamNameAsPrinted": "Audi Revolut F1 Team",
+      "pages": [
+        15
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        16,
+        17
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Front deflector redesigned",
+          "description": "The front deflector has been redesigned to improve the management of the local flowfield, ensuring a consistent delivery of performance throughout the entire operating range.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "SM pod fairing and reprofiled elements",
+          "description": "Local adjustments have been made to the rear wing to extract more performance out of it, both in Cornering and in Straight mode.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Rear Wing Endplate",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Re-designed of the lower part of the Rear Wing Endplate",
+          "description": "The end plate has been redesigned to improve the flow conditioning at the rear of the car while also generating local load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "cadillac",
+      "teamLabel": "Cadillac",
+      "teamNameAsPrinted": "Cadillac",
+      "pages": [
+        18,
+        19
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Diffuser Fence",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Lower edge detail change on diffuser fence",
+          "description": "The diffuser fence has been redesigned with a lower profile to enhance overall ride height behaviour and improve aerodynamic performance across the operating envelope.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Diffuser",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Updated central diffuser trailing edge profile",
+          "description": "The trailing edge profile of the diffuser has been revised and optimized to enhance overall performance and increase overall rear aerodynamic load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 """Tools the ReAct agent can call.
 
-The FIA PDFs in Data/UpdateData are always available. Web search is optional and off by
-default (`get_tools(web_search_enabled=...)`): with it off, the answer can only come from the PDFs.
+The data source is chosen per run: the FIA PDFs in Data/UpdateData ("pdf", the default) or the
+JSON extracted from them in Data/Extracted ("json", see json_tools.py). Web search is optional and
+off by default: with it off, the answer can only come from the FIA documents.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ import html
 import io
 import re
 import time
+from typing import Literal
 from functools import lru_cache
 from pathlib import Path
 
@@ -19,6 +21,8 @@ from langchain_core.tools import tool
 from pypdf import PdfReader
 
 from .config import DATA_DIR, REPO_ROOT
+
+DataSource = Literal["pdf", "json"]
 
 SEASONS = (2024, 2025, 2026)
 MAX_PAGE_CHARS = 6000
@@ -100,7 +104,13 @@ def read_document(path: str, page: int | None = None) -> str:
         page: 1-based page number. Omit it first to get an index of the pages (one line each), then read
             the pages you need.
     """
-    return _read_pdf(path, _pages(_resolve(path)), page)
+    # Return the error as text instead of raising: an exception ends the whole run, while a message
+    # lets the model (small local ones often invent file names) call list_documents and retry.
+    try:
+        resolved = _resolve(path)
+    except ValueError as exc:
+        return str(exc)
+    return _read_pdf(path, _pages(resolved), page)
 
 
 @tool(response_format="content_and_artifact")
@@ -182,6 +192,8 @@ def read_web_page(url: str, page: int | None = None) -> str:
     return f"{url}:\n{text}"
 
 
-def get_tools(web_search_enabled: bool) -> list:
-    tools = [list_documents, read_document]
+def get_tools(web_search_enabled: bool, data_source: DataSource = "pdf") -> list:
+    from .json_tools import JSON_TOOLS
+
+    tools = JSON_TOOLS if data_source == "json" else [list_documents, read_document]
     return [*tools, web_search, read_web_page] if web_search_enabled else tools

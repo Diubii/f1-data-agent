@@ -1,0 +1,311 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2024-11-22-16 - Las Vegas Grand Prix - Doc 7 - Car Presentation Submissions Published on 22.11.24 01 06 CET.pdf",
+    "path": "Data/UpdateData/2024/2024-11-22-16 - Las Vegas Grand Prix - Doc 7 - Car Presentation Submissions Published on 22.11.24 01 06 CET.pdf"
+  },
+  "season": 2024,
+  "event": "2024 LAS VEGAS GRAND PRIX",
+  "eventDates": "21 - 23 November 2024",
+  "documentNumber": 7,
+  "publishedDate": "2024-11-21",
+  "publishedTime": "15:50",
+  "teams": [
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "Reduced camber and chord front wing flap elements",
+          "description": "Lower load front wing flap elements with reduced chord length and curvature (camber) to balance the expected rear wing level of the Las Vegas circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        },
+        {
+          "item": 2,
+          "component": "Floor Fences",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Revised forward floor fence leading edge detail of the second fence from the chassis",
+          "description": "By elevating the upper edge of the second (inside to out) forward floor fence, a small vortex can be shed to benefit the floor edge downstream.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "Trailing edge of flap trimmed.",
+          "description": "Trimming the trailing edge of the flap has been done to reduce front wing assembly load and achieve a sensible aero balance when running a low downforce, low drag rear wing suited to Vegas.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "Lower Downforce Front Wing Flap design and trims",
+          "description": "The depowered front wing flap provides the required aero balance range associated to the optimum downforce level anticipated for Las Vegas. Different trims are available, to allow modulation",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        },
+        {
+          "item": 2,
+          "component": "Floor Fences",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Redistribution of fences profiles and camber",
+          "description": "Not event specific, this update features reworked front floor fences targeting an improvement of the losses travelling downstream. The front floor body volume has subsequently reoptimized, together with the floor edge loading and vortex shedding into the diffuser.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Floor Body",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Reshaped front volume / expansion",
+          "description": "Not event specific, this update features reworked front floor fences targeting an improvement of the losses travelling downstream. The front floor body volume has subsequently reoptimized, together with the floor edge loading and vortex shedding into the diffuser.",
+          "mergedFrom": {
+            "description": 2
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 4,
+          "component": "Floor Edge",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Reshaped floor edge",
+          "description": "Not event specific, this update features reworked front floor fences targeting an improvement of the losses travelling downstream. The front floor body volume has subsequently reoptimized, together with the floor edge loading and vortex shedding into the diffuser.",
+          "mergedFrom": {
+            "description": 2
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "New Front Wing Flap",
+          "description": "The Front Wing Flap has been redesigned to extend the available aerobalance range, which could be a requirement given the specific circuit layout.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        10,
+        11
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "A new front wing flap with less incidence and a reduction in mid-span chord.",
+          "description": "The flap is less loaded than the other version hence reducing overall wing load to balance the car with reduced rear wing levels.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        12,
+        13
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Optimisation of the front corner surface",
+          "description": "Update on the front drum fence surface offering a better local flow conditioning, a better interaction with front suspension and overall a better build quality.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "Williams Racing",
+      "pages": [
+        14
+      ],
+      "noUpdates": true,
+      "updates": [],
+      "manualEntry": "Page 14 is an image reading 'No updates submitted for this event.'"
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App RB",
+      "pages": [
+        15,
+        16
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Coke/Engine Cover",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "The ramp down behind the sidepods has been lowered.",
+          "description": "Lowering the top deck of the bodywork improves the high-energy flow brought to the rear of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Rear Suspension",
+          "reason": "Other - Local flow alignment",
+          "geometricDifferences": "Suspension leg orientations have been modified.",
+          "description": "Suspension profiles have been realigned to the flow direction of the updated engine cover.",
+          "reasonCategory": "Other",
+          "reasonDetail": "Local flow alignment"
+        },
+        {
+          "item": 3,
+          "component": "Rear Corner",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The geometry of the winglets on the rear corner has been updated.",
+          "description": "Winglet profiles are modified to improve flow attachment and increase generated load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 4,
+          "component": "Mirror",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "A modification to the housing of the mirrors run at Monza.",
+          "description": "The circuit requires a low-downforce configuration, so the Monza mirrors make a re-appearance with a further housing modification to clean up the flow.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "Stake F1 Team KICK Sauber",
+      "pages": [
+        17,
+        18
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The main body of the floor has changed completely compared to its predecessor.",
+          "description": "The updated floor in its entirety aims to improve the flow characteristics under the floor by rearranging vortices and maintaining losses under control.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Floor Fences",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Together with the floor body the fences were redesigned.",
+          "description": "The updated floor in its entirety aims to improve the flow characteristics under the floor by rearranging vortices and maintaining losses under control.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Floor Edge",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised floor edge design as part of the new floor concept.",
+          "description": "The updated floor in its entirety aims to improve the flow characteristics under the floor by rearranging vortices and maintaining losses under control.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 4,
+          "component": "Diffuser",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Diffuser top and sidewalls were updated as part of the new floor concept.",
+          "description": "The updated floor in its entirety aims to improve the flow characteristics under the floor by rearranging vortices and maintaining losses under control.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        19,
+        20
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Rear floor expansion shape modification",
+          "description": "This geometry aims to improve the underbody flow expansion with the car close to the ground, extracting more performance in these conditions.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    }
+  ]
+}

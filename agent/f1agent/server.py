@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable
-from typing import Any, TypeVar
+from typing import Any, Literal, TypeVar
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -31,6 +31,7 @@ class RunBody(BaseModel):
     query: str
     modelId: str
     webSearch: bool = False
+    dataSource: Literal["pdf", "json"] = "pdf"
 
 
 class EvaluateBody(BaseModel):
@@ -89,7 +90,7 @@ async def run(body: RunBody, request: Request) -> dict:
         llm = build_llm(cfg)
     except ModelUnavailable as exc:
         raise HTTPException(503, str(exc)) from exc
-    return await _until_done(run_agent(llm, body.query, body.webSearch), request, cfg.label)
+    return await _until_done(run_agent(llm, body.query, body.webSearch, body.dataSource), request, cfg.label)
 
 
 @app.post("/evaluate")

@@ -1,0 +1,163 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2026-11-06-18 - São Paulo Grand Prix - Doc 12 - Car Presentation Submissions Published on 06.11.26 15 32 CET.pdf",
+    "path": "Data/UpdateData/2026/2026-11-06-18 - São Paulo Grand Prix - Doc 12 - Car Presentation Submissions Published on 06.11.26 15 32 CET.pdf"
+  },
+  "season": 2026,
+  "event": "2026 SÃO PAULO GRAND PRIX",
+  "eventDates": "06 - 08 November 2026",
+  "documentNumber": 12,
+  "publishedDate": "2026-11-06",
+  "publishedTime": "10:05",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Mastercard F1 Team",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "New Front Wing",
+          "description": "A completely new front wing design, aimed at improved flow conditioning towards the floor and bodywork resulting in improved aerodynamic performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "New Rear Wing Assembly",
+          "description": "A new rear wing assembly has been designed for this event, aiming to increase aerodynamic load efficiently in all conditions.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Beam Wing",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "New Beam Wing",
+          "description": "In conjunction with the aforementioned rear wing, a new beam wing has been designed for improved interaction and flow conditioning.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 4,
+          "component": "Floor Furniture",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Updated Floor Furniture",
+          "description": "A small modification to the floor furniture, resulting in better flow conditioning and resultant improvement of aerodynamic performance of the floor.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        4
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Oracle Red Bull Racing",
+      "pages": [
+        5
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        6
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "Williams",
+      "pages": [
+        7
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        8
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        9
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "TGR HAAS F1 TEAM",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "audi",
+      "teamLabel": "Audi",
+      "teamNameAsPrinted": "Audi Revolut F1 Team",
+      "pages": [
+        11
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        12
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "cadillac",
+      "teamLabel": "Cadillac",
+      "teamNameAsPrinted": "Cadillac",
+      "pages": [
+        13
+      ],
+      "noUpdates": true,
+      "updates": []
+    }
+  ]
+}

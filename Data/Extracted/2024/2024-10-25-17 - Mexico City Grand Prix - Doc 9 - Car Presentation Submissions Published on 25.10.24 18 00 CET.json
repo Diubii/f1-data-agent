@@ -1,0 +1,233 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2024-10-25-17 - Mexico City Grand Prix - Doc 9 - Car Presentation Submissions Published on 25.10.24 18 00 CET.pdf",
+    "path": "Data/UpdateData/2024/2024-10-25-17 - Mexico City Grand Prix - Doc 9 - Car Presentation Submissions Published on 25.10.24 18 00 CET.pdf"
+  },
+  "season": 2024,
+  "event": "2024 MEXICO CITY GRAND PRIX",
+  "eventDates": "25 - 27 October 2024",
+  "documentNumber": 9,
+  "publishedDate": "2024-10-25",
+  "publishedTime": "09:50",
+  "teams": [
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Enlarged volume of the central topbody.",
+          "description": "Given the ambient conditions unique to this circuit, RBR need a larger PU cooling exit and have chosen to alter the central part of the topbody to achieve the anticipated capacity.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 2,
+          "component": "Front Corner",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Enlarged volume of the exit duct",
+          "description": "Again, to cope with the brake energies and ambient conditions, a larger exit duct has been prepared to enhance the cooling capacity.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        4
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI",
+      "pages": [
+        5,
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Cooling Louvres",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Additional bodywork exit louvres",
+          "description": "Specific to the requirements of the Mexico City circuit, these new bodywork exit louvres are extending the top end of the engine cooling capacity, at the expense of car efficiency",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        7,
+        8
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "High Cooling Sidepod and Engine Cover",
+          "description": "To provide sufficient power unit cooling in the particular ambient conditions observed in Mexico, the sidepod and engine cover have been revised to increase air flow through the cooling ducts.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 2,
+          "component": "Cooling Louvres",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "High Cooling Louvres",
+          "description": "As part of the high cooling sidepod design, the cooling louvre area has been increased, enabling the increase in air flow required.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 3,
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Revised Floor",
+          "description": "The floor design has been heavily revised, with geometric changes in all areas, resulting in an increase of aerodynamic load across all conditions.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        9
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "Williams Racing",
+      "pages": [
+        11,
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Beam Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Optional trailing edge trim is available for the RLW. This is simply a reduction in chord length",
+          "description": "The trimmed chord increases the efficiency of the overall rear wing assembly. Drag and downforce are both reduced but in a way that may be efficient in Mexico.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 2,
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Larger bodywork with larger central exit area.",
+          "description": "To cover the increased PU cooling requirements in Mexico that result from the altitude, a larger bodywork exit is available to increase the air flow through the coolers.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App RB",
+      "pages": [
+        13,
+        14
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Fences",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Modifications to the camber of the floor fences.",
+          "description": "Improves the quality of the vortex formation on the fences, reducing the aerodynamic losses downstream.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Floor Edge",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The floor edge wing profiles have been modified.",
+          "description": "The aerodynamic load generated along the edge of the floor is increased.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Enlarged cooling exit at rear of bodywork.",
+          "description": "Opening up the back of the engine cover reduces the pressure behind the radiators to increase the flow through them, providing additional engine cooling.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 4,
+          "component": "Cooling Louvres",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Optional louvre panel on top deck of bodywork.",
+          "description": "Further reduction in radiator back-pressure possible with additional openings on the top of the sidepods.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "Stake F1 Team KICK Sauber",
+      "pages": [
+        15
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        16
+      ],
+      "noUpdates": true,
+      "updates": []
+    }
+  ]
+}

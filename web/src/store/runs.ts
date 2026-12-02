@@ -1,6 +1,6 @@
 import { createRoot, createEffect } from "solid-js";
 import { createStore, produce } from "solid-js/store";
-import type { AgentStep, EvaluationResponse, LegacyApproach, LoopStats, SourceRef } from "../agent";
+import type { AgentStep, DataSource, EvaluationResponse, LegacyApproach, LoopStats, SourceRef, ToolCall } from "../agent";
 import { METRICS, type MetricValues } from "../metrics/definitions";
 
 /** One agent run: the unit that is saved and exported (STEP 0). */
@@ -17,12 +17,16 @@ export interface RunRecord {
   approach?: LegacyApproach;
   /** Web search was allowed for this run. Missing on runs saved before the toggle existed: read it as false. */
   webSearch?: boolean;
+  /** Data the agent read. Missing on runs saved before the toggle existed: read it as "pdf". */
+  dataSource?: DataSource;
   startedAt: string;
   finishedAt: string | null;
   status: "running" | "ok" | "error";
   reasoning: AgentStep[];
   answer: string | null;
   sources: SourceRef[];
+  /** Tool calls and their outputs. Missing on older runs and for the mock. */
+  toolCalls?: ToolCall[];
   metrics: MetricValues;
   error: string | null;
   /** How the agent loop went (missing on older runs and when the client cannot tell). */

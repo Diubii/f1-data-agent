@@ -1,0 +1,429 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2026-06-05-17 - Monaco Grand Prix - Doc 15 - Car Presentation Submissions Published on 05.06.26 11 00 CET.pdf",
+    "path": "Data/UpdateData/2026/2026-06-05-17 - Monaco Grand Prix - Doc 15 - Car Presentation Submissions Published on 05.06.26 11 00 CET.pdf"
+  },
+  "season": 2026,
+  "event": "2026 MONACO GRAND PRIX",
+  "eventDates": "07 - 09 June 2026",
+  "documentNumber": 15,
+  "publishedDate": "2026-06-05",
+  "publishedTime": "10:55",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Mastercard F1 Team",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Larger Engine Cover",
+          "description": "Given the specific cooling requirements of this track, a larger engine cover has been brought to the event to increase overall cooling capacity while maintaining high aerodynamic efficiency.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 2,
+          "component": "Front Suspension",
+          "reason": "Reliability",
+          "geometricDifferences": "Monaco Front Suspension",
+          "description": "To deal with the unique corner radii encountered at his track, revised front suspension fairings allowing for increased clearance to the wheel at high steer angles have been brought to this event.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        },
+        {
+          "item": 3,
+          "component": "Beam Wing",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Revised Beam Wing",
+          "description": "A small revision to the beam wing, improving overall flow conditioning and increasing aerodynamic efficiency in conjunction with the rear wing.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 4,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Rear Wing Winglet Cascade",
+          "description": "The removal of the straight mode actuator and circuit characteristic incentivises the addition of local devices to generate additional aerodynamic load.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 5,
+          "component": "Rear Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Revised Corner",
+          "description": "Modification to the rear suspension fairings as well as rear corner furniture aimed at improved aerodynamic flow conditioning around the rear corner and diffuser.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 6,
+          "component": "Diffuser",
+          "reason": "Reliability",
+          "geometricDifferences": "Floor Stay",
+          "description": "Addition of a floor stay attached to the diffuser to improve robustness and deflection to maintain aerodynamic performance throughout the speed range.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Small winglets added within rear wing SM fairing volume",
+          "description": "These winglets generate local downforce and drag. The lack of SM mechanism, and the low drag sensitivity of Monaco. make these elements attractive.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Oracle Red Bull Racing",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Reliability",
+          "geometricDifferences": "Enlarged front wheel bodywork brake cooling exit duct",
+          "description": "The low air speed nature of the Monaco circuit demands a larger exit duct for the front brake material and caliper cooling.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        },
+        {
+          "item": 2,
+          "component": "Front corner",
+          "reason": "Reliability",
+          "geometricDifferences": "Suspension member fairing and the front wheel bodywork trims for steering lock",
+          "description": "The suspension fairings and the inner face of the front wheel bodywork have been trimmed to allow greater angles than the minimum requirement of the regulations for the unique nature of the Monaco circuit.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        },
+        {
+          "item": 3,
+          "component": "Engine Cover",
+          "reason": "Reliability",
+          "geometricDifferences": "Engine cover and sidepod exits for cooling",
+          "description": "As is needed for the brakes, the speed profile of the Monaco track implies engine cover and sidepod cooling exits need to be opened for Power Unit and Gearbox.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        },
+        {
+          "item": 4,
+          "component": "Rear wing",
+          "reason": "Performance – Local load",
+          "geometricDifferences": "Third element extension and SM fairing extension",
+          "description": "The rear wing has a central extension and the SM mechanism fairing also has an extension both adding beneficial local load to the rear wing, in the absence of Straight Mode operation.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local load"
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Suspension",
+          "reason": "Circuit specific",
+          "geometricDifferences": "Modification to front trackrod / suspension legs and fairings",
+          "description": "Monaco specific front suspension modifications to allow for greater single wheel angle that are necessary on this peculiar circuit layout",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": null
+        },
+        {
+          "item": 2,
+          "component": "Floor Body",
+          "reason": "Circuit specific – Drag range",
+          "geometricDifferences": "Additional gurney on front floor board second element trailing edge",
+          "description": "Taking the opportunity of the extreme characteristics of Monaco in terms of aerodynamic efficiency requirements and add minor aero load generating devices on the floor board and diffuser winglet",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag range"
+        },
+        {
+          "item": 3,
+          "component": "Diffuser",
+          "reason": "Circuit specific – Drag range",
+          "geometricDifferences": "Additional stay on last element of the diffuser winglet",
+          "description": "Taking the opportunity of the extreme characteristics of Monaco in terms of aerodynamic efficiency requirements and add minor aero load generating devices on the floor board and diffuser winglet",
+          "mergedFrom": {
+            "description": 2
+          },
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag range"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "Williams",
+      "pages": [
+        10,
+        11
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Suspension",
+          "reason": "Performance - Mechanical Setup",
+          "geometricDifferences": "A revised front suspension geometry with updated cladding surfaces to suit",
+          "description": "To suit the demands of the unique Monaco circuit a new front suspension geometry is available.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Mechanical Setup"
+        },
+        {
+          "item": 2,
+          "component": "Exhaust Tailpipe",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "An updated exhaust tailpipe installation",
+          "description": "Continuing the positive development path from the previous two GPs a further step on the exhaust system is available this weekend, which offers an additional loading opportunity at the rear of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        12,
+        13
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Suspension",
+          "reason": "Circuit Specific - Mechanical Setup",
+          "geometricDifferences": "Clearance modifications on suspension legs",
+          "description": "The tight corners of Monaco require increased steering range compared to other circuits. These modifications to the suspension allow for additional steer travel whilst minimising any detrimental effect on the aerodynamics.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Mechanical Setup"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "New flap, and new winglet on SM Pod",
+          "description": "Both the new flap & the central winglet generate additional downforce compared to the previous specification, particularly suited for the high- downforce nature of Monaco.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        14,
+        15
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Suspension",
+          "reason": "Performance - Mechanical Setup",
+          "geometricDifferences": "Revised trackrod OB position.",
+          "description": "This is the typical front suspension adjustment for this circuit to achieve the required steering range for the prevalent corner characteristics.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Mechanical Setup"
+        },
+        {
+          "item": 2,
+          "component": "Cooling Louvres",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Additional bodywork louvres.",
+          "description": "Additional bodywork louvres may be added to increase the exit area of the bodywork to provide the cooling level required at this event.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 3,
+          "component": "Exhaust Tailpipe Bracket",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Updated and repositioned exhaust tailpipe bracket.",
+          "description": "The updated exhaust tailpipe bracket is used to generate additional local load on the surfaces at the rear of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "HAAS",
+      "pages": [
+        16,
+        17
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Suspension",
+          "reason": "Performance - Mechanical Setup",
+          "geometricDifferences": "Front Trackrod position",
+          "description": "A slight modification to the front trackrod geometry was required in order to comply with the specific steering angle demands imposed by the characteristics of this circuit.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Mechanical Setup"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "SM Fairing geometry change",
+          "description": "A minor revision to the RW SM fairing aimed at inducing localized upwash, providing a small but beneficial contribution to meeting the circuit’s high downforce demands.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Rear Impact Structure",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Additional device on RIS top surface",
+          "description": "An additional aerodynamic device was installed downstream of the exhaust tailpipe, with the primary objective of encouraging local upwash and consequently enhancing the generation of localized downforce in that region.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "audi",
+      "teamLabel": "Audi",
+      "teamNameAsPrinted": "Audi Revolut F1 Team",
+      "pages": [
+        18,
+        19
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Local Load",
+          "geometricDifferences": "SM actuators removed",
+          "description": "This design change aims to reduce any unnecessary blockage on the front wing.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Mirror",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Updated mirror design",
+          "description": "Rear view mirror design adapts air flow local to the front of the sidepod and cooling inlets, giving a minor efficiency improvement.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Engine Cover",
+          "reason": "Performance - Cooling Range",
+          "geometricDifferences": "Redesigned roll hoop and engine cover",
+          "description": "For this event a new roll hoop and engine cover design are introduced to efficiently increase our cooling options.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 4,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Local Load",
+          "geometricDifferences": "SM actuator removed",
+          "description": "This design change aims to reduce any unnecessary blockage on the rear wing.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        20,
+        21
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Addition of winglets",
+          "description": "As part of our ongoing in-season rear wing development programme, flap winglets are introduced at this event to further enhance aerodynamic performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "cadillac",
+      "teamLabel": "Cadillac",
+      "teamNameAsPrinted": "Cadillac",
+      "pages": [
+        22,
+        23
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Updated wing section profiles and end plate geometry",
+          "description": "Updated Rear Wing and End Plate surfaces to generate more aerodynamic load at the rear of the car whilst also improving sensitivity to changes in car attitude",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Exhaust Tailpipe",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Revised exhaust tailpipe and bracket geometry",
+          "description": "Changes to the exhaust tailpipe and bracket geometry to increase local aerodynamic load and consequently improve the load characteristics at the rear of the car",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    }
+  ]
+}

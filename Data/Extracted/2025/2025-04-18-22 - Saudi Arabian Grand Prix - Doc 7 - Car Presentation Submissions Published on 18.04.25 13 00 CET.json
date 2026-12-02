@@ -1,0 +1,294 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-04-18-22 - Saudi Arabian Grand Prix - Doc 7 - Car Presentation Submissions Published on 18.04.25 13 00 CET.pdf",
+    "path": "Data/UpdateData/2025/2025-04-18-22 - Saudi Arabian Grand Prix - Doc 7 - Car Presentation Submissions Published on 18.04.25 13 00 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 SAUDI ARABIAN GRAND PRIX",
+  "eventDates": "18 - 20 April 2025",
+  "documentNumber": 7,
+  "publishedDate": "2025-04-18",
+  "publishedTime": "13:49",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Diffuser",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Reshaped Diffuser",
+          "description": "The diffuser has been reshaped to improve overall flow conditioning in this area, with the aim of gaining aerodynamic performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Rear Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "New Rear Brake Duct Winglet arrangement",
+          "description": "The revised Rear Brake Duct Winglet arrangement results in an improvement in local flowfield around the rear corner translating to an increase in aerodynamic efficiency.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Performance - Drag reduction",
+          "geometricDifferences": "Decambered / shorter chord top rear wing flap element",
+          "description": "Adapting to the peculiarities of the Jeddah circuit aerodynamic efficiency requirements, this option is adding granularity in the available downforce level options on the baseline rear wing",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag reduction"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Performance – Drag reduction",
+          "geometricDifferences": "Offloaded top rear wing",
+          "description": "This top wing and lower beam wing options are carried-over components from last year’s low/medium downforce events, and provide a larger step compared to the flap described above. The lower beam wing can be combined with different top wing assemblies",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag reduction"
+        },
+        {
+          "item": 3,
+          "component": "Beam Wing",
+          "reason": "Performance - Drag reduction",
+          "geometricDifferences": "Offloaded single element lower beam wing",
+          "description": "This top wing and lower beam wing options are carried-over components from last year’s low/medium downforce events, and provide a larger step compared to the flap described above. The lower beam wing can be combined with different top wing assemblies",
+          "mergedFrom": {
+            "description": 2
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag reduction"
+        }
+      ]
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Coke/Engine Cover",
+          "reason": "Reliability",
+          "geometricDifferences": "Enlarged central exit.",
+          "description": "Demands of circuit in Jeddah with the forecast ambient temperatures require the use of a larger topbody to reject the heat needed for cooling",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        },
+        {
+          "item": 2,
+          "component": "Beam Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Reduced chord and camber lower or beam wing",
+          "description": "A step to reduce the downforce at a given speed to observe the lift/drag requirements for this circuit.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        8
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        9,
+        10
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Less aggressive rear wing flap to fit an existing assembly.",
+          "description": "Part of standard development to provide a wing with less load and hence drag to suit the characteristics of this circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        11
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        12,
+        13
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Decambered Rear Wing assemblies",
+          "description": "Two carry-over Rear Wings from VF24 will be available on track. Both with reduced drag and load level, achieved by raising and decambering the profiles.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 2,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "With the lower drag levels a relaxed FW Flap profile is required.",
+          "description": "In order to achieve a correct balance level with the introduction of above-mentioned less loaded Rear Wings a less powerful FW Flap is available as well.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        14,
+        15
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "The chord length of the front wing flap has been reduced.",
+          "description": "Shortening the chord of the flap results in less load being generated by the front wing at a given flap angle, allowing the car to be balanced for the lower rear wing levels expected at this circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Reduced camber & incidence wing elements.",
+          "description": "An efficient reduction in drag & downforce is achieved by de-cambering the upper wing and raising the leading edge, making it a good option for this circuit to achieve the optimum lap time.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 3,
+          "component": "Beam Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Reduced chord & incidence lower element.",
+          "description": "Further efficient drag reduction is achieved by reducing the load generated by the lower element of the beam wing.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "Atlassian Williams Racing",
+      "pages": [
+        16
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "Stake F1 Team KICK Sauber",
+      "pages": [
+        17,
+        18
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "Low balance front wing flap design",
+          "description": "The smaller front wing flap reduces the load generated by the front wing to ensure that we can rebalance the low-drag rear wing introduced for this circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        },
+        {
+          "item": 2,
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Changes to central floor geometry",
+          "description": "This change is aiming to improve flow characteristics around the rear floor, for efficient downforce gain.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Beam Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Newly designed beam wing and rear wing endplate.",
+          "description": "Combined change of beam wing and rear wing endplate geometry to increase overall efficiency at lower downforce levels.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 4,
+          "component": "Rear Wing Endplate",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Newly designed beam wing and rear wing endplate.",
+          "description": "Combined change of beam wing and rear wing endplate geometry to increase overall efficiency at lower downforce levels.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 5,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Low drag rear wing assembly",
+          "description": "This updated low drag RW assembly reduces load efficiently. We can combine the main plane with several flaps to tune load and drag.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    }
+  ]
+}

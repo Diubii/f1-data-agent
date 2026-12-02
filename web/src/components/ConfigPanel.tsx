@@ -1,9 +1,18 @@
 import { For, Match, Show, Switch } from "solid-js";
 import { Select } from "@kobalte/core/select";
+import { RadioGroup } from "@kobalte/core/radio-group";
 import { Switch as Toggle } from "@kobalte/core/switch";
-import type { ModelInfo } from "../agent";
+import type { DataSource, ModelInfo } from "../agent";
 import { PRESET_QUERIES } from "../data/queries";
-import { evaluate, setEvaluate, setWebSearch, webSearch } from "../lib/settings";
+import {
+  DATA_SOURCE_LABELS,
+  dataSource,
+  evaluate,
+  setDataSource,
+  setEvaluate,
+  setWebSearch,
+  webSearch,
+} from "../lib/settings";
 import { Check, ChevronDown, Play, Stop } from "./icons";
 import { LocationBadge } from "./LocationBadge";
 
@@ -57,6 +66,30 @@ export function ConfigPanel(props: Props) {
             )}
           </Match>
         </Switch>
+
+        <RadioGroup
+          class="flex flex-col gap-2"
+          value={dataSource()}
+          onChange={(v) => setDataSource(v as DataSource)}
+          disabled={props.busy || props.model?.location === "simulated"}
+        >
+          <RadioGroup.Label class="label">Data source</RadioGroup.Label>
+          <div class="grid grid-cols-2 border border-muted">
+            <For each={Object.entries(DATA_SOURCE_LABELS)}>
+              {([value, label]) => (
+                <RadioGroup.Item value={value} class="relative">
+                  <RadioGroup.ItemInput class="peer" />
+                  <RadioGroup.ItemLabel class="flex h-10 cursor-pointer items-center justify-center px-2 text-sm font-semibold text-ink-2 transition-colors duration-(--dur-micro) peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-3 peer-focus-visible:outline-(--color-focus) hover:bg-paper-3 data-checked:bg-ink data-checked:text-paper data-disabled:cursor-not-allowed data-disabled:opacity-55">
+                    {label}
+                  </RadioGroup.ItemLabel>
+                </RadioGroup.Item>
+              )}
+            </For>
+          </div>
+          <RadioGroup.Description class="text-sm text-muted">
+            PDF: the agent reads the FIA pages as text. Extracted JSON: it queries the tables extracted from the same PDFs, with counts already computed.
+          </RadioGroup.Description>
+        </RadioGroup>
 
         <ToggleRow
           label="Web search"

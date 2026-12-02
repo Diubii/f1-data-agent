@@ -4,6 +4,7 @@ import type { AgentStepKind, ModelInfo } from "../agent";
 import { METRIC_GROUPS, formatMetric, metricById, metricsInGroup, type MetricId } from "../metrics/definitions";
 import type { RunRecord } from "../store/runs";
 import { ChevronRight } from "./icons";
+import { Markdown } from "./Markdown";
 
 const STEP_LABEL: Record<AgentStepKind, string> = {
   thought: "Thought",
@@ -46,6 +47,9 @@ export function RunEntry(props: Props) {
             </Show>
             <Show when={r().webSearch}>
               <span>web search on</span>
+            </Show>
+            <Show when={r().dataSource === "json"}>
+              <span>extracted JSON</span>
             </Show>
             <span>{r().queryId ?? "free query"}</span>
             <time dateTime={r().startedAt}>{time.format(new Date(r().startedAt))}</time>
@@ -94,7 +98,7 @@ export function RunEntry(props: Props) {
                           <span class="text-sm text-muted">
                             {STEP_LABEL[step.kind]}: {step.title}
                           </span>
-                          <Show when={step.kind === "query"} fallback={<p class="text-ink-2">{step.content}</p>}>
+                          <Show when={step.kind === "query"} fallback={<Markdown text={step.content} class="text-ink-2" />}>
                             <pre class="overflow-x-auto border-l-2 border-rule bg-paper-2 px-3 py-2 text-sm leading-relaxed text-ink">
                               <code>{step.content}</code>
                             </pre>
@@ -109,13 +113,17 @@ export function RunEntry(props: Props) {
 
             <section class="flex flex-col gap-2" aria-label="Answer">
               <span class="text-sm text-muted">Answer</span>
-              <p class="max-w-[72ch] text-base leading-relaxed text-ink">{r().answer}</p>
+              <Markdown text={r().answer ?? ""} class="max-w-[72ch] text-base leading-relaxed text-ink" />
             </section>
 
             <Show when={r().sources.length > 0}>
-              <section class="flex flex-col gap-1" aria-label="Sources">
-                <span class="text-sm text-muted">Sources</span>
-                <ul class="flex flex-col gap-0.5 text-sm text-ink-2">
+              <Collapsible class="border-y border-rule" aria-label="Sources">
+                <Collapsible.Trigger class="flex w-full cursor-pointer items-center gap-2 py-2.5 text-left text-sm font-semibold text-ink-2 outline-offset-[-2px] hover:text-ink">
+                  <ChevronRight class="chevron shrink-0" />
+                  Sources, {r().sources.length}
+                </Collapsible.Trigger>
+                <Collapsible.Content>
+                  <ul class="flex flex-col gap-0.5 pb-4 pl-6 text-sm text-ink-2">
                   <For each={r().sources}>
                     {(s) => (
                       <li>
@@ -140,7 +148,37 @@ export function RunEntry(props: Props) {
                     )}
                   </For>
                 </ul>
-              </section>
+              </Collapsible.Content>
+              </Collapsible>
+            </Show>
+
+            <Show when={r().toolCalls?.length}>
+              <Collapsible
+                class={`border-rule ${r().sources.length > 0 ? "-mt-4 border-b" : "border-y"}`}
+                aria-label="Tool output"
+              >
+                <Collapsible.Trigger class="flex w-full cursor-pointer items-center gap-2 py-2.5 text-left text-sm font-semibold text-ink-2 outline-offset-[-2px] hover:text-ink">
+                  <ChevronRight class="chevron shrink-0" />
+                  Tool output, {r().toolCalls?.length} calls
+                </Collapsible.Trigger>
+                <Collapsible.Content>
+                  <ol class="flex flex-col gap-4 pb-4 pl-6">
+                    <For each={r().toolCalls}>
+                      {(call) => (
+                        <li class="flex min-w-0 flex-col gap-1">
+                          <span class="text-sm text-ink-2">
+                            <code class="font-semibold text-ink">{call.name}</code>{" "}
+                            <code class="break-all text-muted">{JSON.stringify(call.args)}</code>
+                          </span>
+                          <pre class="max-h-80 overflow-auto border-l-2 border-rule bg-paper-2 px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-ink">
+                            {call.output}
+                          </pre>
+                        </li>
+                      )}
+                    </For>
+                  </ol>
+                </Collapsible.Content>
+              </Collapsible>
             </Show>
 
             <Evaluation

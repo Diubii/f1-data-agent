@@ -1,0 +1,311 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2024-04-05-15 - Japanese Grand Prix - Car Presentation Submissions Published on 05.04.24 02 00 CET.pdf",
+    "path": "Data/UpdateData/2024/2024-04-05-15 - Japanese Grand Prix - Car Presentation Submissions Published on 05.04.24 02 00 CET.pdf"
+  },
+  "season": 2024,
+  "event": "2024 JAPANESE GRAND PRIX",
+  "eventDates": "05 - 07 April 2024",
+  "documentNumber": 12,
+  "publishedDate": "2024-04-05",
+  "publishedTime": "08:47",
+  "teams": [
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "ORACLE RED BULL RACING",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Sidepod Inlet",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Redistributed inlet areas for the sidepod mounted primary heat exchangers",
+          "description": "seeking the most effcient locations in terms of pressure inlet for the area, we then need less exit area which is beneficial downstream.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "further optimsation of the floor surface incurring no mechanical changes above the floor",
+          "description": "with better understanding of the pressure distribution, subtle surface changes have exploited the flow characteristics to extract more load locally whilst maintianing flow stability",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Floor Edge",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Increased camber and plan view area.",
+          "description": "given knowledge of the flow and pressure feeding the floor edge wing, more camber has been applied to generate more local load whilst maintaining an adequate level of stability.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 4,
+          "component": "Front Corner",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Smaller inlet and exit ducts for the front brakes with re-optimised locally geometries to accommodate",
+          "description": "The low brake energy demands of Suzuka allow a reduction of inlet and therefore exit ducts which is more efficient than blanking the ducts used at earlier events.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "MERCEDES-AMG PETRONAS F1 TEAM",
+      "pages": [
+        4
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI",
+      "pages": [
+        5,
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Higher Downforce Top Rear Wing and Lower Beam Wing designs",
+          "description": "Anticipating possible rain and low grip conditions, a more loaded top rear wing together with a more loaded lower beam wing, fully carried over designs from 2023, will be part of the downforce selection pool for this event.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 2,
+          "component": "Rear Suspension",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Reprofiled rear top wishbone rearward leg fairing",
+          "description": "Not specific to the Suzuka circuit layout, this minor rear suspension fairing upgrade features a longer chord profile, with local flow conditioning improvements and positive interaction with surrounding components, bringing a small efficiency increase.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "MCLAREN FORMULA 1 TEAM",
+      "pages": [
+        7,
+        8
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Low Cooling Front Brake Duct",
+          "description": "As this circuit features reduced brake cooling requirements, the front brake duct geometry has been modified trading brake cooling massflow for aerodynamic performance.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "ASTON MARTIN ARAMCO FORMULA ONE TEAM",
+      "pages": [
+        9,
+        10
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The main body of the floor has evolved slightly with the fences and floor edge.",
+          "description": "The revised shapes improve the flowfield under the floor increasing the local load generated on the lower surface and hence performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Floor Fences",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The fences are redistributed across the LE of the floor with revised curvature.",
+          "description": "The revised shapes improve the flowfield under the floor increasing the local load generated on the lower surface and hence performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Floor Edge",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The chord of the floor edge wing is reduced compared to the previous version.",
+          "description": "The revised shapes improve the flowfield under the floor increasing the local load generated on the lower surface and hence performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 4,
+          "component": "Diffuser",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The diffuser is a slightly modified shape with revised top surface.",
+          "description": "The changes to the shape modify the expansion in the diffuser to improve flow characteristics and the load generated on the surfaces.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT ALPINE F1 TEAM",
+      "pages": [
+        11,
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Drag reduction",
+          "geometricDifferences": "New shape of all front wing elements and new end plate arrangement.",
+          "description": "More offloaded outboard front wing which gives an efficient drag saving compared to the previous wing.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Drag reduction"
+        },
+        {
+          "item": 2,
+          "component": "Front Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Revised ducting arrangement of the front brake drum.",
+          "description": "Makes better use of the inlet flow in conjunction with the aformentioned new front wing compared to the previous version.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Beam Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Traditional non-biplane rear beam wing.",
+          "description": "Offloads the beam wing and top rear wing to increase load in the floor compared to the previous version.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "WILLIAMS RACING",
+      "pages": [
+        13,
+        14
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing Endplate",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "The rearmost 2 elements are reprofiled and their junction with the endplate is heavily modified.",
+          "description": "The updated geometry changes the control of the front tyre flow structures. This affects the flow field further rearward on the car, improving both the overall downforce of the car and the characteristics of the downforce delivery.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "This rear wing has smaller upper elements.",
+          "description": "These revised wing elements provide an efficient drop in downforce and drag. They work with the new beam wing to directly lower the load generated by the rear wing assembly. This is an optional setup for this weekend.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 3,
+          "component": "Beam Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "The new beam wing has a small area than the previous version.",
+          "description": "These revised beam wing provides an efficient drop in downforce and drag. It works with the new upper wing elements to directly lower the load generated by the rear wing assembly. This is an optional setup for this weekend.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "VISA CASH APP RB FORMULA ONE TEAM",
+      "pages": [
+        15,
+        16
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The profiles of the floor fences and the shape of the underfloor have been updated.",
+          "description": "All of the underfloor changes achieve greater local load from the underfloor whilst maintaining or improving the flow quality downstream.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Floor Edge",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The profile & incidence of the Floor Edge & wing has been modified.",
+          "description": "In combination with the above changes, the Floor Edge Wing has been modified to increase loading of the underfloor.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "STAKE F1 TEAM KICK SAUBER",
+      "pages": [
+        17,
+        18
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Body",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "New design of the floor body and edges, mostly in the front and middle sections",
+          "description": "The new floor, with extended fences and redesigned front and middle parts, improves the airflow and the stability of the car, improving aerodynamic efficiency of the whole package.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        19
+      ],
+      "noUpdates": true,
+      "updates": []
+    }
+  ]
+}

@@ -49,11 +49,23 @@ export interface SourceRef {
   excerpt?: string;
 }
 
+export type DataSource = "pdf" | "json";
+
+/** One tool call of the run, with what the tool returned. */
+export interface ToolCall {
+  name: string;
+  args: Record<string, unknown>;
+  /** The tool's text output, as the model saw it (the backend cuts it at 20,000 characters). */
+  output: string;
+}
+
 export interface AgentRequest {
   query: string;
   modelId: string;
   /** Lets the agent search the web besides the FIA documents. Off by default. */
   webSearch?: boolean;
+  /** Where the agent reads the data: the FIA PDFs (default) or the JSON extracted from them. */
+  dataSource?: DataSource;
   signal?: AbortSignal;
 }
 
@@ -63,6 +75,8 @@ export interface AgentResponse {
   /** Final natural-language answer. */
   answer: string;
   sources: SourceRef[];
+  /** Tool calls behind the answer, with their outputs. Optional: the mock has none. */
+  toolCalls?: ToolCall[];
   /** Tokens reported by the provider. null when the provider does not expose them. */
   usage: { inputTokens: number | null; outputTokens: number | null };
   /** LLM + tool calls performed. Falls back to `reasoning.length` when missing. */

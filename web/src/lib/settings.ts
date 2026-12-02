@@ -1,4 +1,5 @@
 import { createSignal } from "solid-js";
+import type { DataSource } from "../agent";
 
 /**
  * Model, judge and toggles live in the query string (?model=…&judge=…&web=on&eval=off),
@@ -23,7 +24,14 @@ const [evaluate, setEvaluateSignal] = createSignal<boolean>(params.get("eval") !
 
 const [webSearch, setWebSearchSignal] = createSignal<boolean>(params.get("web") === "on");
 
-export { modelId, judgeModelId, webSearch, evaluate };
+const [dataSource, setDataSourceSignal] = createSignal<DataSource>(params.get("source") === "json" ? "json" : "pdf");
+
+export { modelId, judgeModelId, webSearch, evaluate, dataSource };
+
+export function setDataSource(value: DataSource) {
+  setDataSourceSignal(value);
+  writeParam("source", value === "pdf" ? null : value);
+}
 
 export function setWebSearch(value: boolean) {
   setWebSearchSignal(value);
@@ -44,3 +52,8 @@ export function setEvaluate(value: boolean) {
   setEvaluateSignal(value);
   writeParam("eval", value ? null : "off");
 }
+
+export const DATA_SOURCE_LABELS: Record<DataSource, string> = {
+  pdf: "PDF documents",
+  json: "Extracted JSON",
+};

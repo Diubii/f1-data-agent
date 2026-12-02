@@ -13,6 +13,8 @@ from dotenv import load_dotenv
 AGENT_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = AGENT_DIR.parent
 DATA_DIR = REPO_ROOT / "Data" / "UpdateData"
+# JSON written by Scripts/ExtractCarPresentationSubmissions, one file per Grand Prix.
+EXTRACTED_DIR = REPO_ROOT / "Data" / "Extracted"
 
 # One .env at the repo root, shared with the dashboard (Vite reads only VITE_* from it).
 load_dotenv(REPO_ROOT / ".env")
@@ -29,6 +31,7 @@ class ModelConfig:
     location: Location
     model: str
     description: str = ""
+    num_ctx: int | None = None  # Ollama only: context window in tokens; None means DEFAULT_NUM_CTX
 
 
 def load_models() -> list[ModelConfig]:
