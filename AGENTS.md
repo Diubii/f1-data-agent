@@ -241,6 +241,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 # local models: ollama serve, then ollama pull gemma4:e4b
 ```
 
+To start backend and dashboard together, from the repo root: `./dev.sh` on macOS/Linux, `.\dev.ps1` on Windows (PowerShell). Ctrl+C stops both; `AGENT_PORT` changes the backend port.
+
 **Data source** is a selector in the configuration panel: `PDF documents` (default) gives the agent the PDF tools, `Extracted JSON` the JSON tools. The system prompt changes with it; the judge does not. Each run records `dataSource` (missing means `pdf`), so the two can be compared on the same questions and models.
 
 **Web search** is a toggle in the configuration panel, off by default. Off: the agent gets only the PDF tools. On: it also gets `web_search`, the system prompt allows it only for what the PDFs lack, web pages appear in `sources` with their `url`, and the judge accepts web figures only if the answer says so and cites the URL. Each run records `webSearch`, so runs with and without web can be compared.
