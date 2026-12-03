@@ -19,6 +19,7 @@ from .config import FRONTEND_ORIGINS, ModelConfig, load_models
 from .evaluation import evaluate_answer
 from .graph import run_agent
 from .llms import ModelUnavailable, availability, build_llm
+from .tools import all_tool_names, tool_catalogue
 
 app = FastAPI(title="F1 upgrade agent")
 app.add_middleware(CORSMiddleware, allow_origins=FRONTEND_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["*"])
@@ -32,6 +33,8 @@ class RunBody(BaseModel):
     modelId: str
     webSearch: bool = False
     dataSource: Literal["pdf", "json"] = "pdf"
+    # Tools the user switched off in the dashboard; the rest of the run's set stays available.
+    disabledTools: list[str] = []
 
 
 class EvaluateBody(BaseModel):
@@ -83,6 +86,11 @@ async def models() -> list[dict]:
     ]
 
 
+@app.get("/tools")
+async def tools() -> list[dict[str, str]]:
+    return tool_catalogue()
+
+
 @app.post("/run")
 async def run(body: RunBody, request: Request) -> dict:
     cfg = _model(body.modelId)
@@ -90,7 +98,13 @@ async def run(body: RunBody, request: Request) -> dict:
         llm = build_llm(cfg)
     except ModelUnavailable as exc:
         raise HTTPException(503, str(exc)) from exc
-    return await _until_done(run_agent(llm, body.query, body.webSearch, body.dataSource), request, cfg.label)
+    unknown = set(body.disabledTools) - all_tool_names()
+    if unknown:
+        raise HTTPException(422, f"Unknown tools: {', '.join(sorted(unknown))}")
+    disabled = frozenset(body.disabledTools)
+    return await _until_done(
+        run_agent(llm, body.query, body.webSearch, body.dataSource, disabled), request, cfg.label
+    )
 
 
 @app.post("/evaluate")

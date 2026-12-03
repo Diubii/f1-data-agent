@@ -19,6 +19,8 @@ export interface RunRecord {
   webSearch?: boolean;
   /** Data the agent read. Missing on runs saved before the toggle existed: read it as "pdf". */
   dataSource?: DataSource;
+  /** Tools switched off for this run. Missing on older runs: read it as none. */
+  disabledTools?: string[];
   startedAt: string;
   finishedAt: string | null;
   status: "running" | "ok" | "error";

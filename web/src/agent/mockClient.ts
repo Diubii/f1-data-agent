@@ -81,6 +81,9 @@ function buildSteps(req: AgentRequest, deliberate: boolean): AgentStep[] {
 
 export function createMockAgentClient(): AgentClient {
   return {
+    // The mock calls no tools, so there is nothing to switch off.
+    listTools: () => Promise.resolve([]),
+
     async listModels() {
       await wait(250);
       return MODELS.map(({ id, label, provider, description }) => ({

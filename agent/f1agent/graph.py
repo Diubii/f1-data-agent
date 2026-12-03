@@ -36,30 +36,52 @@ with upgrades), state the interpretation you chose before the answer.
 
 NO_WEB_MISSING_RULE = "If the documents are missing or do not contain the answer, say so plainly."
 
-WEB_MISSING_RULE = """Web search is enabled. If the local documents are missing or do not contain \
+# The tool rules are assembled from the tools the run actually has: a tool the user switched off is never
+# named, so the model does not know it exists.
+WEB_SEARCH_RULE = """Web search is enabled. If the local documents are missing or do not contain \
 the answer, you MUST call web_search before answering: the FIA publishes every Car Presentation Submissions \
 document on fia.com, so search for it (e.g. "FIA <Grand Prix> <season> car presentation submissions") and for \
-reliable summaries of it. When a result points to the document itself (a fia.com PDF), open it with \
-read_web_page instead of searching again. Use at most 5 searches: if they find nothing, stop and say the \
-data is unavailable. Prefer fia.com and team sites, cite every web page you use by URL, and say clearly \
-which figures come from the web rather than from the local documents."""
+reliable summaries of it. Use at most 5 searches: if they find nothing, stop and say the data is unavailable. \
+Prefer fia.com and team sites, cite every web page you use by URL, and say clearly which figures come from the \
+web rather than from the local documents."""
+
+READ_WEB_PAGE_RULE = """When a result points to the document itself (a fia.com PDF), open it with \
+read_web_page instead of searching again."""
+
+PDF_RULES = {
+    "list_documents": "Start with list_documents.",
+    "read_document": "Open a document without a page to get its page index, then read only the pages you need "
+    "(each team has its own page).",
+}
+
+JSON_INTRO = "The documents are available as structured data extracted from the FIA PDFs."
+JSON_RULES = {
+    "query_updates": "For any count, ranking or comparison call query_updates with filters (season, team, "
+    "grand_prix, reason_category, component) and use its TOTAL and breakdowns as they are: do not count rows "
+    "yourself.",
+    "list_events": "Use list_events to see which Grand Prix exist.",
+    "read_event": "Use read_event when you need the descriptions of the updates.",
+}
+JSON_OUTRO = "Cite the PDF path and page that each row carries."
 
 
-PDF_TOOLS_RULE = """Start with list_documents. Open a document without a page to get its page index, then \
-read only the pages you need (each team has its own page)."""
-
-JSON_TOOLS_RULE = """The documents are available as structured data extracted from the FIA PDFs. For any \
-count, ranking or comparison call query_updates with filters (season, team, grand_prix, reason_category, \
-component) and use its TOTAL and breakdowns as they are: do not count rows yourself. Use list_events to see \
-which Grand Prix exist, and read_event only when you need the descriptions of the updates. Cite the PDF path \
-and page that each row carries."""
+def _tools_rule(data_source: DataSource, names: set[str]) -> str:
+    if data_source == "json":
+        parts = [JSON_RULES[n] for n in JSON_RULES if n in names]
+        return " ".join([JSON_INTRO, *parts, JSON_OUTRO]) if parts else "No extra tool is available."
+    parts = [PDF_RULES[n] for n in PDF_RULES if n in names]
+    return " ".join(parts) or "No extra tool is available."
 
 
-def system_prompt(web_search: bool, data_source: DataSource = "pdf") -> str:
-    return SYSTEM_PROMPT.format(
-        missing_rule=WEB_MISSING_RULE if web_search else NO_WEB_MISSING_RULE,
-        tools_rule=JSON_TOOLS_RULE if data_source == "json" else PDF_TOOLS_RULE,
-    )
+def _missing_rule(names: set[str]) -> str:
+    if "web_search" not in names:
+        return NO_WEB_MISSING_RULE
+    return WEB_SEARCH_RULE + (" " + READ_WEB_PAGE_RULE if "read_web_page" in names else "")
+
+
+def system_prompt(web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()) -> str:
+    names = {t.name for t in get_tools(web_search, data_source, disabled)}
+    return SYSTEM_PROMPT.format(missing_rule=_missing_rule(names), tools_rule=_tools_rule(data_source, names))
 
 
 # ---------------------------------------------------------------- message helpers
@@ -269,14 +291,25 @@ def _loop_stats(messages: list[BaseMessage]) -> dict[str, Any]:
 # ---------------------------------------------------------------- entry point
 
 
-def build_agent(llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf"):
-    return create_react_agent(llm, get_tools(web_search, data_source), prompt=system_prompt(web_search, data_source))
+def build_agent(
+    llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()
+):
+    return create_react_agent(
+        llm, get_tools(web_search, data_source, disabled), prompt=system_prompt(web_search, data_source, disabled)
+    )
 
 
-async def run_agent(llm: BaseChatModel, question: str, web_search: bool = False, data_source: DataSource = "pdf") -> dict[str, Any]:
+async def run_agent(
+    llm: BaseChatModel,
+    question: str,
+    web_search: bool = False,
+    data_source: DataSource = "pdf",
+    disabled_tools: frozenset[str] = frozenset(),
+) -> dict[str, Any]:
     """Run one question and return the dashboard's AgentResponse shape."""
     config: RunnableConfig = {"recursion_limit": RECURSION_LIMIT}
-    result = await build_agent(llm, web_search, data_source).ainvoke({"messages": [HumanMessage(question)]}, config)
+    agent = build_agent(llm, web_search, data_source, disabled_tools)
+    result = await agent.ainvoke({"messages": [HumanMessage(question)]}, config)
     messages: list[BaseMessage] = result["messages"]
     loop = _loop_stats(messages)
     return {
@@ -288,5 +321,10 @@ async def run_agent(llm: BaseChatModel, question: str, web_search: bool = False,
         "stepCount": loop["llmCalls"] + loop["toolCalls"],
         "loop": loop,
         "contexts": _contexts(messages),
-        "raw": {"webSearch": web_search, "dataSource": data_source, "messages": messages_to_dict(messages)},
+        "raw": {
+            "webSearch": web_search,
+            "dataSource": data_source,
+            "disabledTools": sorted(disabled_tools),
+            "messages": messages_to_dict(messages),
+        },
     }

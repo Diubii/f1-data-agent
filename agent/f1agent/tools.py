@@ -36,10 +36,10 @@ def _rel(path: Path) -> str:
 
 
 def _resolve(path: str) -> Path:
-    """Accept a repo-relative path from list_documents and refuse anything outside Data/UpdateData."""
+    """Accept a repo-relative path of an FIA PDF and refuse anything outside Data/UpdateData."""
     candidate = (REPO_ROOT / path).resolve()
     if not candidate.is_relative_to(DATA_DIR.resolve()) or candidate.suffix.lower() != ".pdf":
-        raise ValueError(f"Not an FIA document path: {path}. Use a path returned by list_documents.")
+        raise ValueError(f"Not an FIA document path: {path}. Use the repo-relative path of an existing document, e.g. Data/UpdateData/<season>/<file>.pdf.")
     if not candidate.is_file():
         raise ValueError(f"Document not found: {path}")
     return candidate
@@ -100,12 +100,13 @@ def read_document(path: str, page: int | None = None) -> str:
     """Read the text of one FIA Car Presentation Submissions PDF.
 
     Args:
-        path: a path exactly as returned by list_documents.
+        path: the repo-relative path of the PDF, e.g. Data/UpdateData/<season>/<file>.pdf.
         page: 1-based page number. Omit it first to get an index of the pages (one line each), then read
             the pages you need.
     """
     # Return the error as text instead of raising: an exception ends the whole run, while a message
-    # lets the model (small local ones often invent file names) call list_documents and retry.
+    # lets the model (small local ones often invent file names) look the path up again and retry.
+    # Neither the docstrings nor the messages name other tools: a tool the user switched off must stay unknown.
     try:
         resolved = _resolve(path)
     except ValueError as exc:
@@ -162,10 +163,10 @@ def _fetch(url: str) -> tuple[str, bytes]:
 
 @tool
 def read_web_page(url: str, page: int | None = None) -> str:
-    """Open a web page or an online PDF (for example an FIA document found with web_search) and return its text.
+    """Open a web page or an online PDF (for example an FIA document published on fia.com) and return its text.
 
     Args:
-        url: an http(s) URL, usually one returned by web_search.
+        url: an http(s) URL.
         page: for PDFs, the 1-based page number. Omit it first to get an index of the pages, then read
             the pages you need.
     """
@@ -192,8 +193,38 @@ def read_web_page(url: str, page: int | None = None) -> str:
     return f"{url}:\n{text}"
 
 
-def get_tools(web_search_enabled: bool, data_source: DataSource = "pdf") -> list:
+PDF_TOOLS = [list_documents, read_document]
+WEB_TOOLS = [web_search, read_web_page]
+
+
+def tool_catalogue() -> list[dict[str, str]]:
+    """Every tool the agent can get, for the dashboard's Tools list: name, label, first paragraph of the docstring, group."""
     from .json_tools import JSON_TOOLS
 
-    tools = JSON_TOOLS if data_source == "json" else [list_documents, read_document]
-    return [*tools, web_search, read_web_page] if web_search_enabled else tools
+    groups = (("pdf", PDF_TOOLS), ("json", JSON_TOOLS), ("web", WEB_TOOLS))
+    return [
+        {
+            "name": t.name,
+            "label": t.name.replace("_", " ").capitalize(),
+            "description": " ".join(t.description.strip().split("\n\n")[0].split()),
+            "group": group,
+        }
+        for group, tools in groups
+        for t in tools
+    ]
+
+
+def all_tool_names() -> set[str]:
+    return {t["name"] for t in tool_catalogue()}
+
+
+def get_tools(
+    web_search_enabled: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()
+) -> list:
+    """Tools for one run: the data source's set, the web set when enabled, minus the tools the user switched off."""
+    from .json_tools import JSON_TOOLS
+
+    tools = JSON_TOOLS if data_source == "json" else PDF_TOOLS
+    if web_search_enabled:
+        tools = [*tools, *WEB_TOOLS]
+    return [t for t in tools if t.name not in disabled]

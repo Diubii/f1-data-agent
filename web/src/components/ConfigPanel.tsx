@@ -2,12 +2,15 @@ import { For, Match, Show, Switch } from "solid-js";
 import { Select } from "@kobalte/core/select";
 import { RadioGroup } from "@kobalte/core/radio-group";
 import { Switch as Toggle } from "@kobalte/core/switch";
-import type { DataSource, ModelInfo } from "../agent";
+import { Checkbox } from "@kobalte/core/checkbox";
+import { toolsFor, type DataSource, type ModelInfo, type ToolInfo } from "../agent";
 import { PRESET_QUERIES } from "../data/queries";
 import {
   DATA_SOURCE_LABELS,
   dataSource,
   evaluate,
+  disabledTools,
+  setToolEnabled,
   setDataSource,
   setEvaluate,
   setWebSearch,
@@ -18,6 +21,8 @@ import { LocationBadge } from "./LocationBadge";
 
 interface Props {
   models: ModelInfo[] | undefined;
+  /** From the backend; the Tools list stays hidden while it is empty. */
+  tools: ToolInfo[] | undefined;
   modelsLoading: boolean;
   modelsError: Error | null;
   onRetryModels: () => void;
@@ -98,6 +103,35 @@ export function ConfigPanel(props: Props) {
           onChange={setWebSearch}
           disabled={props.busy || props.model?.location === "simulated"}
         />
+
+        <Show when={toolsFor(props.tools ?? [], dataSource(), webSearch()).length > 0}>
+        <fieldset class="flex flex-col gap-2" disabled={props.busy || props.model?.location === "simulated"}>
+          <legend class="label mb-2">Tools</legend>
+          <For each={toolsFor(props.tools ?? [], dataSource(), webSearch())}>
+            {(tool) => (
+              <Checkbox
+                class="flex items-start gap-3"
+                checked={!disabledTools().includes(tool.name)}
+                onChange={(on) => setToolEnabled(tool.name, on)}
+                disabled={props.busy || props.model?.location === "simulated"}
+              >
+                <Checkbox.Input class="peer" />
+                <Checkbox.Control class="mt-0.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center border border-muted bg-paper transition-colors duration-(--dur-micro) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-focus) data-checked:border-accent data-checked:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-55">
+                  <Checkbox.Indicator class="text-accent-ink">
+                    <Check />
+                  </Checkbox.Indicator>
+                </Checkbox.Control>
+                <div class="flex flex-col gap-0.5">
+                  <Checkbox.Label class="cursor-pointer text-sm font-semibold text-ink-2">
+                    {tool.label} <code class="font-normal text-muted">{tool.name}</code>
+                  </Checkbox.Label>
+                  <Checkbox.Description class="text-sm text-muted">{tool.description}</Checkbox.Description>
+                </div>
+              </Checkbox>
+            )}
+          </For>
+        </fieldset>
+        </Show>
       </section>
 
       <section class="flex flex-col gap-4 border-b border-rule p-6">
