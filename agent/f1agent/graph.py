@@ -1,30 +1,22 @@
-"""The two approaches the brief asks to compare, built as in the course notebooks.
+"""The agent: a ReAct loop (`create_react_agent`, notebook 02) over the FIA documents.
 
-- direct:    a ReAct agent (`create_react_agent`, notebook 02) answers straight away.
-- validated: a cyclic LangGraph (notebook 03): the ReAct agent is the Solver, a Validator
-             with structured output checks the answer against the tool observations and
-             sends it back with feedback, at most MAX_ATTEMPTS times.
+There is no validator inside the loop any more: the answer is judged only once it is written,
+by `evaluation.py` (RAGAS + LLM judge), through the separate POST /evaluate call.
 """
 
 from __future__ import annotations
 
 import json
-import operator
 from pathlib import PurePosixPath
-from typing import Annotated, Any, Literal, TypedDict
+from typing import Any
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage, messages_to_dict
 from langchain_core.runnables import RunnableConfig
-from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import create_react_agent
-from pydantic import BaseModel, Field
 
 from .tools import DataSource, get_tools
 
-Approach = Literal["direct", "validated"]
-
-MAX_ATTEMPTS = 2
 RECURSION_LIMIT = 40
 # What create_react_agent writes when it runs out of steps: not a model call, not an answer.
 STEP_LIMIT_TEXT = "Sorry, need more steps to process this request."
@@ -92,24 +84,6 @@ def system_prompt(web_search: bool, data_source: DataSource = "pdf", disabled: f
     return SYSTEM_PROMPT.format(missing_rule=_missing_rule(names), tools_rule=_tools_rule(data_source, names))
 
 
-class Validation(BaseModel):
-    approved: bool = Field(
-        description="True only if every figure and claim in the answer is supported by the tool observations, "
-        "seasons outside 2024-2026 are declared out of scope, and an ambiguous question has its interpretation stated."
-    )
-    feedback: str = Field(description="If approved, write 'OK'. Otherwise list exactly what to fix.")
-
-
-class SolveState(TypedDict, total=False):
-    question: str
-    iterations: int
-    answer: str
-    feedback: str
-    approved: bool
-    # One entry per Solver run, one per Validator run, in order: the trace is rebuilt from them.
-    trace: Annotated[list[dict[str, Any]], operator.add]
-
-
 # ---------------------------------------------------------------- message helpers
 
 
@@ -138,7 +112,7 @@ TRUNCATED_STEP = {
 }
 
 
-def _attempt_steps(messages: list[BaseMessage], draft_title: str | None) -> list[dict[str, str]]:
+def _attempt_steps(messages: list[BaseMessage]) -> list[dict[str, str]]:
     steps: list[dict[str, str]] = []
     for msg in messages:
         if isinstance(msg, AIMessage):
@@ -156,8 +130,6 @@ def _attempt_steps(messages: list[BaseMessage], draft_title: str | None) -> list
                             "content": json.dumps(call.get("args", {}), ensure_ascii=False, indent=2),
                         }
                     )
-            elif draft_title and text:
-                steps.append({"kind": "thought", "title": draft_title, "content": text})
         elif isinstance(msg, ToolMessage):
             content = text_of(msg.content)
             steps.append(
@@ -288,157 +260,71 @@ def _usage(messages: list[BaseMessage]) -> dict[str, int | None]:
     }
 
 
-def _evidence(messages: list[BaseMessage]) -> str:
-    parts = [f"[{m.name}] {text_of(m.content)[:3000]}" for m in messages if isinstance(m, ToolMessage)]
-    return "\n\n".join(parts) or "(the agent called no tool)"
+# Cap per tool observation sent to the evaluator: enough for a page of a PDF, not a whole document.
+CONTEXT_CHARS = 6000
 
 
-# ---------------------------------------------------------------- graphs
+def _contexts(messages: list[BaseMessage]) -> list[str]:
+    """Full tool observations, in order: the retrieved contexts RAGAS checks the answer against."""
+    out = []
+    for m in messages:
+        if isinstance(m, ToolMessage):
+            text = text_of(m.content)
+            if text:
+                out.append(f"[{m.name}] " + (text if len(text) <= CONTEXT_CHARS else text[:CONTEXT_CHARS] + "\n[truncated]"))
+    return out
 
 
-def _react(llm: BaseChatModel, web_search: bool, data_source: DataSource, disabled: frozenset[str]):
-    return create_react_agent(
-        llm, get_tools(web_search, data_source, disabled), prompt=system_prompt(web_search, data_source, disabled)
-    )
-
-
-def build_direct(
-    llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()
-):
-    return _react(llm, web_search, data_source, disabled)
-
-
-def build_validated(
-    llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()
-):
-    solver_agent = _react(llm, web_search, data_source, disabled)
-    judge = llm.with_structured_output(Validation, include_raw=True)
-
-    async def solver(state: SolveState, config: RunnableConfig) -> SolveState:
-        prompt = state["question"]
-        if state.get("feedback"):
-            prompt += (
-                f"\n\nA reviewer rejected your previous answer:\n{state.get('answer', '')}\n\n"
-                f"Reviewer feedback: {state['feedback']}\nAnswer again and fix these points."
-            )
-        result = await solver_agent.ainvoke({"messages": [HumanMessage(prompt)]}, config)
-        messages: list[BaseMessage] = result["messages"]
-        iteration = state.get("iterations", 0) + 1
-        return {
-            "answer": _final_answer(messages),
-            "iterations": iteration,
-            "trace": [{"type": "attempt", "n": iteration, "messages": messages}],
-        }
-
-    async def validator(state: SolveState, config: RunnableConfig) -> SolveState:
-        attempt = state["trace"][-1]["messages"]
-        prompt = (
-            "You are a strict reviewer of a data agent for F1 technical upgrades (seasons 2024-2026 only).\n"
-            f"[QUESTION]: {state['question']}\n\n[TOOL OBSERVATIONS]:\n{_evidence(attempt)}\n\n"
-            f"[ANSWER]: {state['answer']}\n\n"
-            "Check: 1) every figure and claim is supported by the observations (web results count only if "
-            "the answer says they come from the web and cites the URL); 2) a season outside 2024-2026 "
-            "is declared out of scope; 3) an ambiguous question has its interpretation stated; "
-            "4) the answer cites the documents it uses. "
-            + (
-                "5) web search was enabled: if the local documents lacked the answer, the agent must have tried "
-                "web_search before reporting the data as unavailable."
-                if web_search and "web_search" not in disabled
-                else "Missing data honestly reported is acceptable."
-            )
-        )
-        out = await judge.ainvoke(prompt, config)
-        verdict: Validation | None = out.get("parsed")
-        if verdict is None:
-            verdict = Validation(approved=False, feedback=f"The validator output could not be parsed: {out.get('parsing_error')}")
-        return {
-            "approved": verdict.approved,
-            "feedback": verdict.feedback,
-            "trace": [{"type": "validation", "verdict": verdict.model_dump(), "message": out.get("raw")}],
-        }
-
-    def next_step(state: SolveState) -> str:
-        if state.get("approved") or state.get("iterations", 0) >= MAX_ATTEMPTS:
-            return "end"
-        return "retry"
-
-    workflow = StateGraph(SolveState)
-    workflow.add_node("Solver", solver)
-    workflow.add_node("Validator", validator)
-    workflow.add_edge(START, "Solver")
-    workflow.add_edge("Solver", "Validator")
-    workflow.add_conditional_edges("Validator", next_step, {"end": END, "retry": "Solver"})
-    return workflow.compile()
+def _loop_stats(messages: list[BaseMessage]) -> dict[str, Any]:
+    """How the ReAct loop went: one LLM call per iteration, the tool calls it made, the repeats."""
+    llm_calls = [m for m in messages if _is_llm_call(m)]
+    calls = [(c["name"], json.dumps(c.get("args", {}), sort_keys=True)) for m in llm_calls for c in m.tool_calls]
+    last = messages[-1] if messages else None
+    return {
+        "llmCalls": len(llm_calls),
+        "toolCalls": len(calls),
+        "redundantToolCalls": len(calls) - len(set(calls)),
+        "stepLimitHit": isinstance(last, AIMessage) and not _is_llm_call(last),
+    }
 
 
 # ---------------------------------------------------------------- entry point
 
 
+def build_agent(
+    llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()
+):
+    return create_react_agent(
+        llm, get_tools(web_search, data_source, disabled), prompt=system_prompt(web_search, data_source, disabled)
+    )
+
+
 async def run_agent(
     llm: BaseChatModel,
     question: str,
-    approach: Approach,
     web_search: bool = False,
     data_source: DataSource = "pdf",
     disabled_tools: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """Run one question and return the dashboard's AgentResponse shape."""
     config: RunnableConfig = {"recursion_limit": RECURSION_LIMIT}
-
-    if approach == "direct":
-        result = await build_direct(llm, web_search, data_source, disabled_tools).ainvoke({"messages": [HumanMessage(question)]}, config)
-        messages: list[BaseMessage] = result["messages"]
-        llm_calls = [m for m in messages if _is_llm_call(m)]
-        tool_calls = sum(len(m.tool_calls) for m in llm_calls)
-        return {
-            "reasoning": _attempt_steps(messages, draft_title=None),
-            "answer": _final_answer(messages),
-            "sources": _sources(messages),
-            "toolCalls": _tool_calls(messages),
-            "usage": _usage(messages),
-            "stepCount": len(llm_calls) + tool_calls,
-            "raw": {"approach": approach, "webSearch": web_search, "dataSource": data_source, "disabledTools": sorted(disabled_tools), "messages": messages_to_dict(messages)},
-        }
-
-    state = await build_validated(llm, web_search, data_source, disabled_tools).ainvoke({"question": question, "iterations": 0}, config)
-    reasoning: list[dict[str, str]] = []
-    all_messages: list[BaseMessage] = []
-    for entry in state["trace"]:
-        if entry["type"] == "attempt":
-            all_messages.extend(entry["messages"])
-            reasoning.extend(_attempt_steps(entry["messages"], draft_title=f"Draft answer {entry['n']}"))
-        else:
-            verdict = entry["verdict"]
-            reasoning.append(
-                {
-                    "kind": "validation",
-                    "title": "Validator: approved" if verdict["approved"] else "Validator: rejected",
-                    "content": verdict["feedback"],
-                }
-            )
-            if isinstance(entry.get("message"), AIMessage):
-                all_messages.append(entry["message"])
-
-    llm_calls = [m for m in all_messages if _is_llm_call(m)]
-    tool_calls = sum(len(m.tool_calls) for m in llm_calls)
-    final_attempt = [e for e in state["trace"] if e["type"] == "attempt"][-1]["messages"]
-    answer = state.get("answer", "")
-    if not state.get("approved"):
-        answer += f"\n\n(Not approved by the validator after {MAX_ATTEMPTS} attempts: {state.get('feedback', '')})"
+    agent = build_agent(llm, web_search, data_source, disabled_tools)
+    result = await agent.ainvoke({"messages": [HumanMessage(question)]}, config)
+    messages: list[BaseMessage] = result["messages"]
+    loop = _loop_stats(messages)
     return {
-        "reasoning": reasoning,
-        "answer": answer,
-        "sources": _sources(final_attempt),
-        "toolCalls": _tool_calls(final_attempt),
-        "usage": _usage(all_messages),
-        "stepCount": len(llm_calls) + tool_calls,
+        "reasoning": _attempt_steps(messages),
+        "answer": _final_answer(messages),
+        "sources": _sources(messages),
+        "toolCalls": _tool_calls(messages),
+        "usage": _usage(messages),
+        "stepCount": loop["llmCalls"] + loop["toolCalls"],
+        "loop": loop,
+        "contexts": _contexts(messages),
         "raw": {
-            "approach": approach,
             "webSearch": web_search,
             "dataSource": data_source,
             "disabledTools": sorted(disabled_tools),
-            "approved": bool(state.get("approved")),
-            "attempts": state.get("iterations"),
-            "messages": messages_to_dict(all_messages),
+            "messages": messages_to_dict(messages),
         },
     }

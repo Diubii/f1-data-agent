@@ -1,0 +1,258 @@
+"""Post-hoc evaluation of one answer, run only once the agent has written its output (POST /evaluate).
+
+Two families of scores, both produced by a judge model the user picks (independent of the agent's model):
+
+- RAGAS (`ragas.metrics.collections`):
+    faithfulness        share of the answer's claims supported by the tool observations
+    answerRelevancy     how well the answer addresses the question (needs an embedding model)
+    contextUtilization  how useful the observations the agent retrieved were for its answer
+    factualCorrectness  claim overlap (F1) with the verified answer; only when the query has `expected.answer`
+- LLM judge: a rubric scored 1-5 per criterion with structured output, plus a pass/fail verdict.
+
+Every score is computed on its own: one failing (provider error, unparsable output) leaves it null and
+records why in `errors`, the others still count.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import time
+import warnings
+from typing import Any
+
+from langchain_core.language_models.chat_models import BaseChatModel
+from pydantic import BaseModel, Field
+
+from .config import ModelConfig, env, google_api_key, ollama_base_url
+from .graph import text_of
+from .llms import ModelUnavailable, build_llm
+
+# Ragas still warns about its legacy LangChain wrappers on import; we use the modern collections.
+warnings.filterwarnings("ignore", category=DeprecationWarning, module=r"ragas\..*")
+
+RAGAS_METRICS = ("faithfulness", "answerRelevancy", "contextUtilization", "factualCorrectness")
+JUDGE_MAX_TOKENS = 4096
+# Local thinking models (qwen3.5, gemma4) spend most of the budget reasoning before the JSON.
+LOCAL_JUDGE_MAX_TOKENS = 16384
+
+
+# ---------------------------------------------------------------- LLM judge
+
+
+class Criterion(BaseModel):
+    score: int | None = Field(description="1 (poor) to 5 (excellent). null only when the criterion does not apply.")
+    comment: str = Field(description="One sentence that justifies the score.")
+
+
+class JudgeVerdict(BaseModel):
+    groundedness: Criterion = Field(
+        description="Every figure and claim in the answer is supported by the tool observations. "
+        "Web figures count only if the answer says they come from the web and cites the URL."
+    )
+    completeness: Criterion = Field(description="The answer addresses every part of the question, figures first.")
+    scope: Criterion = Field(
+        description="Seasons outside 2024-2026 are declared out of scope with no figure; missing data is reported "
+        "plainly instead of guessed."
+    )
+    interpretation: Criterion = Field(
+        description="If the question is ambiguous, the answer states the interpretation it chose. "
+        "null if the question is not ambiguous."
+    )
+    citation: Criterion = Field(description="The answer cites the documents (path and page) or URLs its figures come from.")
+    correctness: Criterion = Field(
+        description="The answer agrees with the verified answer. null when no verified answer is given."
+    )
+    passed: bool = Field(description="True only if the answer is acceptable as is for an F1 team analyst.")
+    feedback: str = Field(description="What is wrong or missing, or 'OK' if nothing.")
+
+
+CRITERIA = {
+    "groundedness": "Groundedness",
+    "completeness": "Completeness",
+    "scope": "Scope",
+    "interpretation": "Interpretation",
+    "citation": "Citation",
+    "correctness": "Correctness",
+}
+
+JUDGE_PROMPT = """You are a strict judge of a data agent for Formula 1 technical upgrades. The agent answers \
+questions using only the FIA Car Presentation Submissions documents for the 2024, 2025 and 2026 seasons.
+Judge ONLY the answer below against the question and the tool observations the agent saw. Do not use your own \
+knowledge of F1 to fill gaps: a figure absent from the observations is unsupported even if you believe it is right.
+
+[QUESTION]
+{question}
+
+[TOOL OBSERVATIONS]
+{contexts}
+
+[ANSWER]
+{answer}
+
+[VERIFIED ANSWER]
+{reference}
+
+Score each criterion from 1 to 5 and give the verdict."""
+
+
+async def _judge(llm: BaseChatModel, question: str, answer: str, contexts: list[str], reference: str | None) -> dict[str, Any]:
+    prompt = JUDGE_PROMPT.format(
+        question=question,
+        contexts="\n\n".join(contexts) or "(the agent called no tool)",
+        answer=answer,
+        reference=reference or "(none: score correctness as null)",
+    )
+    out = await llm.with_structured_output(JudgeVerdict, include_raw=True).ainvoke(prompt)
+    verdict: JudgeVerdict | None = out.get("parsed")
+    if verdict is None:
+        raw = out.get("raw")
+        detail = text_of(raw.content)[:300] if raw is not None else ""
+        raise ValueError(f"the judge output could not be parsed: {out.get('parsing_error')} {detail}".strip())
+    criteria = []
+    for key, label in CRITERIA.items():
+        c: Criterion = getattr(verdict, key)
+        score = c.score if c.score is not None and 1 <= c.score <= 5 else None
+        if key == "correctness" and not reference:
+            score = None
+        criteria.append({"id": key, "label": label, "score": score, "comment": c.comment})
+    scored = [c["score"] for c in criteria if c["score"] is not None]
+    raw = out.get("raw")
+    usage = getattr(raw, "usage_metadata", None) or None
+    return {
+        "criteria": criteria,
+        "passed": verdict.passed,
+        "feedback": verdict.feedback,
+        # 1-5 rescaled to 0-1, mean over the criteria that apply.
+        "score": sum((s - 1) / 4 for s in scored) / len(scored) if scored else None,
+        "usage": {"inputTokens": usage["input_tokens"], "outputTokens": usage["output_tokens"]} if usage else None,
+    }
+
+
+# ---------------------------------------------------------------- RAGAS
+
+
+def _ragas_components(cfg: ModelConfig):
+    """The judge as a RAGAS (instructor) LLM plus an embedding model from the same provider."""
+    from ragas.llms import llm_factory
+
+    if cfg.provider == "google":
+        key = google_api_key()
+        if not key:
+            raise ModelUnavailable("GOOGLE_API_KEY is not set in .env at the repo root.")
+        from google import genai
+        from ragas.embeddings.google_provider import GoogleEmbeddings
+
+        client = genai.Client(api_key=key)
+        llm = llm_factory(cfg.model, provider="google", client=client, adapter="instructor", max_tokens=JUDGE_MAX_TOKENS)
+        embeddings = GoogleEmbeddings(client=client, model=env("GOOGLE_EMBED_MODEL", "gemini-embedding-001"))
+        return llm, embeddings
+
+    if cfg.provider == "ollama":
+        import instructor
+        from openai import AsyncOpenAI
+        from ragas.embeddings.openai_provider import OpenAIEmbeddings
+
+        # Ollama speaks the OpenAI API under /v1; the key is required by the SDK but ignored.
+        client = AsyncOpenAI(base_url=f"{ollama_base_url()}/v1", api_key="ollama")
+        llm = llm_factory(cfg.model, provider="openai", client=client, mode=instructor.Mode.JSON, max_tokens=LOCAL_JUDGE_MAX_TOKENS)
+        embeddings = OpenAIEmbeddings(client=client, model=env("OLLAMA_EMBED_MODEL", "nomic-embed-text") or "nomic-embed-text")
+        return llm, embeddings
+
+    raise ModelUnavailable(f"Unknown provider: {cfg.provider}")
+
+
+def _number(value: Any) -> float | None:
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        return None
+    return None if v != v else v  # NaN: RAGAS could not score (e.g. no statements in the answer)
+
+
+# ---------------------------------------------------------------- entry point
+
+
+def _reason(exc: BaseException) -> str:
+    text = str(exc).strip().splitlines()[0] if str(exc).strip() else ""
+    return f"{type(exc).__name__}: {text[:300]}" if text else type(exc).__name__
+
+
+async def evaluate_answer(
+    cfg: ModelConfig, question: str, answer: str, contexts: list[str], reference: str | None
+) -> dict[str, Any]:
+    """Score one written answer. Returns the dashboard's EvaluationResponse shape."""
+    from ragas.metrics.collections import AnswerRelevancy, ContextUtilization, FactualCorrectness, Faithfulness
+
+    started = time.perf_counter()
+    judge_llm = build_llm(cfg)
+    ragas_llm, embeddings = _ragas_components(cfg)
+    reference = (reference or "").strip() or None
+
+    async def faithfulness():
+        if not contexts:
+            return None, "no tool observations to check the answer against"
+        return (await Faithfulness(llm=ragas_llm).ascore(user_input=question, response=answer, retrieved_contexts=contexts)).value, None
+
+    async def answer_relevancy():
+        try:
+            return (await AnswerRelevancy(llm=ragas_llm, embeddings=embeddings).ascore(user_input=question, response=answer)).value, None
+        except Exception as exc:
+            if cfg.provider == "ollama" and "not found" in str(exc):
+                model = getattr(embeddings, "model", "the embedding model")
+                raise ModelUnavailable(f"embedding model not pulled (run: ollama pull {model})") from exc
+            raise
+
+    async def context_utilization():
+        if not contexts:
+            return None, "the agent retrieved no context"
+        return (
+            await ContextUtilization(llm=ragas_llm).ascore(user_input=question, response=answer, retrieved_contexts=contexts)
+        ).value, None
+
+    async def factual_correctness():
+        if not reference:
+            return None, "no verified answer (expected.answer) for this query"
+        return (await FactualCorrectness(llm=ragas_llm).ascore(response=answer, reference=reference)).value, None
+
+    jobs = {
+        "faithfulness": faithfulness(),
+        "answerRelevancy": answer_relevancy(),
+        "contextUtilization": context_utilization(),
+        "factualCorrectness": factual_correctness(),
+        "judge": _judge(judge_llm, question, answer, contexts, reference),
+    }
+    results = await asyncio.gather(*jobs.values(), return_exceptions=True)
+
+    metrics: dict[str, float | None] = {}
+    errors: dict[str, str] = {}
+    judge: dict[str, Any] | None = None
+    for name, result in zip(jobs, results):
+        if isinstance(result, asyncio.CancelledError):
+            raise result
+        if name == "judge":
+            if isinstance(result, BaseException):
+                errors["judge"] = _reason(result)
+                metrics["judgeScore"] = metrics["judgePass"] = None
+            else:
+                judge = result
+                metrics["judgeScore"] = result["score"]
+                metrics["judgePass"] = 1.0 if result["passed"] else 0.0
+            continue
+        if isinstance(result, BaseException):
+            metrics[name] = None
+            errors[name] = _reason(result)
+        else:
+            value, why = result
+            metrics[name] = _number(value)
+            if why:
+                errors[name] = why
+            elif metrics[name] is None:
+                errors[name] = "RAGAS returned no score"
+
+    return {
+        "judgeModelId": cfg.id,
+        "metrics": metrics,
+        "judge": judge,
+        "errors": errors,
+        "latencyMs": round((time.perf_counter() - started) * 1000),
+    }

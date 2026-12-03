@@ -9,3 +9,7 @@ langchain-google-genai>=4.0
 langchain-ollama>=1.0
 pypdf>=5.0
 ddgs>=9.0
+# Post-hoc evaluation (POST /evaluate): RAGAS metrics through instructor; jsonref is needed for Gemini structured output.
+ragas>=0.4,<0.5
+jsonref>=1.1
+openai>=1.0

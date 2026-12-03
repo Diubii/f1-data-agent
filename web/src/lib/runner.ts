@@ -1,20 +1,45 @@
 import { createSignal } from "solid-js";
 import { useMutation } from "@tanstack/solid-query";
-import { agentClient, type Approach, type DataSource, type ModelInfo } from "../agent";
+import { agentClient, type DataSource, type ModelInfo } from "../agent";
 import { presetById } from "../data/queries";
-import { computeMetrics } from "../metrics/evaluate";
-import { addRun, updateRun } from "../store/runs";
+import { METRICS, type MetricValues } from "../metrics/definitions";
+import { computeMetrics, evaluationMetrics } from "../metrics/evaluate";
+import { addRun, runs, updateEvaluation, updateRun, type EvaluationRecord, type RunRecord } from "../store/runs";
 
 export interface RunInput {
   query: string;
   queryId: string | null;
   model: ModelInfo;
-  approach: Approach;
   webSearch: boolean;
   dataSource: DataSource;
   disabledTools: string[];
+  /** Judge for the post-hoc evaluation; null skips it. */
+  judge: ModelInfo | null;
   batchId?: string | null;
 }
+
+/** Every judged metric set to null: a new evaluation must not inherit the scores of an earlier one. */
+const CLEARED_JUDGED: MetricValues = Object.fromEntries(
+  METRICS.filter((m) => m.origin === "judged").map((m) => [m.id, null]),
+);
+
+/** Tool observations of a run. Runs saved before `contexts` existed keep them in the raw messages. */
+function contextsOf(run: RunRecord): string[] {
+  if (run.contexts) return run.contexts;
+  const messages = (run.raw as { messages?: { type?: string; data?: { name?: string; content?: unknown } }[] } | undefined)
+    ?.messages;
+  if (!Array.isArray(messages)) return [];
+  return messages
+    .filter((m) => m.type === "tool" && typeof m.data?.content === "string" && m.data.content)
+    .map((m) => `[${m.data!.name ?? "tool"}] ${m.data!.content as string}`);
+}
+
+const errorText = (error: unknown, aborted: string) =>
+  error instanceof DOMException && error.name === "AbortError"
+    ? aborted
+    : error instanceof Error
+      ? error.message
+      : String(error);
 
 const newId = () => crypto.randomUUID();
 
@@ -24,6 +49,7 @@ const newId = () => crypto.randomUUID();
  */
 export function useRunner() {
   const [batch, setBatch] = createSignal<{ done: number; total: number } | null>(null);
+  const [evaluating, setEvaluating] = createSignal(0);
   let controller: AbortController | null = null;
 
   const mutation = useMutation(() => ({
@@ -33,7 +59,6 @@ export function useRunner() {
       const response = await agentClient.run({
         query: input.query,
         modelId: input.model.id,
-        approach: input.approach,
         webSearch: input.webSearch,
         dataSource: input.dataSource,
         disabledTools: input.disabledTools,
@@ -49,7 +74,6 @@ export function useRunner() {
         query: input.query,
         modelId: input.model.id,
         modelLabel: input.model.label,
-        approach: input.approach,
         webSearch: input.webSearch,
         dataSource: input.dataSource,
         disabledTools: input.disabledTools,
@@ -72,23 +96,70 @@ export function useRunner() {
         sources: response.sources,
         toolCalls: response.toolCalls,
         metrics: computeMetrics(response, latencyMs, presetById(input.queryId)?.expected ?? null),
+        loop: response.loop,
+        contexts: response.contexts,
         raw: response.raw,
       });
     },
     onError: (error, input) => {
-      const aborted = error instanceof DOMException && error.name === "AbortError";
       updateRun(input.runId, {
         status: "error",
         finishedAt: new Date().toISOString(),
-        error: aborted ? "Run aborted." : error instanceof Error ? error.message : String(error),
+        error: errorText(error, "Run aborted."),
       });
     },
   }));
 
+  /**
+   * Post-hoc evaluation: RAGAS + LLM judge on an answer that is already written.
+   * Runs after the agent call, so it never counts in the run's latency or tokens.
+   */
+  async function evaluateRun(runId: string, judge: ModelInfo, signal: AbortSignal) {
+    const run = runs.find((r) => r.id === runId);
+    if (!run || run.status !== "ok" || !run.answer) return;
+    const expected = presetById(run.queryId)?.expected?.answer;
+    const base: EvaluationRecord = {
+      status: "running",
+      judgeModelId: judge.id,
+      judgeModelLabel: judge.label,
+      startedAt: new Date().toISOString(),
+      finishedAt: null,
+      result: null,
+      error: null,
+    };
+    updateEvaluation(runId, base, CLEARED_JUDGED);
+    setEvaluating((n) => n + 1);
+    try {
+      const result = await agentClient.evaluate({
+        question: run.query,
+        answer: run.answer,
+        contexts: contextsOf(run),
+        reference: expected == null ? null : String(expected),
+        judgeModelId: judge.id,
+        signal,
+      });
+      updateEvaluation(runId, { ...base, status: "ok", finishedAt: new Date().toISOString(), result }, evaluationMetrics(result));
+    } catch (error) {
+      updateEvaluation(runId, {
+        ...base,
+        status: "error",
+        finishedAt: new Date().toISOString(),
+        error: errorText(error, "Evaluation aborted."),
+      });
+    } finally {
+      setEvaluating((n) => n - 1);
+    }
+  }
+
+  async function runAndEvaluate(input: RunInput & { runId: string; signal: AbortSignal }) {
+    await mutation.mutateAsync(input);
+    if (input.judge && !input.signal.aborted) await evaluateRun(input.runId, input.judge, input.signal);
+  }
+
   async function runOne(input: RunInput) {
     controller = new AbortController();
     try {
-      await mutation.mutateAsync({ ...input, runId: newId(), signal: controller.signal });
+      await runAndEvaluate({ ...input, runId: newId(), signal: controller.signal });
     } catch {
       // The error is already recorded on the run row.
     } finally {
@@ -96,14 +167,24 @@ export function useRunner() {
     }
   }
 
-  /** STEP 0: every query in sequence, same model and approach, same batchId. */
+  /** Evaluates (again) a run already in the record, e.g. one saved with evaluation off. */
+  async function evaluateOne(runId: string, judge: ModelInfo) {
+    controller = new AbortController();
+    try {
+      await evaluateRun(runId, judge, controller.signal);
+    } finally {
+      controller = null;
+    }
+  }
+
+  /** STEP 0: every query in sequence, same model and settings, same batchId. Each answer is judged before the next run. */
   async function runBatch(
     items: { query: string; queryId: string }[],
     model: ModelInfo,
-    approach: Approach,
     webSearch: boolean,
     dataSource: DataSource,
     disabledTools: string[],
+    judge: ModelInfo | null,
   ) {
     const batchId = newId();
     controller = new AbortController();
@@ -113,7 +194,7 @@ export function useRunner() {
       for (const [i, item] of items.entries()) {
         if (signal.aborted) break;
         try {
-          await mutation.mutateAsync({ ...item, model, approach, webSearch, dataSource, disabledTools, batchId, runId: newId(), signal });
+          await runAndEvaluate({ ...item, model, webSearch, dataSource, disabledTools, judge, batchId, runId: newId(), signal });
         } catch {
           // A failed query does not stop the batch.
         }
@@ -128,8 +209,9 @@ export function useRunner() {
   return {
     runOne,
     runBatch,
+    evaluateOne,
     cancel: () => controller?.abort(),
-    busy: () => mutation.isPending || batch() !== null,
+    busy: () => mutation.isPending || batch() !== null || evaluating() > 0,
     batch,
   };
 }

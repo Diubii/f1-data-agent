@@ -3,17 +3,16 @@ import { Select } from "@kobalte/core/select";
 import { RadioGroup } from "@kobalte/core/radio-group";
 import { Switch as Toggle } from "@kobalte/core/switch";
 import { Checkbox } from "@kobalte/core/checkbox";
-import { toolsFor, type Approach, type DataSource, type ModelInfo, type ToolInfo } from "../agent";
+import { toolsFor, type DataSource, type ModelInfo, type ToolInfo } from "../agent";
 import { PRESET_QUERIES } from "../data/queries";
 import {
-  APPROACH_LABELS,
   DATA_SOURCE_LABELS,
-  approach,
   dataSource,
+  evaluate,
   disabledTools,
-  setApproach,
   setToolEnabled,
   setDataSource,
+  setEvaluate,
   setWebSearch,
   webSearch,
 } from "../lib/settings";
@@ -29,6 +28,8 @@ interface Props {
   onRetryModels: () => void;
   model: ModelInfo | null;
   onModelChange: (model: ModelInfo) => void;
+  judge: ModelInfo | null;
+  onJudgeChange: (model: ModelInfo) => void;
   busy: boolean;
   batch: { done: number; total: number } | null;
   onRun: (query: string, queryId: string | null) => void;
@@ -60,96 +61,16 @@ export function ConfigPanel(props: Props) {
           </Match>
           <Match when={props.models}>
             {(models) => (
-              <Select<ModelInfo>
-                class="flex flex-col gap-2"
-                options={models()}
-                optionValue="id"
-                optionTextValue="label"
-                optionDisabled={(m) => m.available === false}
+              <ModelSelect
+                label="Model"
+                models={models()}
                 value={props.model}
-                onChange={(m) => m && props.onModelChange(m)}
-                disallowEmptySelection
+                onChange={props.onModelChange}
                 disabled={props.busy}
-                placeholder="Pick a model"
-                itemComponent={(item) => (
-                  <Select.Item
-                    item={item.item}
-                    class="flex cursor-pointer items-start justify-between gap-3 px-3 py-2.5 text-ink-2 outline-none data-highlighted:bg-paper-3 data-highlighted:text-ink data-disabled:cursor-not-allowed data-disabled:opacity-55"
-                  >
-                    <div class="flex flex-col gap-0.5">
-                      <div class="flex items-center gap-2">
-                        <Select.ItemLabel class="font-semibold text-ink">{item.item.rawValue.label}</Select.ItemLabel>
-                        <LocationBadge location={item.item.rawValue.location} />
-                      </div>
-                      <Select.ItemDescription class="text-sm text-muted">
-                        <Show when={item.item.rawValue.available === false} fallback={item.item.rawValue.description}>
-                          Unavailable: {item.item.rawValue.unavailableReason ?? "not configured"}
-                        </Show>
-                      </Select.ItemDescription>
-                    </div>
-                    <Select.ItemIndicator class="pt-1 text-accent-text">
-                      <Check />
-                    </Select.ItemIndicator>
-                  </Select.Item>
-                )}
-              >
-                <Select.Label class="label">Model</Select.Label>
-                <Select.Trigger class="field flex h-10 items-center justify-between gap-2 px-3 text-left">
-                  <Select.Value<ModelInfo> class="flex min-w-0 items-center gap-2">
-                    {(s) => (
-                      <>
-                        <span class="truncate">{s.selectedOption()?.label}</span>
-                        <Show when={s.selectedOption()}>{(m) => <LocationBadge location={m().location} />}</Show>
-                      </>
-                    )}
-                  </Select.Value>
-                  <Select.Icon class="text-muted">
-                    <ChevronDown />
-                  </Select.Icon>
-                </Select.Trigger>
-                <Select.Description class="text-sm text-muted">
-                  <Show when={props.model}>
-                    {(m) => (
-                      <>
-                        Provider: {m().provider}
-                        <Show when={m().location === "simulated"}>, simulated data</Show>
-                        <Show when={m().available === false}>
-                          <span class="block text-error">Unavailable: {m().unavailableReason ?? "not configured"}</span>
-                        </Show>
-                      </>
-                    )}
-                  </Show>
-                </Select.Description>
-                <Select.Portal>
-                  <Select.Content class="z-(--z-dropdown) border border-ink-2 bg-paper-2">
-                    <Select.Listbox class="max-h-80 overflow-y-auto py-1" />
-                  </Select.Content>
-                </Select.Portal>
-              </Select>
+              />
             )}
           </Match>
         </Switch>
-
-        <RadioGroup
-          class="flex flex-col gap-2"
-          value={approach()}
-          onChange={(v) => setApproach(v as Approach)}
-          disabled={props.busy}
-        >
-          <RadioGroup.Label class="label">Approach</RadioGroup.Label>
-          <div class="grid grid-cols-2 border border-muted">
-            <For each={Object.entries(APPROACH_LABELS)}>
-              {([value, label]) => (
-                <RadioGroup.Item value={value} class="relative">
-                  <RadioGroup.ItemInput class="peer" />
-                  <RadioGroup.ItemLabel class="flex h-10 cursor-pointer items-center justify-center px-2 text-sm font-semibold text-ink-2 transition-colors duration-(--dur-micro) peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-3 peer-focus-visible:outline-(--color-focus) hover:bg-paper-3 data-checked:bg-ink data-checked:text-paper data-disabled:cursor-not-allowed data-disabled:opacity-55">
-                    {label}
-                  </RadioGroup.ItemLabel>
-                </RadioGroup.Item>
-              )}
-            </For>
-          </div>
-        </RadioGroup>
 
         <RadioGroup
           class="flex flex-col gap-2"
@@ -175,23 +96,13 @@ export function ConfigPanel(props: Props) {
           </RadioGroup.Description>
         </RadioGroup>
 
-        <Toggle
-          class="flex items-start justify-between gap-4"
+        <ToggleRow
+          label="Web search"
+          description="Off: answers come only from the FIA documents. On: the agent may also search the web and cite the pages."
           checked={webSearch()}
           onChange={setWebSearch}
           disabled={props.busy || props.model?.location === "simulated"}
-        >
-          <div class="flex flex-col gap-0.5">
-            <Toggle.Label class="label text-ink-2">Web search</Toggle.Label>
-            <Toggle.Description class="text-sm text-muted">
-              Off: answers come only from the FIA documents. On: the agent may also search the web and cite the pages.
-            </Toggle.Description>
-          </div>
-          <Toggle.Input class="peer" />
-          <Toggle.Control class="mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center border border-muted bg-paper p-0.5 transition-colors duration-(--dur-micro) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-focus) data-checked:border-accent data-checked:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-55">
-            <Toggle.Thumb class="size-4 bg-ink-2 transition-transform duration-(--dur-micro) data-checked:translate-x-5 data-checked:bg-accent-ink" />
-          </Toggle.Control>
-        </Toggle>
+        />
 
         <Show when={toolsFor(props.tools ?? [], dataSource(), webSearch()).length > 0}>
         <fieldset class="flex flex-col gap-2" disabled={props.busy || props.model?.location === "simulated"}>
@@ -220,6 +131,28 @@ export function ConfigPanel(props: Props) {
             )}
           </For>
         </fieldset>
+        </Show>
+      </section>
+
+      <section class="flex flex-col gap-4 border-b border-rule p-6">
+        <h2 class="panel-head">Evaluation</h2>
+        <ToggleRow
+          label="Evaluate answers"
+          description="Once the agent has written its answer, a judge model scores it with RAGAS and a rubric. Not counted in the run’s latency or tokens."
+          checked={evaluate()}
+          onChange={setEvaluate}
+          disabled={props.busy}
+        />
+        <Show when={props.models}>
+          {(models) => (
+            <ModelSelect
+              label="Judge model"
+              models={models()}
+              value={props.judge}
+              onChange={props.onJudgeChange}
+              disabled={props.busy || !evaluate()}
+            />
+          )}
         </Show>
       </section>
 
@@ -279,5 +212,108 @@ export function ConfigPanel(props: Props) {
         </ol>
       </section>
     </aside>
+  );
+}
+
+function ModelSelect(props: {
+  label: string;
+  models: ModelInfo[];
+  value: ModelInfo | null;
+  onChange: (model: ModelInfo) => void;
+  disabled: boolean;
+}) {
+  return (
+    <Select<ModelInfo>
+      class="flex flex-col gap-2"
+      options={props.models}
+      optionValue="id"
+      optionTextValue="label"
+      optionDisabled={(m) => m.available === false}
+      value={props.value}
+      onChange={(m) => m && props.onChange(m)}
+      disallowEmptySelection
+      disabled={props.disabled}
+      placeholder="Pick a model"
+      itemComponent={(item) => (
+        <Select.Item
+          item={item.item}
+          class="flex cursor-pointer items-start justify-between gap-3 px-3 py-2.5 text-ink-2 outline-none data-highlighted:bg-paper-3 data-highlighted:text-ink data-disabled:cursor-not-allowed data-disabled:opacity-55"
+        >
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center gap-2">
+              <Select.ItemLabel class="font-semibold text-ink">{item.item.rawValue.label}</Select.ItemLabel>
+              <LocationBadge location={item.item.rawValue.location} />
+            </div>
+            <Select.ItemDescription class="text-sm text-muted">
+              <Show when={item.item.rawValue.available === false} fallback={item.item.rawValue.description}>
+                Unavailable: {item.item.rawValue.unavailableReason ?? "not configured"}
+              </Show>
+            </Select.ItemDescription>
+          </div>
+          <Select.ItemIndicator class="pt-1 text-accent-text">
+            <Check />
+          </Select.ItemIndicator>
+        </Select.Item>
+      )}
+    >
+      <Select.Label class="label">{props.label}</Select.Label>
+      <Select.Trigger class="field flex h-10 items-center justify-between gap-2 px-3 text-left">
+        <Select.Value<ModelInfo> class="flex min-w-0 items-center gap-2">
+          {(s) => (
+            <>
+              <span class="truncate">{s.selectedOption()?.label}</span>
+              <Show when={s.selectedOption()}>{(m) => <LocationBadge location={m().location} />}</Show>
+            </>
+          )}
+        </Select.Value>
+        <Select.Icon class="text-muted">
+          <ChevronDown />
+        </Select.Icon>
+      </Select.Trigger>
+      <Select.Description class="text-sm text-muted">
+        <Show when={props.value}>
+          {(m) => (
+            <>
+              Provider: {m().provider}
+              <Show when={m().location === "simulated"}>, simulated data</Show>
+              <Show when={m().available === false}>
+                <span class="block text-error">Unavailable: {m().unavailableReason ?? "not configured"}</span>
+              </Show>
+            </>
+          )}
+        </Show>
+      </Select.Description>
+      <Select.Portal>
+        <Select.Content class="z-(--z-dropdown) border border-ink-2 bg-paper-2">
+          <Select.Listbox class="max-h-80 overflow-y-auto py-1" />
+        </Select.Content>
+      </Select.Portal>
+    </Select>
+  );
+}
+
+function ToggleRow(props: {
+  label: string;
+  description: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  disabled: boolean;
+}) {
+  return (
+    <Toggle
+      class="flex items-start justify-between gap-4"
+      checked={props.checked}
+      onChange={(v) => props.onChange(v)}
+      disabled={props.disabled}
+    >
+      <div class="flex flex-col gap-0.5">
+        <Toggle.Label class="label text-ink-2">{props.label}</Toggle.Label>
+        <Toggle.Description class="text-sm text-muted">{props.description}</Toggle.Description>
+      </div>
+      <Toggle.Input class="peer" />
+      <Toggle.Control class="mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center border border-muted bg-paper p-0.5 transition-colors duration-(--dur-micro) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-focus) data-checked:border-accent data-checked:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-55">
+        <Toggle.Thumb class="size-4 bg-ink-2 transition-transform duration-(--dur-micro) data-checked:translate-x-5 data-checked:bg-accent-ink" />
+      </Toggle.Control>
+    </Toggle>
   );
 }

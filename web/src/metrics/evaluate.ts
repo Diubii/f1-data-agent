@@ -1,4 +1,4 @@
-import type { AgentResponse } from "../agent";
+import type { AgentResponse, EvaluationResponse } from "../agent";
 import type { ExpectedAnswer } from "../data/queries";
 import type { MetricValues } from "./definitions";
 
@@ -34,5 +34,21 @@ export function computeMetrics(
     steps,
     stepEfficiency: expected?.minSteps && steps > 0 ? Math.min(1, expected.minSteps / steps) : null,
     executionAccuracy: correct == null ? null : correct ? 1 : 0,
+    loops: response.loop?.llmCalls ?? null,
+    toolCalls: response.loop?.toolCalls ?? null,
+    redundantToolCalls: response.loop?.redundantToolCalls ?? null,
+  };
+}
+
+/** Scores that arrive later, from the judge model, once the answer is written. */
+export function evaluationMetrics(evaluation: EvaluationResponse): MetricValues {
+  const m = evaluation.metrics;
+  return {
+    faithfulness: m.faithfulness,
+    answerRelevancy: m.answerRelevancy,
+    contextUtilization: m.contextUtilization,
+    factualCorrectness: m.factualCorrectness,
+    judgeScore: m.judgeScore,
+    judgePass: m.judgePass,
   };
 }

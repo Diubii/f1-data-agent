@@ -1,8 +1,7 @@
 import { For, Match, Show, Switch } from "solid-js";
 import { Collapsible } from "@kobalte/core/collapsible";
-import type { AgentStepKind } from "../agent";
-import { METRICS, formatMetric } from "../metrics/definitions";
-import { APPROACH_LABELS } from "../lib/settings";
+import type { AgentStepKind, ModelInfo } from "../agent";
+import { METRIC_GROUPS, formatMetric, metricById, metricsInGroup, type MetricId } from "../metrics/definitions";
 import type { RunRecord } from "../store/runs";
 import { ChevronRight } from "./icons";
 import { Markdown } from "./Markdown";
@@ -21,6 +20,9 @@ interface Props {
   index: number;
   onRetry: (run: RunRecord) => void;
   retryDisabled: boolean;
+  onEvaluate: (run: RunRecord) => void;
+  /** The judge an "Evaluate" click would use now. */
+  judge: ModelInfo | null;
 }
 
 /** One row of the record: question, collapsible reasoning, answer, sources and metrics. */
@@ -40,7 +42,9 @@ export function RunEntry(props: Props) {
           <h3 class="max-w-none font-body text-lg font-semibold normal-case leading-snug text-ink">{r().query}</h3>
           <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
             <span>{r().modelLabel}</span>
-            <span>{APPROACH_LABELS[r().approach]}</span>
+            <Show when={r().approach === "validated"}>
+              <span>in-loop validation (legacy)</span>
+            </Show>
             <Show when={r().webSearch}>
               <span>web search on</span>
             </Show>
@@ -180,19 +184,144 @@ export function RunEntry(props: Props) {
               </Collapsible>
             </Show>
 
-            <dl class="flex flex-wrap gap-x-6 gap-y-2 border-t border-rule pt-3 text-sm">
-              <For each={METRICS}>
-                {(m) => (
-                  <div class="flex gap-1.5">
-                    <dt class="text-muted">{m.label}</dt>
-                    <dd class="font-semibold text-ink-2 tabular-nums">{formatMetric(m.id, r().metrics[m.id])}</dd>
-                  </div>
+            <Evaluation
+              run={r()}
+              judge={props.judge}
+              disabled={props.retryDisabled}
+              onEvaluate={() => props.onEvaluate(r())}
+            />
+
+            <div class="flex flex-col gap-2 border-t border-rule pt-3 text-sm">
+              <For each={METRIC_GROUPS}>
+                {(g) => (
+                  <dl class="flex flex-wrap gap-x-6 gap-y-1">
+                    <span class="w-24 shrink-0 text-muted">{g.label}</span>
+                    <For each={metricsInGroup(g.id)}>
+                      {(m) => (
+                        <div class="flex gap-1.5" title={m.description}>
+                          <dt class="text-muted">{m.label}</dt>
+                          <dd class="font-semibold text-ink-2 tabular-nums">{formatMetric(m.id, r().metrics[m.id])}</dd>
+                        </div>
+                      )}
+                    </For>
+                  </dl>
                 )}
               </For>
-            </dl>
+            </div>
           </Match>
         </Switch>
       </div>
     </article>
+  );
+}
+
+/** Post-hoc evaluation of the answer: status, judge verdict and rubric, why some scores are missing. */
+function Evaluation(props: { run: RunRecord; judge: ModelInfo | null; disabled: boolean; onEvaluate: () => void }) {
+  const ev = () => props.run.evaluation;
+  const result = () => ev()?.result ?? null;
+  const errors = () => Object.entries(result()?.errors ?? {});
+  const label = (key: string) => (key === "judge" ? "LLM judge" : metricById(key as MetricId)?.label ?? key);
+
+  const evaluateButton = (text: string) => (
+    <button
+      type="button"
+      class="btn btn-secondary"
+      disabled={props.disabled || !props.judge}
+      onClick={() => props.onEvaluate()}
+    >
+      {text}
+    </button>
+  );
+
+  return (
+    <section class="flex flex-col gap-2" aria-label="Evaluation">
+      <span class="text-sm text-muted">Evaluation</span>
+      <Switch>
+        <Match when={!ev()}>
+          <div class="flex flex-wrap items-center gap-3">
+            <p class="text-sm text-ink-2">
+              Not evaluated yet.{" "}
+              {props.judge ? `${props.judge.label} would judge it.` : "Pick a judge model on the left."}
+            </p>
+            {evaluateButton("Evaluate")}
+          </div>
+        </Match>
+
+        <Match when={ev()?.status === "running"}>
+          <div class="flex flex-col gap-2" role="status">
+            <span class="text-sm text-ink-2">{ev()?.judgeModelLabel} is judging the answer…</span>
+            <div class="h-3 w-2/3 bg-paper-3" />
+          </div>
+        </Match>
+
+        <Match when={ev()?.status === "error"}>
+          <div class="flex flex-col items-start gap-3 border-l-2 border-error pl-4" role="alert">
+            <p class="text-error">{ev()?.error}</p>
+            {evaluateButton("Evaluate again")}
+          </div>
+        </Match>
+
+        <Match when={ev()?.status === "ok" && ev()!.result}>
+          <div class="flex flex-col gap-2">
+            <p class="text-ink-2">
+              <Show
+                when={result()?.judge}
+                fallback={<span class="font-semibold text-ink">No verdict from the judge.</span>}
+              >
+                {(j) => (
+                  <>
+                    <span class="font-semibold text-ink">{j().passed ? "Passed" : "Not passed"}</span>
+                    <Show when={j().feedback && j().feedback !== "OK"}>: {j().feedback}</Show>
+                  </>
+                )}
+              </Show>{" "}
+              <span class="text-sm text-muted">
+                Judged by {ev()?.judgeModelLabel} in {formatMetric("e2eLatencyMs", result()?.latencyMs)}.
+              </span>
+            </p>
+
+            <Show when={result()?.judge}>
+              {(j) => (
+                <Collapsible class="border-y border-rule">
+                  <Collapsible.Trigger class="flex w-full cursor-pointer items-center gap-2 py-2.5 text-left text-sm font-semibold text-ink-2 outline-offset-[-2px] hover:text-ink">
+                    <ChevronRight class="chevron shrink-0" />
+                    Judge rubric
+                  </Collapsible.Trigger>
+                  <Collapsible.Content>
+                    <ul class="flex flex-col gap-2 pb-4 pl-6 text-sm">
+                      <For each={j().criteria}>
+                        {(c) => (
+                          <li class="grid grid-cols-[8rem_3rem_minmax(0,1fr)] gap-x-3">
+                            <span class="text-muted">{c.label}</span>
+                            <span class="font-semibold text-ink tabular-nums">
+                              {c.score == null ? "n/a" : `${c.score}/5`}
+                            </span>
+                            <span class="text-ink-2">{c.comment}</span>
+                          </li>
+                        )}
+                      </For>
+                    </ul>
+                  </Collapsible.Content>
+                </Collapsible>
+              )}
+            </Show>
+
+            <Show when={errors().length > 0}>
+              <ul class="flex flex-col gap-0.5 text-sm text-muted">
+                <For each={errors()}>
+                  {([key, why]) => (
+                    <li>
+                      {label(key)} not scored: {why}
+                    </li>
+                  )}
+                </For>
+              </ul>
+            </Show>
+
+            <div>{evaluateButton("Evaluate again")}</div>
+          </div>
+        </Match>
+      </Switch>
+    </section>
   );
 }
