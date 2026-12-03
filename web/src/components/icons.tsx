@@ -54,3 +54,10 @@ export const Send = (p: IconProps) => (
     <path d="M2.5 8h10M9 4.5 12.5 8 9 11.5" />
   </svg>
 );
+
+export const Info = (p: IconProps) => (
+  <svg {...base} {...p} aria-hidden="true">
+    <circle cx="8" cy="8" r="6.25" />
+    <path d="M8 7v4.5M8 4.5v.5" />
+  </svg>
+);

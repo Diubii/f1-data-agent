@@ -5,6 +5,7 @@ import { METRIC_GROUPS, formatMetric, metricById, metricsInGroup, type MetricId 
 import type { RunRecord } from "../store/runs";
 import { ChevronRight } from "./icons";
 import { LiveRun } from "./LiveRun";
+import { MetricInfo } from "./MetricInfo";
 import { Markdown } from "./Markdown";
 
 const STEP_LABEL: Record<AgentStepKind, string> = {
@@ -194,8 +195,11 @@ export function RunEntry(props: Props) {
                     <span class="w-24 shrink-0 text-muted">{g.label}</span>
                     <For each={metricsInGroup(g.id)}>
                       {(m) => (
-                        <div class="flex gap-1.5" title={m.description}>
-                          <dt class="text-muted">{m.label}</dt>
+                        <div class="flex items-center gap-1.5">
+                          <dt class="flex items-center gap-0.5 text-muted">
+                            {m.label}
+                            <MetricInfo metric={m} />
+                          </dt>
                           <dd class="font-semibold text-ink-2 tabular-nums">{formatMetric(m.id, r().metrics[m.id])}</dd>
                         </div>
                       )}

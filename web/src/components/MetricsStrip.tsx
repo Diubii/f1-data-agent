@@ -3,6 +3,7 @@ import { Tabs } from "@kobalte/core/tabs";
 import { METRIC_GROUPS, formatMetric, metricsInGroup, type MetricDefinition, type MetricGroup } from "../metrics/definitions";
 import { modelSummary } from "../metrics/aggregate";
 import { lastFinishedRun, runs } from "../store/runs";
+import { MetricInfo } from "./MetricInfo";
 
 const TAB_KEY = "f1-agent.metrics.tab";
 
@@ -92,9 +93,11 @@ function MetricCell(props: { metric: MetricDefinition }) {
   return (
     <div
       class="flex min-w-0 flex-col gap-1 border-l border-rule py-3 pl-4 first:border-l-0 first:pl-0"
-      title={props.metric.description}
     >
-      <dt class="text-sm font-medium text-muted">{props.metric.label}</dt>
+      <dt class="flex items-center gap-1 text-sm font-medium text-muted">
+        {props.metric.label}
+        <MetricInfo metric={props.metric} />
+      </dt>
       <dd class="flex flex-col gap-0.5">
         <span class="text-xl font-semibold leading-tight text-ink tabular-nums">
           {last() ? formatMetric(props.metric.id, last()!.metrics[props.metric.id]) : "n/a"}
