@@ -12,3 +12,4 @@ const agentUrl = import.meta.env.VITE_AGENT_URL as string | undefined;
 export const agentClient: AgentClient = agentUrl ? createHttpAgentClient(agentUrl) : createMockAgentClient();
 
 export type * from "./types";
+export { toolsFor } from "./tools";

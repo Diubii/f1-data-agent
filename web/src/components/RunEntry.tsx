@@ -47,6 +47,9 @@ export function RunEntry(props: Props) {
             <Show when={r().dataSource === "json"}>
               <span>extracted JSON</span>
             </Show>
+            <Show when={r().disabledTools?.length}>
+              <span>tools off: {r().disabledTools?.join(", ")}</span>
+            </Show>
             <span>{r().queryId ?? "free query"}</span>
             <time dateTime={r().startedAt}>{time.format(new Date(r().startedAt))}</time>
             <Show when={r().batchId}>

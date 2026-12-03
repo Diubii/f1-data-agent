@@ -44,30 +44,52 @@ with upgrades), state the interpretation you chose before the answer.
 
 NO_WEB_MISSING_RULE = "If the documents are missing or do not contain the answer, say so plainly."
 
-WEB_MISSING_RULE = """Web search is enabled. If the local documents are missing or do not contain \
+# The tool rules are assembled from the tools the run actually has: a tool the user switched off is never
+# named, so the model does not know it exists.
+WEB_SEARCH_RULE = """Web search is enabled. If the local documents are missing or do not contain \
 the answer, you MUST call web_search before answering: the FIA publishes every Car Presentation Submissions \
 document on fia.com, so search for it (e.g. "FIA <Grand Prix> <season> car presentation submissions") and for \
-reliable summaries of it. When a result points to the document itself (a fia.com PDF), open it with \
-read_web_page instead of searching again. Use at most 5 searches: if they find nothing, stop and say the \
-data is unavailable. Prefer fia.com and team sites, cite every web page you use by URL, and say clearly \
-which figures come from the web rather than from the local documents."""
+reliable summaries of it. Use at most 5 searches: if they find nothing, stop and say the data is unavailable. \
+Prefer fia.com and team sites, cite every web page you use by URL, and say clearly which figures come from the \
+web rather than from the local documents."""
+
+READ_WEB_PAGE_RULE = """When a result points to the document itself (a fia.com PDF), open it with \
+read_web_page instead of searching again."""
+
+PDF_RULES = {
+    "list_documents": "Start with list_documents.",
+    "read_document": "Open a document without a page to get its page index, then read only the pages you need "
+    "(each team has its own page).",
+}
+
+JSON_INTRO = "The documents are available as structured data extracted from the FIA PDFs."
+JSON_RULES = {
+    "query_updates": "For any count, ranking or comparison call query_updates with filters (season, team, "
+    "grand_prix, reason_category, component) and use its TOTAL and breakdowns as they are: do not count rows "
+    "yourself.",
+    "list_events": "Use list_events to see which Grand Prix exist.",
+    "read_event": "Use read_event when you need the descriptions of the updates.",
+}
+JSON_OUTRO = "Cite the PDF path and page that each row carries."
 
 
-PDF_TOOLS_RULE = """Start with list_documents. Open a document without a page to get its page index, then \
-read only the pages you need (each team has its own page)."""
-
-JSON_TOOLS_RULE = """The documents are available as structured data extracted from the FIA PDFs. For any \
-count, ranking or comparison call query_updates with filters (season, team, grand_prix, reason_category, \
-component) and use its TOTAL and breakdowns as they are: do not count rows yourself. Use list_events to see \
-which Grand Prix exist, and read_event only when you need the descriptions of the updates. Cite the PDF path \
-and page that each row carries."""
+def _tools_rule(data_source: DataSource, names: set[str]) -> str:
+    if data_source == "json":
+        parts = [JSON_RULES[n] for n in JSON_RULES if n in names]
+        return " ".join([JSON_INTRO, *parts, JSON_OUTRO]) if parts else "No extra tool is available."
+    parts = [PDF_RULES[n] for n in PDF_RULES if n in names]
+    return " ".join(parts) or "No extra tool is available."
 
 
-def system_prompt(web_search: bool, data_source: DataSource = "pdf") -> str:
-    return SYSTEM_PROMPT.format(
-        missing_rule=WEB_MISSING_RULE if web_search else NO_WEB_MISSING_RULE,
-        tools_rule=JSON_TOOLS_RULE if data_source == "json" else PDF_TOOLS_RULE,
-    )
+def _missing_rule(names: set[str]) -> str:
+    if "web_search" not in names:
+        return NO_WEB_MISSING_RULE
+    return WEB_SEARCH_RULE + (" " + READ_WEB_PAGE_RULE if "read_web_page" in names else "")
+
+
+def system_prompt(web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()) -> str:
+    names = {t.name for t in get_tools(web_search, data_source, disabled)}
+    return SYSTEM_PROMPT.format(missing_rule=_missing_rule(names), tools_rule=_tools_rule(data_source, names))
 
 
 class Validation(BaseModel):
@@ -274,12 +296,22 @@ def _evidence(messages: list[BaseMessage]) -> str:
 # ---------------------------------------------------------------- graphs
 
 
-def build_direct(llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf"):
-    return create_react_agent(llm, get_tools(web_search, data_source), prompt=system_prompt(web_search, data_source))
+def _react(llm: BaseChatModel, web_search: bool, data_source: DataSource, disabled: frozenset[str]):
+    return create_react_agent(
+        llm, get_tools(web_search, data_source, disabled), prompt=system_prompt(web_search, data_source, disabled)
+    )
 
 
-def build_validated(llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf"):
-    solver_agent = create_react_agent(llm, get_tools(web_search, data_source), prompt=system_prompt(web_search, data_source))
+def build_direct(
+    llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()
+):
+    return _react(llm, web_search, data_source, disabled)
+
+
+def build_validated(
+    llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()
+):
+    solver_agent = _react(llm, web_search, data_source, disabled)
     judge = llm.with_structured_output(Validation, include_raw=True)
 
     async def solver(state: SolveState, config: RunnableConfig) -> SolveState:
@@ -311,7 +343,7 @@ def build_validated(llm: BaseChatModel, web_search: bool, data_source: DataSourc
             + (
                 "5) web search was enabled: if the local documents lacked the answer, the agent must have tried "
                 "web_search before reporting the data as unavailable."
-                if web_search
+                if web_search and "web_search" not in disabled
                 else "Missing data honestly reported is acceptable."
             )
         )
@@ -343,13 +375,18 @@ def build_validated(llm: BaseChatModel, web_search: bool, data_source: DataSourc
 
 
 async def run_agent(
-    llm: BaseChatModel, question: str, approach: Approach, web_search: bool = False, data_source: DataSource = "pdf"
+    llm: BaseChatModel,
+    question: str,
+    approach: Approach,
+    web_search: bool = False,
+    data_source: DataSource = "pdf",
+    disabled_tools: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """Run one question and return the dashboard's AgentResponse shape."""
     config: RunnableConfig = {"recursion_limit": RECURSION_LIMIT}
 
     if approach == "direct":
-        result = await build_direct(llm, web_search, data_source).ainvoke({"messages": [HumanMessage(question)]}, config)
+        result = await build_direct(llm, web_search, data_source, disabled_tools).ainvoke({"messages": [HumanMessage(question)]}, config)
         messages: list[BaseMessage] = result["messages"]
         llm_calls = [m for m in messages if _is_llm_call(m)]
         tool_calls = sum(len(m.tool_calls) for m in llm_calls)
@@ -360,10 +397,10 @@ async def run_agent(
             "toolCalls": _tool_calls(messages),
             "usage": _usage(messages),
             "stepCount": len(llm_calls) + tool_calls,
-            "raw": {"approach": approach, "webSearch": web_search, "dataSource": data_source, "messages": messages_to_dict(messages)},
+            "raw": {"approach": approach, "webSearch": web_search, "dataSource": data_source, "disabledTools": sorted(disabled_tools), "messages": messages_to_dict(messages)},
         }
 
-    state = await build_validated(llm, web_search, data_source).ainvoke({"question": question, "iterations": 0}, config)
+    state = await build_validated(llm, web_search, data_source, disabled_tools).ainvoke({"question": question, "iterations": 0}, config)
     reasoning: list[dict[str, str]] = []
     all_messages: list[BaseMessage] = []
     for entry in state["trace"]:
@@ -399,6 +436,7 @@ async def run_agent(
             "approach": approach,
             "webSearch": web_search,
             "dataSource": data_source,
+            "disabledTools": sorted(disabled_tools),
             "approved": bool(state.get("approved")),
             "attempts": state.get("iterations"),
             "messages": messages_to_dict(all_messages),

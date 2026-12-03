@@ -2,7 +2,8 @@ import { createEffect } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
 import { agentClient, type ModelInfo } from "./agent";
 import { PRESET_QUERIES } from "./data/queries";
-import { approach, dataSource, modelId, setModelId, webSearch } from "./lib/settings";
+import { approach, dataSource, disabledTools, modelId, setModelId, webSearch } from "./lib/settings";
+import { toolsFor } from "./agent";
 import { useRunner } from "./lib/runner";
 import type { RunRecord } from "./store/runs";
 import { AppHeader } from "./components/AppHeader";
@@ -14,6 +15,12 @@ export default function App() {
   const models = useQuery(() => ({
     queryKey: ["models"],
     queryFn: () => agentClient.listModels(),
+    staleTime: Infinity,
+  }));
+
+  const tools = useQuery(() => ({
+    queryKey: ["tools"],
+    queryFn: () => agentClient.listTools(),
     staleTime: Infinity,
   }));
 
@@ -31,9 +38,15 @@ export default function App() {
 
   const runner = useRunner();
 
+  // Only the switched-off tools that this run's set actually contains reach the backend.
+  const activeDisabled = () => {
+    const names = new Set(toolsFor(tools.data ?? [], dataSource(), webSearch()).map((t) => t.name));
+    return disabledTools().filter((n) => names.has(n));
+  };
+
   const run = (query: string, queryId: string | null) => {
     const m = model();
-    if (m) void runner.runOne({ query, queryId, model: m, approach: approach(), webSearch: webSearch(), dataSource: dataSource() });
+    if (m) void runner.runOne({ query, queryId, model: m, approach: approach(), webSearch: webSearch(), dataSource: dataSource(), disabledTools: activeDisabled() });
   };
 
   const runAll = () => {
@@ -45,6 +58,7 @@ export default function App() {
         approach(),
         webSearch(),
         dataSource(),
+        activeDisabled(),
       );
     }
   };
@@ -58,6 +72,7 @@ export default function App() {
         approach: r.approach,
         webSearch: r.webSearch ?? false,
         dataSource: r.dataSource ?? "pdf",
+        disabledTools: r.disabledTools ?? [],
       });
   };
 
@@ -72,6 +87,7 @@ export default function App() {
         left={
           <ConfigPanel
             models={models.data}
+            tools={tools.data}
             modelsLoading={models.isPending}
             modelsError={models.error}
             onRetryModels={() => void models.refetch()}

@@ -26,7 +26,20 @@ const [webSearch, setWebSearchSignal] = createSignal<boolean>(params.get("web") 
 
 const [dataSource, setDataSourceSignal] = createSignal<DataSource>(params.get("source") === "json" ? "json" : "pdf");
 
-export { modelId, approach, webSearch, dataSource };
+const [disabledTools, setDisabledToolsSignal] = createSignal<string[]>(
+  (params.get("off") ?? "").split(",").filter(Boolean),
+);
+
+export { modelId, approach, webSearch, dataSource, disabledTools };
+
+/** Switches one tool on or off; kept in the query string as `?off=name,name`. */
+export function setToolEnabled(name: string, enabled: boolean) {
+  const next = disabledTools().filter((n) => n !== name);
+  if (!enabled) next.push(name);
+  next.sort();
+  setDisabledToolsSignal(next);
+  writeParam("off", next.join(",") || null);
+}
 
 export function setDataSource(value: DataSource) {
   setDataSourceSignal(value);
