@@ -231,6 +231,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 # local models: ollama serve, then ollama pull gemma4:e4b
 ```
 
+To start backend and dashboard together, from the repo root: `./dev.sh` on macOS/Linux, `.\dev.ps1` on Windows (PowerShell). Ctrl+C stops both; `AGENT_PORT` changes the backend port.
+
 **Data source** is a selector in the configuration panel: `PDF documents` (default) gives the agent the PDF tools, `Extracted JSON` the JSON tools. The system prompt changes with it; the validator does not. Each run records `dataSource` (missing means `pdf`), so the two can be compared on the same questions and models.
 
 **Tools** is a list of checkboxes in the configuration panel, one per tool of the current set (data source, plus web tools when web search is on). A tool switched off is removed from the agent and is never named to the model: the system prompt's tool rules are assembled from the tools the run has (`_tools_rule`, `_missing_rule` in `graph.py`), and tool docstrings and error messages never mention other tools. Keep it that way when adding a tool. The dashboard reads the list from `GET /tools` (`tool_catalogue()` in `tools.py`: name, label, first paragraph of the docstring, group `pdf`/`json`/`web`), so a new tool shows up with no change in `web/`; the backend rejects unknown names with 422. The choice is in the query string (`?off=read_event,web_search`) and each run records `disabledTools` (missing means none).
