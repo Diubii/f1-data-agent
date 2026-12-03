@@ -4,6 +4,7 @@ import type { AgentStepKind, ModelInfo } from "../agent";
 import { METRIC_GROUPS, formatMetric, metricById, metricsInGroup, type MetricId } from "../metrics/definitions";
 import type { RunRecord } from "../store/runs";
 import { ChevronRight } from "./icons";
+import { LiveRun } from "./LiveRun";
 import { Markdown } from "./Markdown";
 
 const STEP_LABEL: Record<AgentStepKind, string> = {
@@ -64,12 +65,7 @@ export function RunEntry(props: Props) {
 
         <Switch>
           <Match when={r().status === "running"}>
-            <div class="flex flex-col gap-2" role="status">
-              <span class="text-sm text-ink-2">The agent is working…</span>
-              <div class="h-3 w-11/12 bg-paper-3" />
-              <div class="h-3 w-3/4 bg-paper-3" />
-              <div class="h-3 w-1/2 bg-paper-3" />
-            </div>
+            <LiveRun runId={r().id} startedAt={r().startedAt} />
           </Match>
 
           <Match when={r().status === "error"}>

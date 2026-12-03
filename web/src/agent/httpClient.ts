@@ -1,4 +1,4 @@
-import type { AgentClient, AgentResponse, EvaluationResponse, ModelInfo, ToolInfo } from "./types";
+import type { AgentClient, AgentResponse, AgentStreamEvent, EvaluationResponse, ModelInfo, ToolInfo } from "./types";
 
 /**
  * Talks to the Python backend in `agent/` (FastAPI + LangChain/LangGraph).
@@ -7,7 +7,7 @@ import type { AgentClient, AgentResponse, EvaluationResponse, ModelInfo, ToolInf
 export function createHttpAgentClient(baseUrl: string): AgentClient {
   const url = (path: string) => `${baseUrl.replace(/\/+$/, "")}${path}`;
 
-  async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  async function send(path: string, init?: RequestInit): Promise<Response> {
     let res: Response;
     try {
       res = await fetch(url(path), init);
@@ -23,7 +23,32 @@ export function createHttpAgentClient(baseUrl: string): AgentClient {
       const detail = typeof body?.detail === "string" ? body.detail : JSON.stringify(body?.detail ?? res.statusText);
       throw new Error(detail);
     }
-    return (await res.json()) as T;
+    return res;
+  }
+
+  async function request<T>(path: string, init?: RequestInit): Promise<T> {
+    return (await (await send(path, init)).json()) as T;
+  }
+
+  /** Reads the NDJSON stream of `POST /run/stream`, forwards each event, resolves with the final response. */
+  async function stream(res: Response, onEvent?: (event: AgentStreamEvent) => void): Promise<AgentResponse> {
+    if (!res.body) throw new Error("The agent backend sent no stream.");
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (value) buffer += value;
+      const lines = buffer.split("\n");
+      buffer = done ? "" : (lines.pop() ?? "");
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const event = JSON.parse(line) as AgentStreamEvent | { type: "done"; response: AgentResponse } | { type: "error"; message: string };
+        if (event.type === "done") return event.response;
+        if (event.type === "error") throw new Error(event.message);
+        onEvent?.(event);
+      }
+      if (done) throw new Error("The agent stream ended without an answer.");
+    }
   }
 
   return {
@@ -31,8 +56,8 @@ export function createHttpAgentClient(baseUrl: string): AgentClient {
 
     listTools: () => request<ToolInfo[]>("/tools"),
 
-    run: (req) =>
-      request<AgentResponse>("/run", {
+    run: async (req) => {
+      const res = await send("/run/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -43,7 +68,9 @@ export function createHttpAgentClient(baseUrl: string): AgentClient {
           disabledTools: req.disabledTools ?? [],
         }),
         signal: req.signal,
-      }),
+      });
+      return stream(res, req.onEvent);
+    },
 
     evaluate: ({ signal, ...body }) =>
       request<EvaluationResponse>("/evaluate", {

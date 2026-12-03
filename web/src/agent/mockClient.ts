@@ -79,6 +79,17 @@ function buildSteps(req: AgentRequest, deliberate: boolean): AgentStep[] {
   return steps;
 }
 
+/** Sends `text` a few words at a time, like a model streaming its tokens. */
+async function streamWords(text: string, type: "thinking" | "text", req: AgentRequest, totalMs: number) {
+  if (!req.onEvent) return wait(totalMs, req.signal);
+  const words = text.split(/(?<=\s)/);
+  const chunks = Math.max(1, Math.ceil(words.length / 3));
+  for (let i = 0; i < words.length; i += 3) {
+    await wait(totalMs / chunks, req.signal);
+    req.onEvent({ type, text: words.slice(i, i + 3).join("") });
+  }
+}
+
 export function createMockAgentClient(): AgentClient {
   return {
     // The mock calls no tools, so there is nothing to switch off.
@@ -101,7 +112,8 @@ export function createMockAgentClient(): AgentClient {
 
       const [min, max] = model.latencyMs;
       const jitter = (hash(req.query + req.modelId + Date.now()) % 1000) / 1000;
-      await wait(min + (max - min) * jitter, req.signal);
+      const latency = min + (max - min) * jitter;
+      await wait(latency * 0.2, req.signal);
 
       if (req.query.includes("[error]")) {
         throw new Error("The mock simulated a provider error (the query contains [error]).");
@@ -112,6 +124,18 @@ export function createMockAgentClient(): AgentClient {
       const answer =
         `Simulated answer from the mock: no model is connected yet, so there is no real figure here. ` +
         `With the real model, the question “${req.query}” would be answered with the query shown in the reasoning.`;
+
+      // Simulated stream: thinking, one tool call with its result, then the answer. Same total latency.
+      const thinking = reasoning.filter((s) => s.kind === "thought").map((s) => s.content).join("\n\n");
+      const query = reasoning.find((s) => s.kind === "query");
+      const result = reasoning.find((s) => s.kind === "result");
+      await streamWords(thinking, "thinking", req, latency * 0.35);
+      const call = { id: "mock-call-1", name: "mock_sql", args: { query: query?.content ?? "" } };
+      req.onEvent?.({ type: "turn_end", text: "", thinking, toolCalls: [call] });
+      await wait(latency * 0.1, req.signal);
+      req.onEvent?.({ type: "tool_result", id: call.id, name: call.name, output: result?.content ?? "" });
+      await streamWords(answer, "text", req, latency * 0.35);
+      req.onEvent?.({ type: "turn_end", text: answer, thinking: "", toolCalls: [] });
       const seasons = seasonsIn(req.query);
 
       const systemPrompt = 1200; // fixed tokens: instructions + dataset schema

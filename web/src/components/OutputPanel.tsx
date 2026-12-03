@@ -1,5 +1,6 @@
 import { For, Show, createEffect, on } from "solid-js";
 import type { ModelInfo } from "../agent";
+import { liveVersion } from "../store/live";
 import { runs, type RunRecord } from "../store/runs";
 import { ChatComposer } from "./ChatComposer";
 import { MetricsStrip } from "./MetricsStrip";
@@ -21,10 +22,10 @@ export function OutputPanel(props: Props) {
   // true while the user stays at the bottom: if they scroll up to read, leave them there.
   let stick = true;
 
-  // Like a chat: a new row scrolls into view, and again when its answer arrives.
+  // Like a chat: a new row scrolls into view, follows what the agent streams, and again when its answer arrives.
   createEffect(
     on(
-      () => [runs.length, runs.at(-1)?.status] as const,
+      () => [runs.length, runs.at(-1)?.status, liveVersion()] as const,
       (_, prev) => {
         if (prev !== undefined && stick) queueMicrotask(() => scroller.scrollTo({ top: scroller.scrollHeight }));
       },

@@ -69,7 +69,29 @@ export interface AgentRequest {
   /** Tools switched off for this run (names from `listTools()`). Empty or missing: every tool of the set. */
   disabledTools?: string[];
   signal?: AbortSignal;
+  /** Called for each event while the agent works, so the UI can show it live. Optional: `run` still
+   *  resolves with the complete response, and clients that cannot stream never call it. */
+  onEvent?: (event: AgentStreamEvent) => void;
 }
+
+/** A tool the model asked for in one turn. */
+export interface StreamedToolCall {
+  id: string;
+  name: string;
+  args: Record<string, unknown>;
+}
+
+/**
+ * What the agent does while it runs (`POST /run/stream`, one JSON object per line).
+ * A turn is one model call: thinking and text arrive piece by piece, then `turn_end` closes it with the
+ * full text (authoritative, also for providers that do not stream) and the tools it asked for.
+ * A turn with no tool calls is the answer.
+ */
+export type AgentStreamEvent =
+  | { type: "thinking"; text: string }
+  | { type: "text"; text: string }
+  | { type: "turn_end"; text: string; thinking: string; toolCalls: StreamedToolCall[] }
+  | { type: "tool_result"; id: string; name: string; output: string };
 
 export interface AgentResponse {
   /** Chain of thought / workflow steps, in order. May be empty. */

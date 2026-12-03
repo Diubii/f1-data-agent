@@ -2,22 +2,26 @@
 
 GET  /models    -> ModelInfo[] with location (remote/local) and availability
 POST /run       -> AgentResponse
+POST /run/stream -> NDJSON events (thinking, text, turn_end, tool_result), then done with the AgentResponse
 POST /evaluate  -> EvaluationResponse (RAGAS + LLM judge), called once the answer is written
 """
 
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable
+import json
+import logging
+from collections.abc import AsyncIterator, Awaitable
 from typing import Any, Literal, TypeVar
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from .config import FRONTEND_ORIGINS, ModelConfig, load_models
 from .evaluation import evaluate_answer
-from .graph import run_agent
+from .graph import run_agent, stream_agent
 from .llms import ModelUnavailable, availability, build_llm
 from .tools import all_tool_names, tool_catalogue
 
@@ -91,20 +95,46 @@ async def tools() -> list[dict[str, str]]:
     return tool_catalogue()
 
 
-@app.post("/run")
-async def run(body: RunBody, request: Request) -> dict:
+def _prepare(body: RunBody) -> tuple[ModelConfig, Any, frozenset[str]]:
+    """Checks shared by /run and /run/stream; they fail with a status code before any work starts."""
     cfg = _model(body.modelId)
     try:
-        llm = build_llm(cfg)
+        llm = build_llm(cfg, show_thinking=True)
     except ModelUnavailable as exc:
         raise HTTPException(503, str(exc)) from exc
     unknown = set(body.disabledTools) - all_tool_names()
     if unknown:
         raise HTTPException(422, f"Unknown tools: {', '.join(sorted(unknown))}")
-    disabled = frozenset(body.disabledTools)
+    return cfg, llm, frozenset(body.disabledTools)
+
+
+@app.post("/run")
+async def run(body: RunBody, request: Request) -> dict:
+    cfg, llm, disabled = _prepare(body)
     return await _until_done(
         run_agent(llm, body.query, body.webSearch, body.dataSource, disabled), request, cfg.label
     )
+
+
+@app.post("/run/stream")
+async def run_stream(body: RunBody) -> StreamingResponse:
+    """Same run as /run, streamed as NDJSON (one JSON event per line). When the browser aborts (Stop),
+    Starlette cancels the generator, which cancels the agent."""
+    cfg, llm, disabled = _prepare(body)
+
+    async def events() -> AsyncIterator[str]:
+        try:
+            async for event in stream_agent(llm, body.query, body.webSearch, body.dataSource, disabled):
+                yield json.dumps(event, ensure_ascii=False, default=str) + "\n"
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:  # the status is already 200: report the failure as the last event
+            logging.getLogger(__name__).exception("Streamed run failed")
+            message = f"{cfg.label} failed: {type(exc).__name__}: {exc}"
+            yield json.dumps({"type": "error", "message": message}, ensure_ascii=False) + "\n"
+
+    # No proxy buffering: each line must reach the browser as soon as it is written.
+    return StreamingResponse(events(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
 
 
 @app.post("/evaluate")
