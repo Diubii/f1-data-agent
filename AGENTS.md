@@ -124,6 +124,7 @@ Before finishing any work in `web/`, run `bun run lint` and `bun run build`: bot
 | `src/metrics/evaluate.ts` | Computes the metrics of one run (`computeMetrics`) |
 | `src/metrics/aggregate.ts` | Per-metric, per-model series, ready for charts |
 | `src/store/runs.ts` | Run history (Solid store + `localStorage`), JSON export |
+| `src/store/live.ts` | What a running run has streamed so far (in memory only, never saved), shown by `LiveRun` |
 | `src/lib/runner.ts` | `useRunner`: single and batch runs through `useMutation`, then the post-hoc evaluation; abort |
 | `src/lib/settings.ts` | Model, judge, web search and evaluation toggle in the query string |
 | `src/components/*` | UI: `AppHeader`, `ConfigPanel`, `OutputPanel` (holds `MetricsStrip`, the `RunEntry` list and `ChatComposer`), `ResizableSplit`, `icons` |
@@ -180,6 +181,7 @@ interface AgentRequest {
   dataSource?: "pdf" | "json";   // "pdf" by default: raw PDF text, or the JSON extracted from it
   disabledTools?: string[];      // tools switched off for this run (names from listTools())
   signal?: AbortSignal;          // must be honoured: the Stop button relies on it
+  onEvent?: (e: AgentStreamEvent) => void;  // live events while the agent works (see "Streaming")
 }
 
 interface AgentResponse {
@@ -227,12 +229,12 @@ Python, built like the course notebooks: LangChain chat models, `create_react_ag
 | --- | --- |
 | `agent/models.json` | **The model list**: `id`, `label`, `provider` (`google` or `ollama`), `location` (`remote` or `local`), `model` (the provider's model name), `description`, optional `num_ctx` (Ollama context window, default 32768: Ollama's own default of 4096 silently cuts the prompt). Add a model here and it appears in the picker |
 | `f1agent/config.py` | Paths, loads the root `.env`, reads `models.json` |
-| `f1agent/llms.py` | `ChatGoogleGenerativeAI` (remote) or `ChatOllama` (local); availability check for the picker |
+| `f1agent/llms.py` | `ChatGoogleGenerativeAI` (remote) or `ChatOllama` (local); availability check for the picker. `show_thinking=True` (agent only, not the judge) returns the thinking separately: `include_thoughts` for Gemini, `reasoning=True` for Ollama models whose `/api/show` lists the `thinking` capability |
 | `f1agent/tools.py` | `get_tools(web_search, data_source, disabled)`. PDF tools: `list_documents(season, grand_prix)` and `read_document(path, page)` over `Data/UpdateData`; `web_search(query)` and `read_web_page(url, page)` only when the run has web search on |
 | `f1agent/json_tools.py` | JSON tools over `Data/Extracted` (schema in `Scripts/ExtractCarPresentationSubmissions/Documentation.md`): `list_events`, `query_updates(season, team, grand_prix, reason_category, component)` (rows plus totals and breakdowns computed in Python) and `read_event(path, team)`. Every row carries its PDF path and page, returned as `sources` |
 | `f1agent/graph.py` | The ReAct agent. Maps messages to `reasoning`, `sources`, `usage`, `stepCount`, `loop`, `contexts` |
 | `f1agent/evaluation.py` | Post-hoc evaluation: RAGAS metrics (`ragas.metrics.collections`) and the LLM judge rubric, with the judge model the user picked |
-| `f1agent/server.py` | FastAPI: `GET /models`, `GET /tools`, `POST /run`, `POST /evaluate`; cancels the work when the browser aborts (Stop) |
+| `f1agent/server.py` | FastAPI: `GET /models`, `GET /tools`, `POST /run`, `POST /run/stream` (NDJSON events), `POST /evaluate`; cancels the work when the browser aborts (Stop) |
 
 Environment (`.env` at the repo root, template in `.env.example`): `GOOGLE_API_KEY` for remote Gemini models; local Ollama models need no key, only `OLLAMA_BASE_URL`; `GOOGLE_EMBED_MODEL` / `OLLAMA_EMBED_MODEL` for RAGAS answer relevancy (defaults `gemini-embedding-001` / `nomic-embed-text`); `VITE_AGENT_URL` for the dashboard; `AGENT_CORS_ORIGINS`.
 
@@ -250,6 +252,22 @@ To start backend and dashboard together, from the repo root: `./dev.sh` on macOS
 **Tools** is a list of checkboxes in the configuration panel, one per tool of the current set (data source, plus web tools when web search is on). A tool switched off is removed from the agent and is never named to the model: the system prompt's tool rules are assembled from the tools the run has (`_tools_rule`, `_missing_rule` in `graph.py`), and tool docstrings and error messages never mention other tools. Keep it that way when adding a tool. The dashboard reads the list from `GET /tools` (`tool_catalogue()` in `tools.py`: name, label, first paragraph of the docstring, group `pdf`/`json`/`web`), so a new tool shows up with no change in `web/`; the backend rejects unknown names with 422. The choice is in the query string (`?off=read_event,web_search`) and each run records `disabledTools` (missing means none).
 
 **Web search** is a toggle in the configuration panel, off by default. Off: the agent gets only the PDF tools. On: it also gets `web_search`, the system prompt allows it only for what the PDFs lack, web pages appear in `sources` with their `url`, and the judge accepts web figures only if the answer says so and cites the URL. Each run records `webSearch`, so runs with and without web can be compared.
+
+### Streaming
+
+The dashboard calls `POST /run/stream` (`stream_agent` in `graph.py`): one JSON object per line, as the agent works.
+
+| Event | Meaning |
+| --- | --- |
+| `thinking` / `text` | A piece of the model's thinking or reply, token by token |
+| `turn_end` | One model call finished: its full `text` and `thinking` (authoritative, also for providers that do not stream) and the `toolCalls` it asked for. A turn with no tool calls is the answer |
+| `tool_result` | A tool's output, cut at 4,000 characters (the full output is in `toolCalls` of the final response) |
+| `done` | The complete `AgentResponse`, the same `POST /run` returns (`run_agent` reads the same stream) |
+| `error` | The run failed after the stream started (the status is already 200) |
+
+`httpClient.run` forwards each event to `request.onEvent` and resolves with `done`. The runner puts the events in `store/live.ts` and `LiveRun` shows them in place of the skeleton: thinking as it is written, each tool call with its output, the reply, and what the agent is doing with the elapsed seconds. When the run ends the saved record replaces it. The model's thinking is also saved as `thought` steps titled "Thinking" in `reasoning`. Latency is still measured around `run()`, so streaming does not change it. Stop aborts the fetch; Starlette then cancels the generator and the model call. The mock streams simulated events too.
+
+What you see depends on the model: local thinking models (Qwen3.5) stream their thinking; Gemini returns thought summaries only when it produces them (Flash Lite at its default thinking level usually does not), so for it you see tool calls and the reply.
 
 A reply the provider cut at the token limit (`done_reason`/`finish_reason` = `length`) gets a warning step in `reasoning` and is marked incomplete in the answer; an empty final reply is reported as "No answer", never shown blank.
 

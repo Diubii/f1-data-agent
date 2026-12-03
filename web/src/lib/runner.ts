@@ -4,6 +4,7 @@ import { agentClient, type DataSource, type ModelInfo } from "../agent";
 import { presetById } from "../data/queries";
 import { METRICS, type MetricValues } from "../metrics/definitions";
 import { computeMetrics, evaluationMetrics } from "../metrics/evaluate";
+import { applyEvent, clearLive } from "../store/live";
 import { addRun, runs, updateEvaluation, updateRun, type EvaluationRecord, type RunRecord } from "../store/runs";
 
 export interface RunInput {
@@ -63,6 +64,7 @@ export function useRunner() {
         dataSource: input.dataSource,
         disabledTools: input.disabledTools,
         signal: input.signal,
+        onEvent: (event) => applyEvent(input.runId, event),
       });
       return { response, latencyMs: performance.now() - started };
     },
@@ -100,6 +102,7 @@ export function useRunner() {
         contexts: response.contexts,
         raw: response.raw,
       });
+      clearLive(input.runId);
     },
     onError: (error, input) => {
       updateRun(input.runId, {
@@ -107,6 +110,7 @@ export function useRunner() {
         finishedAt: new Date().toISOString(),
         error: errorText(error, "Run aborted."),
       });
+      clearLive(input.runId);
     },
   }));
 

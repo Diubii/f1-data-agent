@@ -7,11 +7,19 @@ by `evaluation.py` (RAGAS + LLM judge), through the separate POST /evaluate call
 from __future__ import annotations
 
 import json
+from collections.abc import AsyncIterator
 from pathlib import PurePosixPath
 from typing import Any
 
 from langchain_core.language_models.chat_models import BaseChatModel
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage, messages_to_dict
+from langchain_core.messages import (
+    AIMessage,
+    AIMessageChunk,
+    BaseMessage,
+    HumanMessage,
+    ToolMessage,
+    messages_to_dict,
+)
 from langchain_core.runnables import RunnableConfig
 from langgraph.prebuilt import create_react_agent
 
@@ -97,6 +105,37 @@ def text_of(content: Any) -> str:
     return str(content or "").strip()
 
 
+def _thinking_parts(content: Any) -> str:
+    """Gemini thought summaries arrive as content parts of type "thinking" (with include_thoughts)."""
+    if not isinstance(content, list):
+        return ""
+    return "".join(p.get("thinking", "") for p in content if isinstance(p, dict) and p.get("type") == "thinking")
+
+
+def thinking_of(msg: BaseMessage) -> str:
+    """The model's own thinking: Ollama's `reasoning_content` (reasoning=True) or Gemini's thought parts."""
+    reasoning = msg.additional_kwargs.get("reasoning_content") if isinstance(msg, AIMessage) else None
+    return (reasoning if isinstance(reasoning, str) else "") or _thinking_parts(msg.content)
+
+
+def _deltas(chunk: AIMessageChunk) -> tuple[str, str]:
+    """(thinking, text) added by one streamed chunk. Unlike text_of, nothing is stripped: these are pieces."""
+    reasoning = chunk.additional_kwargs.get("reasoning_content")
+    thinking = (reasoning if isinstance(reasoning, str) else "") + _thinking_parts(chunk.content)
+    content = chunk.content
+    if isinstance(content, str):
+        text = content
+    elif isinstance(content, list):
+        text = "".join(
+            p if isinstance(p, str) else p.get("text", "")
+            for p in content
+            if isinstance(p, str) or (isinstance(p, dict) and p.get("type", "text") == "text")
+        )
+    else:
+        text = ""
+    return thinking, text
+
+
 def truncated(msg: BaseMessage) -> bool:
     """The provider stopped generating because the token budget ran out, not because the model finished."""
     meta = getattr(msg, "response_metadata", None) or {}
@@ -117,6 +156,9 @@ def _attempt_steps(messages: list[BaseMessage]) -> list[dict[str, str]]:
     for msg in messages:
         if isinstance(msg, AIMessage):
             text = text_of(msg.content)
+            thinking = thinking_of(msg).strip()
+            if thinking:
+                steps.append({"kind": "thought", "title": "Thinking", "content": thinking})
             if truncated(msg):
                 steps.append(TRUNCATED_STEP)
             if msg.tool_calls:
@@ -180,7 +222,7 @@ def _final_answer(messages: list[BaseMessage]) -> str:
         return text
     # Small local models sometimes end the loop with an empty turn, or put everything in their hidden
     # thinking. Say so instead of showing a blank answer.
-    thinking = text_of(last.additional_kwargs.get("reasoning_content", "")) if isinstance(last, AIMessage) else ""
+    thinking = thinking_of(last).strip()
     if thinking:
         return f"No answer: the model ended with an empty reply. Its last thinking was:\n\n{thinking}"
     return "No answer: the model ended with an empty reply after its tool calls. See the reasoning for what it tried."
@@ -299,18 +341,10 @@ def build_agent(
     )
 
 
-async def run_agent(
-    llm: BaseChatModel,
-    question: str,
-    web_search: bool = False,
-    data_source: DataSource = "pdf",
-    disabled_tools: frozenset[str] = frozenset(),
+def _response(
+    messages: list[BaseMessage], web_search: bool, data_source: DataSource, disabled_tools: frozenset[str]
 ) -> dict[str, Any]:
-    """Run one question and return the dashboard's AgentResponse shape."""
-    config: RunnableConfig = {"recursion_limit": RECURSION_LIMIT}
-    agent = build_agent(llm, web_search, data_source, disabled_tools)
-    result = await agent.ainvoke({"messages": [HumanMessage(question)]}, config)
-    messages: list[BaseMessage] = result["messages"]
+    """The dashboard's AgentResponse shape, built from the finished conversation."""
     loop = _loop_stats(messages)
     return {
         "reasoning": _attempt_steps(messages),
@@ -328,3 +362,69 @@ async def run_agent(
             "messages": messages_to_dict(messages),
         },
     }
+
+
+STREAMED_TOOL_OUTPUT = 4000
+
+
+async def stream_agent(
+    llm: BaseChatModel,
+    question: str,
+    web_search: bool = False,
+    data_source: DataSource = "pdf",
+    disabled_tools: frozenset[str] = frozenset(),
+) -> AsyncIterator[dict[str, Any]]:
+    """Run one question and yield what happens, as it happens (the events of POST /run/stream):
+
+    - `thinking` / `text`: a piece of the model's thinking or reply, token by token;
+    - `turn_end`: one model call finished; its full text and thinking, and the tools it asked for
+      (none means this was the answer);
+    - `tool_result`: a tool's output (cut at 4,000 characters; the full one is in the final response);
+    - `done`: the complete AgentResponse, the same `run_agent` returns.
+    """
+    config: RunnableConfig = {"recursion_limit": RECURSION_LIMIT}
+    agent = build_agent(llm, web_search, data_source, disabled_tools)
+    messages: list[BaseMessage] = [HumanMessage(question)]
+    async for mode, data in agent.astream({"messages": list(messages)}, config, stream_mode=["messages", "updates"]):
+        if mode == "messages":
+            chunk = data[0]
+            if isinstance(chunk, AIMessageChunk):
+                thinking, text = _deltas(chunk)
+                if thinking:
+                    yield {"type": "thinking", "text": thinking}
+                if text:
+                    yield {"type": "text", "text": text}
+            continue
+        for update in data.values():
+            for msg in (update or {}).get("messages", []):
+                messages.append(msg)
+                if isinstance(msg, AIMessage):
+                    yield {
+                        "type": "turn_end",
+                        "text": text_of(msg.content) if _is_llm_call(msg) else "",
+                        "thinking": thinking_of(msg).strip(),
+                        "toolCalls": [
+                            {"id": c.get("id") or "", "name": c["name"], "args": c.get("args", {})}
+                            for c in msg.tool_calls
+                        ],
+                    }
+                elif isinstance(msg, ToolMessage):
+                    output = text_of(msg.content)
+                    if len(output) > STREAMED_TOOL_OUTPUT:
+                        output = output[:STREAMED_TOOL_OUTPUT] + "\n[cut here; the full output is in Tool output]"
+                    yield {"type": "tool_result", "id": msg.tool_call_id, "name": msg.name or "tool", "output": output}
+    yield {"type": "done", "response": _response(messages, web_search, data_source, disabled_tools)}
+
+
+async def run_agent(
+    llm: BaseChatModel,
+    question: str,
+    web_search: bool = False,
+    data_source: DataSource = "pdf",
+    disabled_tools: frozenset[str] = frozenset(),
+) -> dict[str, Any]:
+    """Run one question and return the dashboard's AgentResponse shape (same path as the stream)."""
+    async for event in stream_agent(llm, question, web_search, data_source, disabled_tools):
+        if event["type"] == "done":
+            return event["response"]
+    raise RuntimeError("The agent stream ended without a response")

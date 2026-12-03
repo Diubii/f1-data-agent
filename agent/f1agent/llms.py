@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import httpx
 from langchain_core.language_models.chat_models import BaseChatModel
 
@@ -17,23 +19,46 @@ class ModelUnavailable(RuntimeError):
     """The model cannot run right now (missing key, local server down, model not pulled)."""
 
 
-def build_llm(cfg: ModelConfig, temperature: float = 0) -> BaseChatModel:
+@lru_cache(maxsize=32)
+def _ollama_thinks(base_url: str, model: str) -> bool:
+    """True when Ollama lists the "thinking" capability for the model. Unknown (server down): False."""
+    try:
+        res = httpx.post(f"{base_url}/api/show", json={"model": model}, timeout=2)
+        res.raise_for_status()
+    except httpx.HTTPError:
+        return False
+    return "thinking" in (res.json().get("capabilities") or [])
+
+
+def build_llm(cfg: ModelConfig, temperature: float = 0, show_thinking: bool = False) -> BaseChatModel:
+    """`show_thinking` asks the provider to return the model's thinking separately, so the dashboard can
+    stream it. It never turns thinking on or off: a model thinks (or not) exactly as it would anyway."""
     if cfg.provider == "google":
         key = google_api_key()
         if not key:
             raise ModelUnavailable("GOOGLE_API_KEY is not set in .env at the repo root.")
         from langchain_google_genai import ChatGoogleGenerativeAI
 
-        return ChatGoogleGenerativeAI(model=cfg.model, temperature=temperature, google_api_key=key)
+        # include_thoughts only returns the thought summaries Gemini already produces; the thinking level stays
+        # the model's default (Flash Lite usually returns none).
+        return ChatGoogleGenerativeAI(
+            model=cfg.model, temperature=temperature, google_api_key=key, include_thoughts=show_thinking
+        )
 
     if cfg.provider == "ollama":
         from langchain_ollama import ChatOllama
 
+        base_url = ollama_base_url()
+        # With reasoning=None langchain-ollama drops Ollama's `thinking` field; True keeps it in
+        # additional_kwargs["reasoning_content"]. Only for models that think anyway: True on any other
+        # model is an Ollama error.
+        reasoning = True if show_thinking and _ollama_thinks(base_url, cfg.model) else None
         return ChatOllama(
             model=cfg.model,
             temperature=temperature,
-            base_url=ollama_base_url(),
+            base_url=base_url,
             num_ctx=cfg.num_ctx or DEFAULT_NUM_CTX,
+            reasoning=reasoning,
         )
 
     raise ModelUnavailable(f"Unknown provider: {cfg.provider}")
