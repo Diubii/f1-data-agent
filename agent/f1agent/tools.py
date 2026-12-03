@@ -1,8 +1,9 @@
 """Tools the ReAct agent can call.
 
 The data source is chosen per run: the FIA PDFs in Data/UpdateData ("pdf", the default) or the
-JSON extracted from them in Data/Extracted ("json", see json_tools.py). Web search is optional and
-off by default: with it off, the answer can only come from the FIA documents.
+JSON extracted from them in Data/Extracted ("json", see json_tools.py). Web search and race data
+(OpenF1, see openf1_tools.py) are optional and off by default: with both off, the answer can only come
+from the FIA documents.
 """
 
 from __future__ import annotations
@@ -198,20 +199,26 @@ WEB_TOOLS = [web_search, read_web_page]
 
 
 def tool_catalogue() -> list[dict[str, str]]:
-    """Every tool the agent can get, for the dashboard's Tools list: name, label, first paragraph of the docstring, group."""
+    """Every tool the agent can get, for the dashboard's Tools list: name, label, first paragraph of the docstring,
+    group (`pdf`, `json`, `web`, `openf1`) and, for the race data tools, the category they are listed under."""
     from .json_tools import JSON_TOOLS
+    from .openf1_tools import OPENF1_CATEGORIES
 
-    groups = (("pdf", PDF_TOOLS), ("json", JSON_TOOLS), ("web", WEB_TOOLS))
-    return [
-        {
-            "name": t.name,
-            "label": t.name.replace("_", " ").capitalize(),
-            "description": " ".join(t.description.strip().split("\n\n")[0].split()),
-            "group": group,
-        }
-        for group, tools in groups
-        for t in tools
-    ]
+    groups: list[tuple[str, str | None, list]] = [("pdf", None, PDF_TOOLS), ("json", None, JSON_TOOLS), ("web", None, WEB_TOOLS)]
+    groups += [("openf1", category, tools) for category, tools in OPENF1_CATEGORIES.items()]
+    catalogue = []
+    for group, category, tools in groups:
+        for t in tools:
+            entry = {
+                "name": t.name,
+                "label": t.name.replace("_", " ").capitalize(),
+                "description": " ".join(t.description.strip().split("\n\n")[0].split()),
+                "group": group,
+            }
+            if category:
+                entry["category"] = category
+            catalogue.append(entry)
+    return catalogue
 
 
 def all_tool_names() -> set[str]:
@@ -219,12 +226,19 @@ def all_tool_names() -> set[str]:
 
 
 def get_tools(
-    web_search_enabled: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()
+    web_search_enabled: bool,
+    data_source: DataSource = "pdf",
+    disabled: frozenset[str] = frozenset(),
+    race_data: bool = False,
 ) -> list:
-    """Tools for one run: the data source's set, the web set when enabled, minus the tools the user switched off."""
+    """Tools for one run: the data source's set, the web and race data (OpenF1) sets when enabled, minus the
+    tools the user switched off."""
     from .json_tools import JSON_TOOLS
+    from .openf1_tools import OPENF1_TOOLS
 
     tools = JSON_TOOLS if data_source == "json" else PDF_TOOLS
     if web_search_enabled:
         tools = [*tools, *WEB_TOOLS]
+    if race_data:
+        tools = [*tools, *OPENF1_TOOLS]
     return [t for t in tools if t.name not in disabled]

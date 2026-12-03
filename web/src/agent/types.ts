@@ -64,6 +64,8 @@ export interface AgentRequest {
   modelId: string;
   /** Lets the agent search the web besides the FIA documents. Off by default. */
   webSearch?: boolean;
+  /** Race data tools over the OpenF1 API (results, timing, strategy, conditions). Off by default. */
+  raceData?: boolean;
   /** Where the agent reads the data: the FIA PDFs (default) or the JSON extracted from them. */
   dataSource?: DataSource;
   /** Tools switched off for this run (names from `listTools()`). Empty or missing: every tool of the set. */
@@ -166,8 +168,8 @@ export interface EvaluationResponse {
   latencyMs: number;
 }
 
-/** Which runs get the tool: those on that data source, or those with web search on. */
-export type ToolGroup = DataSource | "web";
+/** Which runs get the tool: those on that data source, those with web search on, or those with race data on. */
+export type ToolGroup = DataSource | "web" | "openf1";
 
 /** One tool of the agent, as the backend lists it (`GET /tools`). */
 export interface ToolInfo {
@@ -175,6 +177,8 @@ export interface ToolInfo {
   label: string;
   description: string;
   group: ToolGroup;
+  /** Heading the tool is listed under (race data tools: Sessions, Results, Timing, Strategy, Conditions). */
+  category?: string;
 }
 
 export interface AgentClient {

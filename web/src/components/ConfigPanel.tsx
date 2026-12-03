@@ -13,10 +13,14 @@ import {
   setToolEnabled,
   setDataSource,
   setEvaluate,
+  setRaceData,
+  setToolsEnabled,
   setWebSearch,
+  raceData,
   webSearch,
 } from "../lib/settings";
-import { Check, ChevronDown, Play, Stop } from "./icons";
+import { Check, ChevronDown, ChevronRight, Minus, Play, Stop } from "./icons";
+import { Collapsible } from "@kobalte/core/collapsible";
 import { LocationBadge } from "./LocationBadge";
 
 interface Props {
@@ -39,6 +43,8 @@ interface Props {
 
 export function ConfigPanel(props: Props) {
   const blocked = () => props.busy || !props.model;
+  const activeTools = () => toolsFor(props.tools ?? [], dataSource(), webSearch(), raceData());
+  const toolsDisabled = () => props.busy || props.model?.location === "simulated";
 
   return (
     <aside class="flex min-h-0 flex-col overflow-y-auto bg-paper-2" aria-label="Configuration">
@@ -104,33 +110,32 @@ export function ConfigPanel(props: Props) {
           disabled={props.busy || props.model?.location === "simulated"}
         />
 
-        <Show when={toolsFor(props.tools ?? [], dataSource(), webSearch()).length > 0}>
-        <fieldset class="flex flex-col gap-2" disabled={props.busy || props.model?.location === "simulated"}>
-          <legend class="label mb-2">Tools</legend>
-          <For each={toolsFor(props.tools ?? [], dataSource(), webSearch())}>
-            {(tool) => (
-              <Checkbox
-                class="flex items-start gap-3"
-                checked={!disabledTools().includes(tool.name)}
-                onChange={(on) => setToolEnabled(tool.name, on)}
-                disabled={props.busy || props.model?.location === "simulated"}
-              >
-                <Checkbox.Input class="peer" />
-                <Checkbox.Control class="mt-0.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center border border-muted bg-paper transition-colors duration-(--dur-micro) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-focus) data-checked:border-accent data-checked:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-55">
-                  <Checkbox.Indicator class="text-accent-ink">
-                    <Check />
-                  </Checkbox.Indicator>
-                </Checkbox.Control>
-                <div class="flex flex-col gap-0.5">
-                  <Checkbox.Label class="cursor-pointer text-sm font-semibold text-ink-2">
-                    {tool.label} <code class="font-normal text-muted">{tool.name}</code>
-                  </Checkbox.Label>
-                  <Checkbox.Description class="text-sm text-muted">{tool.description}</Checkbox.Description>
-                </div>
-              </Checkbox>
-            )}
-          </For>
-        </fieldset>
+        <ToggleRow
+          label="Race data"
+          description="On: the agent may also query the OpenF1 API for what happened on track: results, lap times, pit stops, tyres, weather, race control."
+          checked={raceData()}
+          onChange={setRaceData}
+          disabled={props.busy || props.model?.location === "simulated"}
+        />
+
+        <Show when={activeTools().length > 0}>
+          <fieldset class="flex flex-col gap-3" disabled={toolsDisabled()}>
+            <legend class="label mb-2">Tools</legend>
+            <For each={toolSections(activeTools())}>
+              {(section) => (
+                <Show
+                  when={section.category}
+                  fallback={
+                    <For each={section.tools}>
+                      {(tool) => <ToolCheckbox tool={tool} disabled={toolsDisabled()} />}
+                    </For>
+                  }
+                >
+                  {(category) => <ToolCategory name={category()} tools={section.tools} disabled={toolsDisabled()} />}
+                </Show>
+              )}
+            </For>
+          </fieldset>
         </Show>
       </section>
 
@@ -289,6 +294,82 @@ function ModelSelect(props: {
         </Select.Content>
       </Select.Portal>
     </Select>
+  );
+}
+
+/** Tools in display order: uncategorised ones as they come, then one section per category. */
+function toolSections(tools: ToolInfo[]): { category: string | null; tools: ToolInfo[] }[] {
+  const sections: { category: string | null; tools: ToolInfo[] }[] = [];
+  for (const tool of tools) {
+    const category = tool.category ?? null;
+    const last = sections.at(-1);
+    if (last && last.category === category) last.tools.push(tool);
+    else sections.push({ category, tools: [tool] });
+  }
+  return sections;
+}
+
+const CHECK_CONTROL =
+  "mt-0.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center border border-muted bg-paper transition-colors duration-(--dur-micro) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-focus) data-checked:border-accent data-checked:bg-accent data-indeterminate:border-accent data-indeterminate:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-55";
+
+function ToolCheckbox(props: { tool: ToolInfo; disabled: boolean }) {
+  return (
+    <Checkbox
+      class="flex items-start gap-3"
+      checked={!disabledTools().includes(props.tool.name)}
+      onChange={(on) => setToolEnabled(props.tool.name, on)}
+      disabled={props.disabled}
+    >
+      <Checkbox.Input class="peer" />
+      <Checkbox.Control class={CHECK_CONTROL}>
+        <Checkbox.Indicator class="text-accent-ink">
+          <Check />
+        </Checkbox.Indicator>
+      </Checkbox.Control>
+      <div class="flex flex-col gap-0.5">
+        <Checkbox.Label class="cursor-pointer text-sm font-semibold text-ink-2">
+          {props.tool.label} <code class="font-normal text-muted">{props.tool.name}</code>
+        </Checkbox.Label>
+        <Checkbox.Description class="text-sm text-muted">{props.tool.description}</Checkbox.Description>
+      </div>
+    </Checkbox>
+  );
+}
+
+/** One category of tools: a checkbox for the whole group (mixed when only some are on) and its tools, collapsed. */
+function ToolCategory(props: { name: string; tools: ToolInfo[]; disabled: boolean }) {
+  const names = () => props.tools.map((t) => t.name);
+  const on = () => names().filter((n) => !disabledTools().includes(n)).length;
+  return (
+    <Collapsible class="flex flex-col gap-3 border-t border-rule pt-3">
+      <div class="flex items-start gap-3">
+        <Checkbox
+          checked={on() === names().length}
+          indeterminate={on() > 0 && on() < names().length}
+          onChange={(value) => setToolsEnabled(names(), value)}
+          disabled={props.disabled}
+        >
+          <Checkbox.Input class="peer" aria-label={`All ${props.name} tools`} />
+          <Checkbox.Control class={CHECK_CONTROL}>
+            <Checkbox.Indicator class="text-accent-ink">
+              <Show when={on() === names().length} fallback={<Minus />}>
+                <Check />
+              </Show>
+            </Checkbox.Indicator>
+          </Checkbox.Control>
+        </Checkbox>
+        <Collapsible.Trigger class="flex flex-1 cursor-pointer items-center justify-between gap-2 text-left text-sm font-semibold text-ink-2 outline-offset-2 hover:text-ink">
+          <span>{props.name}</span>
+          <span class="ml-auto font-normal text-muted tabular-nums">
+            {on()} of {names().length} on
+          </span>
+          <ChevronRight class="chevron shrink-0 text-muted" />
+        </Collapsible.Trigger>
+      </div>
+      <Collapsible.Content class="flex flex-col gap-2 pl-8">
+        <For each={props.tools}>{(tool) => <ToolCheckbox tool={tool} disabled={props.disabled} />}</For>
+      </Collapsible.Content>
+    </Collapsible>
   );
 }
 

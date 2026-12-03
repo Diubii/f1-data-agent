@@ -2,7 +2,7 @@ import { createEffect } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
 import { agentClient, type ModelInfo } from "./agent";
 import { PRESET_QUERIES } from "./data/queries";
-import { dataSource, disabledTools, evaluate, judgeModelId, modelId, setJudgeModelId, setModelId, webSearch } from "./lib/settings";
+import { dataSource, disabledTools, evaluate, judgeModelId, modelId, setJudgeModelId, setModelId, raceData, webSearch } from "./lib/settings";
 import { toolsFor } from "./agent";
 import { useRunner } from "./lib/runner";
 import type { RunRecord } from "./store/runs";
@@ -57,13 +57,13 @@ export default function App() {
 
   // Only the switched-off tools that this run's set actually contains reach the backend.
   const activeDisabled = () => {
-    const names = new Set(toolsFor(tools.data ?? [], dataSource(), webSearch()).map((t) => t.name));
+    const names = new Set(toolsFor(tools.data ?? [], dataSource(), webSearch(), raceData()).map((t) => t.name));
     return disabledTools().filter((n) => names.has(n));
   };
 
   const run = (query: string, queryId: string | null) => {
     const m = model();
-    if (m) void runner.runOne({ query, queryId, model: m, webSearch: webSearch(), dataSource: dataSource(), disabledTools: activeDisabled(), judge: activeJudge() });
+    if (m) void runner.runOne({ query, queryId, model: m, webSearch: webSearch(), raceData: raceData(), dataSource: dataSource(), disabledTools: activeDisabled(), judge: activeJudge() });
   };
 
   const runAll = () => {
@@ -73,6 +73,7 @@ export default function App() {
         PRESET_QUERIES.map((q) => ({ query: q.text, queryId: q.id })),
         m,
         webSearch(),
+        raceData(),
         dataSource(),
         activeDisabled(),
         activeJudge(),
@@ -88,6 +89,7 @@ export default function App() {
         queryId: r.queryId,
         model: m,
         webSearch: r.webSearch ?? false,
+        raceData: r.raceData ?? false,
         dataSource: r.dataSource ?? "pdf",
         disabledTools: r.disabledTools ?? [],
         judge: activeJudge(),

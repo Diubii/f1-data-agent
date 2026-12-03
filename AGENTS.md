@@ -70,7 +70,7 @@ Downloaded PDFs are named `YYYY-MM-DD-RR - <Grand Prix> - Doc N - Car Presentati
 - **ESLint** 10 flat config + `typescript-eslint` + `eslint-plugin-solid`
 - Package manager: **Bun** (`bun.lock` is the lockfile; do not use npm, pnpm or yarn in `web/`)
 
-There is no TanStack Router yet: there is a single screen. Model, judge model, data source, web search, switched-off tools and evaluation live in the query string (`?model=…&judge=…&source=json&web=on&off=read_event&eval=off`, see `src/lib/settings.ts`). When the charts page arrives, add `@tanstack/solid-router` and move these into the route's typed search params.
+There is no TanStack Router yet: there is a single screen. Model, judge model, data source, web search, race data, switched-off tools and evaluation live in the query string (`?model=…&judge=…&source=json&web=on&race=on&off=read_event&eval=off`, see `src/lib/settings.ts`). When the charts page arrives, add `@tanstack/solid-router` and move these into the route's typed search params.
 
 ### Commands
 
@@ -178,6 +178,7 @@ interface AgentRequest {
   query: string;
   modelId: string;
   webSearch?: boolean;           // off by default: answers come only from the FIA PDFs
+  raceData?: boolean;            // off by default: race data tools over the OpenF1 API
   dataSource?: "pdf" | "json";   // "pdf" by default: raw PDF text, or the JSON extracted from it
   disabledTools?: string[];      // tools switched off for this run (names from listTools())
   signal?: AbortSignal;          // must be honoured: the Stop button relies on it
@@ -232,6 +233,7 @@ Python, built like the course notebooks: LangChain chat models, `create_react_ag
 | `f1agent/llms.py` | `ChatGoogleGenerativeAI` (remote) or `ChatOllama` (local); availability check for the picker. `show_thinking=True` (agent only, not the judge) returns the thinking separately: `include_thoughts` for Gemini, `reasoning=True` for Ollama models whose `/api/show` lists the `thinking` capability |
 | `f1agent/tools.py` | `get_tools(web_search, data_source, disabled)`. PDF tools: `list_documents(season, grand_prix)` and `read_document(path, page)` over `Data/UpdateData`; `web_search(query)` and `read_web_page(url, page)` only when the run has web search on |
 | `f1agent/json_tools.py` | JSON tools over `Data/Extracted` (schema in `Scripts/ExtractCarPresentationSubmissions/Documentation.md`): `list_events`, `query_updates(season, team, grand_prix, reason_category, component)` (rows plus totals and breakdowns computed in Python) and `read_event(path, team)`. Every row carries its PDF path and page, returned as `sources` |
+| `f1agent/openf1_tools.py` | Race data tools over the [OpenF1 API](https://openf1.org/docs/), grouped in `OPENF1_CATEGORIES`: Sessions (`find_sessions`, `session_drivers`), Results (`session_result`, `starting_grid`, `championship_standings`), Timing (`lap_times`, `position_changes`, `overtakes`), Strategy (`pit_stops`, `tyre_stints`), Conditions (`weather`, `race_control`). Each returns the API URL it read as its source. A shared throttle keeps to OpenF1’s free limits (3 requests/s, 30/min), retries when throttled and caches every response |
 | `f1agent/graph.py` | The ReAct agent. Maps messages to `reasoning`, `sources`, `usage`, `stepCount`, `loop`, `contexts` |
 | `f1agent/evaluation.py` | Post-hoc evaluation: RAGAS metrics (`ragas.metrics.collections`) and the LLM judge rubric, with the judge model the user picked |
 | `f1agent/server.py` | FastAPI: `GET /models`, `GET /tools`, `POST /run`, `POST /run/stream` (NDJSON events), `POST /evaluate`; cancels the work when the browser aborts (Stop) |
@@ -249,9 +251,11 @@ To start backend and dashboard together, from the repo root: `./dev.sh` on macOS
 
 **Data source** is a selector in the configuration panel: `PDF documents` (default) gives the agent the PDF tools, `Extracted JSON` the JSON tools. The system prompt changes with it; the judge does not. Each run records `dataSource` (missing means `pdf`), so the two can be compared on the same questions and models.
 
-**Tools** is a list of checkboxes in the configuration panel, one per tool of the current set (data source, plus web tools when web search is on). A tool switched off is removed from the agent and is never named to the model: the system prompt's tool rules are assembled from the tools the run has (`_tools_rule`, `_missing_rule` in `graph.py`), and tool docstrings and error messages never mention other tools. Keep it that way when adding a tool. The dashboard reads the list from `GET /tools` (`tool_catalogue()` in `tools.py`: name, label, first paragraph of the docstring, group `pdf`/`json`/`web`), so a new tool shows up with no change in `web/`; the backend rejects unknown names with 422. The choice is in the query string (`?off=read_event,web_search`) and each run records `disabledTools` (missing means none).
+**Tools** is a list of checkboxes in the configuration panel, one per tool of the current set (data source, plus web tools when web search is on). A tool switched off is removed from the agent and is never named to the model: the system prompt's tool rules are assembled from the tools the run has (`_tools_rule`, `_missing_rule` in `graph.py`), and tool docstrings and error messages never mention other tools. Keep it that way when adding a tool. The dashboard reads the list from `GET /tools` (`tool_catalogue()` in `tools.py`: name, label, first paragraph of the docstring, group `pdf`/`json`/`web`/`openf1`, and a `category` for the race data tools, shown as one collapsible heading each with a checkbox for the whole category), so a new tool shows up with no change in `web/`; the backend rejects unknown names with 422. The choice is in the query string (`?off=read_event,web_search`) and each run records `disabledTools` (missing means none).
 
 **Web search** is a toggle in the configuration panel, off by default. Off: the agent gets only the PDF tools. On: it also gets `web_search`, the system prompt allows it only for what the PDFs lack, web pages appear in `sources` with their `url`, and the judge accepts web figures only if the answer says so and cites the URL. Each run records `webSearch`, so runs with and without web can be compared.
+
+**Race data** is a toggle in the configuration panel, off by default (`?race=on`). On: the agent also gets the OpenF1 tools, for what happened on track in 2024–2026 (results, standings, lap times, overtakes, pit stops, tyres, weather, race control). The FIA documents stay the only source for upgrades. The system prompt gets one sentence per race data tool the run has (`_race_rule` in `graph.py`), each OpenF1 call is a source with its `url`, and each run records `raceData` (missing means off). OpenF1 needs no key; without an account it serves only historical data, which is all the agent needs. Some endpoints have no data for every session (`starting_grid`, `championship_*` for older races): the tool says so instead of failing.
 
 ### Streaming
 
@@ -321,7 +325,7 @@ The metrics strip, the output rows and the export show it with no other change. 
 
 ## Saving and export
 
-- Each run is a `RunRecord` (`src/store/runs.ts`): `id`, `batchId` (shared by the runs of one batch), `queryId` (`null` for free queries), `query`, `modelId`, `modelLabel`, `webSearch` (optional, missing means off), `dataSource` (optional, missing means `pdf`), `disabledTools` (optional, missing means none), `startedAt`, `finishedAt`, `status` (`running`/`ok`/`error`), `reasoning`, `answer`, `sources`, `toolCalls` (optional), `metrics`, `error`, `loop`, `contexts`, `evaluation` (`{ status, judgeModelId, judgeModelLabel, startedAt, finishedAt, result, error }`), `raw`. `approach` exists only on runs saved before the in-loop validator was removed. An evaluation left `running` when the page closed is dropped on load.
+- Each run is a `RunRecord` (`src/store/runs.ts`): `id`, `batchId` (shared by the runs of one batch), `queryId` (`null` for free queries), `query`, `modelId`, `modelLabel`, `webSearch` (optional, missing means off), `raceData` (optional, missing means off), `dataSource` (optional, missing means `pdf`), `disabledTools` (optional, missing means none), `startedAt`, `finishedAt`, `status` (`running`/`ok`/`error`), `reasoning`, `answer`, `sources`, `toolCalls` (optional), `metrics`, `error`, `loop`, `contexts`, `evaluation` (`{ status, judgeModelId, judgeModelLabel, startedAt, finishedAt, result, error }`), `raw`. `approach` exists only on runs saved before the in-loop validator was removed. An evaluation left `running` when the page closed is dropped on load.
 - The history lives in `localStorage` under the key `f1-agent.runs.v1`. Runs left `running` (page closed mid-run) are dropped on load.
 - **Export JSON** downloads `f1-agent-runs-<date>.json`:
 

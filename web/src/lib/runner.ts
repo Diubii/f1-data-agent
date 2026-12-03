@@ -12,6 +12,7 @@ export interface RunInput {
   queryId: string | null;
   model: ModelInfo;
   webSearch: boolean;
+  raceData: boolean;
   dataSource: DataSource;
   disabledTools: string[];
   /** Judge for the post-hoc evaluation; null skips it. */
@@ -61,6 +62,7 @@ export function useRunner() {
         query: input.query,
         modelId: input.model.id,
         webSearch: input.webSearch,
+        raceData: input.raceData,
         dataSource: input.dataSource,
         disabledTools: input.disabledTools,
         signal: input.signal,
@@ -77,6 +79,7 @@ export function useRunner() {
         modelId: input.model.id,
         modelLabel: input.model.label,
         webSearch: input.webSearch,
+        raceData: input.raceData,
         dataSource: input.dataSource,
         disabledTools: input.disabledTools,
         startedAt: new Date().toISOString(),
@@ -186,6 +189,7 @@ export function useRunner() {
     items: { query: string; queryId: string }[],
     model: ModelInfo,
     webSearch: boolean,
+    raceData: boolean,
     dataSource: DataSource,
     disabledTools: string[],
     judge: ModelInfo | null,
@@ -198,7 +202,7 @@ export function useRunner() {
       for (const [i, item] of items.entries()) {
         if (signal.aborted) break;
         try {
-          await runAndEvaluate({ ...item, model, webSearch, dataSource, disabledTools, judge, batchId, runId: newId(), signal });
+          await runAndEvaluate({ ...item, model, webSearch, raceData, dataSource, disabledTools, judge, batchId, runId: newId(), signal });
         } catch {
           // A failed query does not stop the batch.
         }

@@ -36,6 +36,8 @@ class RunBody(BaseModel):
     query: str
     modelId: str
     webSearch: bool = False
+    # Race data tools over the OpenF1 API (results, timing, strategy, conditions); off by default.
+    raceData: bool = False
     dataSource: Literal["pdf", "json"] = "pdf"
     # Tools the user switched off in the dashboard; the rest of the run's set stays available.
     disabledTools: list[str] = []
@@ -112,7 +114,7 @@ def _prepare(body: RunBody) -> tuple[ModelConfig, Any, frozenset[str]]:
 async def run(body: RunBody, request: Request) -> dict:
     cfg, llm, disabled = _prepare(body)
     return await _until_done(
-        run_agent(llm, body.query, body.webSearch, body.dataSource, disabled), request, cfg.label
+        run_agent(llm, body.query, body.webSearch, body.dataSource, disabled, body.raceData), request, cfg.label
     )
 
 
@@ -124,7 +126,7 @@ async def run_stream(body: RunBody) -> StreamingResponse:
 
     async def events() -> AsyncIterator[str]:
         try:
-            async for event in stream_agent(llm, body.query, body.webSearch, body.dataSource, disabled):
+            async for event in stream_agent(llm, body.query, body.webSearch, body.dataSource, disabled, body.raceData):
                 yield json.dumps(event, ensure_ascii=False, default=str) + "\n"
         except asyncio.CancelledError:
             raise
