@@ -23,10 +23,10 @@
       "category": "traceability",
       "seasons": [2024],
       "teams": ["Ferrari"],
-      "notes": "Tests read_document (PDF data source). The path is in the question, so no listing is needed: the page index, then page 4 (Ferrari).",
+      "notes": "Tests read_document (PDF data source). The path is in the question: one call with team=\"Ferrari\" returns Ferrari’s pages (4 and 5).",
       "expected": {
         "answer": "Addition of rear wing pylon side winglets",
-        "minSteps": 5,
+        "minSteps": 3,
         "sources": [
           "Data/UpdateData/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf"
         ]
@@ -88,7 +88,7 @@
       "notes": "Tests web_search (web search on). The answer is checked against the extracted JSON of the same document (Williams, pages 11 and 12).",
       "expected": {
         "answer": "Rear Corner",
-        "minSteps": 7,
+        "minSteps": 5,
         "sources": [
           "Data/UpdateData/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf"
         ]
@@ -101,10 +101,10 @@
       "category": "traceability",
       "seasons": [2024],
       "teams": ["Aston Martin"],
-      "notes": "Tests read_web_page (web search on) on the online copy of a local FIA PDF. Aston Martin is on page 7. The answer is checked against the extracted JSON of the same document.",
+      "notes": "Tests read_web_page (web search on, PDF tools off) on the online copy of a local FIA PDF: one call with team=\"Aston Martin\" (page 7). The answer is checked against the extracted JSON of the same document.",
       "expected": {
         "answer": "Front Wing",
-        "minSteps": 5,
+        "minSteps": 3,
         "sources": [
           "Data/UpdateData/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf"
         ]
@@ -134,7 +134,7 @@
       "notes": "Tests session_drivers (race data on). Franco Colapinto, Williams, in his first race.",
       "expected": {
         "answer": "Franco Colapinto",
-        "minSteps": 5,
+        "minSteps": 3,
         "sources": ["https://api.openf1.org/v1/drivers?session_key=9590"]
       }
     },
@@ -148,7 +148,7 @@
       "notes": "Tests session_result (race data on). Charles Leclerc won, Oscar Piastri was second at +2.664 s.",
       "expected": {
         "answer": "2.664",
-        "minSteps": 5,
+        "minSteps": 3,
         "sources": ["https://api.openf1.org/v1/session_result?session_key=9590"]
       }
     },
@@ -159,10 +159,10 @@
       "category": "traceability",
       "seasons": [2024],
       "teams": [],
-      "notes": "Tests starting_grid (race data on). OpenF1 files the grid under the qualifying session (9586), not the race. Lando Norris, 1:19.327.",
+      "notes": "Tests starting_grid (race data on). OpenF1 files the grid under the qualifying session (9586), not the race: the tool finds it. Lando Norris, 1:19.327.",
       "expected": {
         "answer": "Lando Norris",
-        "minSteps": 5,
+        "minSteps": 3,
         "sources": ["https://api.openf1.org/v1/starting_grid?session_key=9586"]
       }
     },
@@ -176,7 +176,7 @@
       "notes": "Tests championship_standings (race data on). McLaren finished 2025 first with 833 points, 800 before Abu Dhabi.",
       "expected": {
         "answer": 833,
-        "minSteps": 5,
+        "minSteps": 3,
         "sources": ["https://api.openf1.org/v1/championship_teams?session_key=9839"]
       }
     },
@@ -190,7 +190,7 @@
       "notes": "Tests lap_times (race data on). Lando Norris, 1:21.432 (81.432 s) on lap 53.",
       "expected": {
         "answer": "1:21.432",
-        "minSteps": 5,
+        "minSteps": 3,
         "sources": ["https://api.openf1.org/v1/laps?session_key=9590"]
       }
     },
@@ -204,7 +204,7 @@
       "notes": "Tests position_changes (race data on). Norris started P1, dropped to P9 around his first pit stop and finished P3.",
       "expected": {
         "answer": "P9",
-        "minSteps": 5,
+        "minSteps": 3,
         "sources": ["https://api.openf1.org/v1/position?session_key=9590&driver_number=4"]
       }
     },
@@ -218,7 +218,7 @@
       "notes": "Tests overtakes (race data on). 9 overtakes made, 3 suffered.",
       "expected": {
         "answer": 9,
-        "minSteps": 5,
+        "minSteps": 3,
         "sources": ["https://api.openf1.org/v1/overtakes?session_key=9590"]
       }
     },
@@ -232,7 +232,7 @@
       "notes": "Tests pit_stops (race data on). Lap 15, pit lane 24.5 s; his only stop.",
       "expected": {
         "answer": 15,
-        "minSteps": 5,
+        "minSteps": 3,
         "sources": ["https://api.openf1.org/v1/pit?session_key=9590"]
       }
     },
@@ -246,7 +246,7 @@
       "notes": "Tests tyre_stints (race data on). Medium on laps 1 to 15, then hard on laps 16 to 53.",
       "expected": {
         "answer": "Hard",
-        "minSteps": 5,
+        "minSteps": 3,
         "sources": ["https://api.openf1.org/v1/stints?session_key=9590"]
       }
     },
@@ -260,7 +260,7 @@
       "notes": "Tests weather (race data on). 54.6 °C over 133 readings; no rainfall.",
       "expected": {
         "answer": "54.6",
-        "minSteps": 5,
+        "minSteps": 3,
         "sources": ["https://api.openf1.org/v1/weather?session_key=9590"]
       }
     },
@@ -274,7 +274,7 @@
       "notes": "Tests race_control (race data on). 26 blue flag messages out of 61 race control messages; no safety car.",
       "expected": {
         "answer": 26,
-        "minSteps": 5,
+        "minSteps": 3,
         "sources": ["https://api.openf1.org/v1/race_control?session_key=9590"]
       }
     }
