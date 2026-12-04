@@ -1,7 +1,7 @@
 import argparse
 import re
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import unquote, urljoin
 from playwright.sync_api import sync_playwright
 
 BASE_URL = "https://www.fia.com"
@@ -18,6 +18,13 @@ DOC_KEYWORDS = (
     "car_presentation",
     "presentation submission",
     "presentation_submission",
+)
+
+# The one and only exception to the "procedure" exclusion: for the 2024 Bahrain GP
+# the FIA published the team submissions under the title "Car Display Procedure".
+EXTRA_DOCUMENT_URL = (
+    "https://www.fia.com/sites/default/files/decision-document/"
+    "2024 Bahrain Grand Prix - Car Display Procedure.pdf"
 )
 
 
@@ -62,7 +69,11 @@ def extract_iso_date(doc_text: str, fallback_year: int) -> str:
 
 
 def is_target_document(text: str, href: str) -> bool:
-    """Match Car Presentation Submissions while excluding 'Car Display Procedure'."""
+    """Match Car Presentation Submissions while excluding 'Car Display Procedure'
+    (except the single document in EXTRA_DOCUMENT_URL)."""
+    if unquote(urljoin(BASE_URL, href)) == EXTRA_DOCUMENT_URL:
+        return True
+
     combined = f"{text} {href}".lower()
 
     if "procedure" in combined:
