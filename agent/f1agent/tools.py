@@ -42,8 +42,23 @@ def _resolve(path: str) -> Path:
     if not candidate.is_relative_to(DATA_DIR.resolve()) or candidate.suffix.lower() != ".pdf":
         raise ValueError(f"Not an FIA document path: {path}. Use the repo-relative path of an existing document, e.g. Data/UpdateData/<season>/<file>.pdf.")
     if not candidate.is_file():
-        raise ValueError(f"Document not found: {path}")
+        raise ValueError(f"Document not found: {path}" + did_you_mean(path, [_rel(f) for f in DATA_DIR.rglob("*.pdf")]))
     return candidate
+
+
+_STOP_WORDS = {"data", "updatedata", "extracted", "pdf", "json", "grand", "prix", "car", "presentation", "submissions"}
+
+
+def _words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) > 2 and w not in _STOP_WORDS}
+
+
+def did_you_mean(wanted: str, paths: list[str], limit: int = 3) -> str:
+    """The existing paths closest to an invented one (small models make up file names), as a hint to retry."""
+    words = _words(wanted)
+    scored = sorted(((len(words & _words(p)), p) for p in paths), key=lambda x: (-x[0], x[1]))
+    best = [p for score, p in scored[:limit] if score > 0]
+    return (". Closest existing paths:\n" + "\n".join(f"- {p}" for p in best)) if best else ""
 
 
 def _pdf_pages(source: Path | io.BytesIO) -> tuple[str, ...]:
@@ -69,7 +84,11 @@ def _read_pdf(name: str, pages: tuple[str, ...], page: int | None) -> str:
     text = pages[page - 1] or "(no extractable text on this page)"
     if len(text) > MAX_PAGE_CHARS:
         text = text[:MAX_PAGE_CHARS] + "\n[truncated]"
-    return f"{name}, PDF page {page} of {len(pages)}:\n{text}"
+    # Small models often read page 1 (the cover) and stop there: every page ends with a short index of the
+    # others, so the page they need is one call away.
+    others = [f"p.{i}: {' '.join(t.split())[:50]}" for i, t in enumerate(pages, 1) if i != page and t.strip()]
+    index = "\n\nOther pages of this document:\n" + "\n".join(others) if others else ""
+    return f"{name}, PDF page {page} of {len(pages)}:\n{text}{index}"
 
 
 @tool

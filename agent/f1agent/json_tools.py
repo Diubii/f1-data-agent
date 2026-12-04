@@ -18,6 +18,7 @@ from typing import Any
 from langchain_core.tools import tool
 
 from .config import EXTRACTED_DIR, REPO_ROOT
+from .tools import did_you_mean
 
 SEASONS = (2024, 2025, 2026)
 MAX_ROWS = 80
@@ -206,7 +207,8 @@ def read_event(path: str, team: str | None = None) -> tuple[str, list[dict[str, 
     """
     event = next((e for e in _events() if e["jsonPath"] == path), None)
     if event is None:
-        return f"Not an extracted event path: {path}. Use the repo-relative path of an existing extracted event, e.g. Data/Extracted/<season>/<file>.json.", []
+        hint = did_you_mean(path, [e["jsonPath"] for e in _events()])
+        return f"Not an extracted event path: {path}. Use the repo-relative path of an existing extracted event, e.g. Data/Extracted/<season>/<file>.json{hint}", []
     teams = [t for t in event.get("teams", []) if not team or _team_matches(t, team)]
     if team and not teams:
         return f"No team matches '{team}' in {path}. Team ids: {TEAMS}.", []
