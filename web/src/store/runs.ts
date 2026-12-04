@@ -57,16 +57,20 @@ export interface EvaluationRecord {
 const STORAGE_KEY = "f1-agent.runs.v1";
 export const EXPORT_SCHEMA = "f1-agent-runs/v1";
 
+/**
+ * Runs left "running" (page closed mid-run) have no result: drop them. An evaluation left
+ * running never finished either: forget it, the run can be evaluated again.
+ */
+function settled(list: RunRecord[]): RunRecord[] {
+  return list
+    .filter((r) => r.status !== "running")
+    .map((r) => (r.evaluation?.status === "running" ? { ...r, evaluation: undefined } : r));
+}
+
 function load(): RunRecord[] {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
-    // Runs left "running" (page closed mid-run) have no result: drop them. An evaluation left
-    // running never finished either: forget it, the run can be evaluated again.
-    return Array.isArray(parsed)
-      ? (parsed as RunRecord[])
-          .filter((r) => r.status !== "running")
-          .map((r) => (r.evaluation?.status === "running" ? { ...r, evaluation: undefined } : r))
-      : [];
+    return Array.isArray(parsed) ? settled(parsed as RunRecord[]) : [];
   } catch {
     return [];
   }
@@ -106,6 +110,11 @@ export function clearRuns() {
   store.setRuns([]);
 }
 
+/** Replaces the whole history, e.g. with the runs of an imported export. */
+export function replaceRuns(list: RunRecord[]) {
+  store.setRuns(list);
+}
+
 export function lastFinishedRun(): RunRecord | null {
   for (let i = runs.length - 1; i >= 0; i--) if (runs[i].status === "ok") return runs[i];
   return null;
@@ -137,4 +146,45 @@ export function downloadExport() {
   a.download = `f1-agent-runs-${stamp}.json`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+/**
+ * Reads a file written by `downloadExport` and returns its runs, ready for `replaceRuns`.
+ * Throws an Error with a readable message when the file is not such an export.
+ */
+export function parseExport(text: string): RunRecord[] {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("The file is not valid JSON.");
+  }
+  if (!isObject(data) || typeof data.schema !== "string") {
+    throw new Error("The file is not an export of this dashboard: it has no schema.");
+  }
+  if (data.schema !== EXPORT_SCHEMA) {
+    throw new Error(`Unsupported export schema “${data.schema}”: this dashboard reads “${EXPORT_SCHEMA}”.`);
+  }
+  if (!Array.isArray(data.runs)) throw new Error("The export has no list of runs.");
+
+  const ids = new Set<string>();
+  data.runs.forEach((r: unknown, i: number) => {
+    const where = `Run ${i + 1}`;
+    if (!isObject(r)) throw new Error(`${where} is not an object.`);
+    for (const key of ["id", "query", "modelId", "modelLabel", "startedAt"] as const) {
+      if (typeof r[key] !== "string") throw new Error(`${where} has no “${key}”.`);
+    }
+    if (r.status !== "ok" && r.status !== "error" && r.status !== "running") {
+      throw new Error(`${where} has an unknown status.`);
+    }
+    if (!Array.isArray(r.reasoning) || !Array.isArray(r.sources) || !isObject(r.metrics)) {
+      throw new Error(`${where} lacks its reasoning, sources or metrics.`);
+    }
+    if (ids.has(r.id as string)) throw new Error(`${where} repeats the id “${r.id as string}”.`);
+    ids.add(r.id as string);
+  });
+  return settled(data.runs as RunRecord[]);
 }
