@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
 from functools import lru_cache
+from typing import Any, AsyncIterator, Awaitable, Callable, TypeVar
 
 import httpx
 from langchain_core.language_models.chat_models import BaseChatModel
@@ -24,6 +27,91 @@ class ModelUnavailable(RuntimeError):
     """The model cannot run right now (missing key, local server down, model not pulled)."""
 
 
+# A remote provider under high demand or rate limiting fails the call (429, 503…): wait and send the same
+# prompt again. Applies to every remote model call, agent and judge alike.
+RETRY_DELAY_S = 5
+RETRY_ATTEMPTS = 6  # the first call plus 5 retries, so up to 25 s of waiting
+
+_TRANSIENT_CODES = {429, 500, 502, 503, 504}
+_TRANSIENT_TEXT = ("RESOURCE_EXHAUSTED", "UNAVAILABLE", "DEADLINE_EXCEEDED", "overloaded", "high demand", "rate limit")
+
+_log = logging.getLogger(__name__)
+T = TypeVar("T")
+
+
+def is_transient(exc: BaseException) -> bool:
+    """True when another attempt could succeed: rate limiting, overload, a server error. Looks through the
+    whole chain of causes (LangChain and instructor wrap the provider's error)."""
+    seen: set[int] = set()
+    current: BaseException | None = exc
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        if type(current).__name__ in ("ModelRateLimitError", "GoogleRateLimitError"):
+            return True
+        code = getattr(current, "code", None) or getattr(current, "status_code", None)
+        if isinstance(code, int) and code in _TRANSIENT_CODES:
+            return True
+        text = str(current)
+        if any(t.lower() in text.lower() for t in _TRANSIENT_TEXT):
+            return True
+        attempts = getattr(current, "failed_attempts", None)  # instructor's retry wrapper
+        if attempts and getattr(attempts[-1], "exception", None) is not None:
+            current = attempts[-1].exception
+            continue
+        current = current.__cause__ or current.__context__
+    return False
+
+
+async def _wait_before_retry(exc: BaseException, attempt: int) -> None:
+    _log.warning(
+        "Remote model call failed (%s), attempt %d of %d: retrying in %d s",
+        str(exc).strip().splitlines()[0][:200] if str(exc).strip() else type(exc).__name__,
+        attempt + 1,
+        RETRY_ATTEMPTS,
+        RETRY_DELAY_S,
+    )
+    await asyncio.sleep(RETRY_DELAY_S)  # cancellable: Stop still ends the run during the wait
+
+
+async def retry_transient(make: Callable[[], Awaitable[T]]) -> T:
+    """Await make() again, after RETRY_DELAY_S, when it fails with a transient error. Other errors surface
+    at once."""
+    for attempt in range(RETRY_ATTEMPTS):
+        try:
+            return await make()
+        except Exception as exc:
+            if attempt == RETRY_ATTEMPTS - 1 or not is_transient(exc):
+                raise
+            await _wait_before_retry(exc, attempt)
+    raise AssertionError("unreachable")
+
+
+@lru_cache(maxsize=1)
+def _retrying_gemini() -> type[BaseChatModel]:
+    """ChatGoogleGenerativeAI whose async calls retry transient failures (see RETRY_DELAY_S)."""
+    from langchain_google_genai import ChatGoogleGenerativeAI
+
+    class RetryingChatGoogleGenerativeAI(ChatGoogleGenerativeAI):
+        async def _agenerate(self, *args: Any, **kwargs: Any):
+            return await retry_transient(lambda: super(RetryingChatGoogleGenerativeAI, self)._agenerate(*args, **kwargs))
+
+        async def _astream(self, *args: Any, **kwargs: Any) -> AsyncIterator[Any]:
+            for attempt in range(RETRY_ATTEMPTS):
+                started = False
+                try:
+                    async for chunk in super()._astream(*args, **kwargs):
+                        started = True
+                        yield chunk
+                    return
+                except Exception as exc:
+                    # Once a chunk has gone out, a new attempt would repeat the reply's start: fail instead.
+                    if started or attempt == RETRY_ATTEMPTS - 1 or not is_transient(exc):
+                        raise
+                    await _wait_before_retry(exc, attempt)
+
+    return RetryingChatGoogleGenerativeAI
+
+
 @lru_cache(maxsize=32)
 def _ollama_thinks(base_url: str, model: str) -> bool:
     """True when Ollama lists the "thinking" capability for the model. Unknown (server down): False."""
@@ -42,12 +130,15 @@ def build_llm(cfg: ModelConfig, temperature: float = 0, show_thinking: bool = Fa
         key = google_api_key()
         if not key:
             raise ModelUnavailable("GOOGLE_API_KEY is not set in .env at the repo root.")
-        from langchain_google_genai import ChatGoogleGenerativeAI
-
         # include_thoughts only returns the thought summaries Gemini already produces; the thinking level stays
-        # the model's default (Flash Lite usually returns none).
-        return ChatGoogleGenerativeAI(
-            model=cfg.model, temperature=temperature, google_api_key=key, include_thoughts=show_thinking
+        # the model's default (Flash Lite usually returns none). max_retries=1 turns off the SDK's own quick
+        # retries: ours wait RETRY_DELAY_S between attempts.
+        return _retrying_gemini()(
+            model=cfg.model,
+            temperature=temperature,
+            google_api_key=key,
+            include_thoughts=show_thinking,
+            max_retries=1,
         )
 
     if cfg.provider == "ollama":
