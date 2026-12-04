@@ -6,7 +6,11 @@ Improvements are grouped under the git tag that marks them (`improvement-N`, an 
 
 ## Unreleased
 
-Nothing yet.
+| Area | Problem | How we saw it | Change | Commit |
+| --- | --- | --- | --- | --- |
+| `read_document`, `read_web_page` | The page index showed table header words, quoted as data | Llama 3.2 3B batch after improvement-1: it read page 1 and answered "Primary reason Geometric" from the index line of pages 4 and 7 (layout mode puts the header right after the team name) | Each index line is the page heading only (its first lines, stopping at the table header), e.g. "p.4: SCUDERIA FERRARI" | see git log |
+
+Seen in the same batch, not a tool problem: Llama 3.2 3B made exactly one tool call in all 19 runs and answered from it, even when it was an error or a list of suggested paths. 4 of 19 answers held the verified value (none of the tests that need two calls).
 
 ## improvement-1 (2026-12-04)
 

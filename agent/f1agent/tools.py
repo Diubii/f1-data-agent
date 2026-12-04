@@ -86,13 +86,28 @@ def _pages(path: Path) -> tuple[str, ...]:
     return _pdf_pages(path)
 
 
+def _heading(text: str, limit: int = 70) -> str:
+    """What a page is about, for the page index: its first lines (the team name on a team's page), stopping
+    at the table header. The header words ("Updated component", "Primary reason") are not data, and a small
+    model quoted them as if they were."""
+    lines = []
+    for line in text.splitlines():
+        line = " ".join(line.split())
+        if not line:
+            continue
+        if line.lower().startswith(("updated", "primary reason", "geometric")) or len(lines) == 2:
+            break
+        lines.append(line)
+    return " ".join(lines)[:limit]
+
+
 def _read_pdf(name: str, pages: tuple[str, ...], page: int | None) -> str:
     """With a page: that page's text. Without: an index, one line per page, so the agent can jump to the
     right page (in Car Presentation Submissions each team's page opens with the team name)."""
     if page is None:
         lines = []
         for i, text in enumerate(pages, 1):
-            head = " ".join(text.split())[:110]
+            head = _heading(text, 110)
             lines.append(f"p.{i}: {head or '(no text)'}")
         return f"{name}, index of {len(pages)} page(s). Call again with page=N to read one:\n" + "\n".join(lines)
     if not 1 <= page <= len(pages):
@@ -102,7 +117,7 @@ def _read_pdf(name: str, pages: tuple[str, ...], page: int | None) -> str:
         text = text[:MAX_PAGE_CHARS] + "\n[truncated]"
     # Small models often read page 1 (the cover) and stop there: every page ends with a short index of the
     # others, so the page they need is one call away.
-    others = [f"p.{i}: {' '.join(t.split())[:50]}" for i, t in enumerate(pages, 1) if i != page and t.strip()]
+    others = [f"p.{i}: {_heading(t)}" for i, t in enumerate(pages, 1) if i != page and t.strip()]
     index = "\n\nOther pages of this document:\n" + "\n".join(others) if others else ""
     return f"{name}, PDF page {page} of {len(pages)}:\n{text}{index}"
 
