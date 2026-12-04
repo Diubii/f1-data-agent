@@ -128,10 +128,12 @@ export function createMockAgentClient(): AgentClient {
         const notice = { attempt: retries - attempt + 1, delaySeconds: 5, reason: "503 UNAVAILABLE: simulated by the mock ([busy] in the query)" };
         req.onEvent?.({ type: "retry", ...notice });
         await wait(notice.delaySeconds * 1000, req.signal);
-        reasoning.splice(notice.attempt - 1, 0, {
+      }
+      if (retries > 0) {
+        reasoning.unshift({
           kind: "validation",
-          title: `Provider busy: retried after ${notice.delaySeconds} s`,
-          content: `Attempt ${notice.attempt} failed: ${notice.reason}. The same prompt was sent again after ${notice.delaySeconds} seconds.`,
+          title: `Provider busy: retried ${retries} times`,
+          content: "503 UNAVAILABLE: simulated by the mock ([busy] in the query). The same prompt was sent again every 5 s.",
         });
       }
       const answer =

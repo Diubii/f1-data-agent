@@ -192,14 +192,21 @@ TRUNCATED_STEP = {
 }
 
 
-def retry_step(notice: dict[str, Any]) -> dict[str, str]:
-    """A model call the provider refused (busy, rate limited) and that was sent again after a pause."""
-    return {
-        "kind": "validation",
-        "title": f"Provider busy: retried after {notice['delaySeconds']} s",
-        "content": f"Attempt {notice['attempt']} failed: {notice['reason']}. "
-        f"The same prompt was sent again after {notice['delaySeconds']} seconds (included in the latency).",
-    }
+def retry_step(notices: list[dict[str, Any]]) -> list[dict[str, str]]:
+    """One step for a model call the provider refused (busy, rate limited) one or more times: how many
+    times it was sent again and the last error, not one step per attempt."""
+    if not notices:
+        return []
+    last = notices[-1]
+    times = "once" if len(notices) == 1 else f"{len(notices)} times"
+    return [
+        {
+            "kind": "validation",
+            "title": f"Provider busy: retried {times}",
+            "content": f"{last['reason'].rstrip('.')}. The same prompt was sent again every {last['delaySeconds']} s "
+            "(the wait is included in the latency).",
+        }
+    ]
 
 
 def _attempt_steps(messages: list[BaseMessage], retries: list[dict[str, Any]] = ()) -> list[dict[str, str]]:
@@ -207,7 +214,7 @@ def _attempt_steps(messages: list[BaseMessage], retries: list[dict[str, Any]] = 
     retried model call produced, so it is shown where it happened."""
     steps: list[dict[str, str]] = []
     for i, msg in enumerate(messages):
-        steps.extend(retry_step(r) for r in retries if r["beforeMessage"] == i)
+        steps.extend(retry_step([r for r in retries if r["beforeMessage"] == i]))
         if isinstance(msg, AIMessage):
             text = text_of(msg.content)
             thinking = thinking_of(msg).strip()
@@ -235,7 +242,7 @@ def _attempt_steps(messages: list[BaseMessage], retries: list[dict[str, Any]] = 
                     "content": content if len(content) <= 2000 else content[:2000] + "\n[truncated]",
                 }
             )
-    steps.extend(retry_step(r) for r in retries if r["beforeMessage"] >= len(messages))
+    steps.extend(retry_step([r for r in retries if r["beforeMessage"] >= len(messages)]))
     return steps
 
 

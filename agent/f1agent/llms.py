@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import itertools
 import logging
+import re
 from contextvars import ContextVar
 from functools import lru_cache
 from typing import Any, AsyncIterator, Awaitable, Callable, TypeVar
@@ -79,7 +80,9 @@ def _short_reason(exc: BaseException) -> str:
             break
         code, status, message = (getattr(current, k, None) for k in ("code", "status", "message"))
         if isinstance(code, int) and isinstance(message, str) and message:
-            return f"{code} {status or ''}".strip() + f": {message.strip().splitlines()[0][:200]}"
+            # First sentence only: Google appends billing links and advice to every error.
+            first = re.split(r"(?<=\.)\s", message.strip().splitlines()[0], maxsplit=1)[0]
+            return f"{code} {status or ''}".strip() + f": {first[:160]}"
         current = current.__cause__
     text = str(exc).strip()
     return text.splitlines()[0][:200] if text else type(exc).__name__

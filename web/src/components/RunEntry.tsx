@@ -331,11 +331,10 @@ function Evaluation(props: {
             </Show>
 
             <Show when={result()?.retries?.length}>
-              <div class="flex flex-col gap-1">
-                <For each={result()?.retries}>
-                  {(retry) => <RetryLine retry={retry} subject={`${label(retry.metric)}, provider busy`} />}
-                </For>
-              </div>
+              <RetryLine
+                retries={result()?.retries ?? []}
+                detail={[...new Set((result()?.retries ?? []).map((r) => label(r.metric)))].join(", ")}
+              />
             </Show>
 
             <Show when={errors().length > 0}>

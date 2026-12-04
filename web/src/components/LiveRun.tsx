@@ -33,13 +33,18 @@ export function StopButton(props: { onStop: () => void }) {
 }
 
 /** A model call the provider refused, sent again after a pause. Also used under a saved evaluation. */
-export function RetryLine(props: { retry: RetryNotice; subject?: string }) {
+export function RetryLine(props: { retries: RetryNotice[]; detail?: string }) {
+  const last = () => props.retries.at(-1);
   return (
-    <p class="border-l-2 border-rule pl-3 text-sm text-ink-2">
-      <span class="font-semibold text-ink">{props.subject ?? "Provider busy"}:</span> attempt {props.retry.attempt} failed (
-      {props.retry.reason}), the same prompt was sent again after{" "}
-      <span class="tabular-nums">{props.retry.delaySeconds} s</span>.
-    </p>
+    <Show when={last()}>
+      {(l) => (
+        <p class="border-l-2 border-rule pl-3 text-sm text-ink-2">
+          <span class="font-semibold text-ink">Provider busy</span>, retried{" "}
+          <span class="tabular-nums">{props.retries.length === 1 ? "once" : `${props.retries.length} times`}</span>
+          {props.detail ? ` (${props.detail})` : ""}: {l().reason}
+        </p>
+      )}
+    </Show>
   );
 }
 
@@ -80,9 +85,7 @@ export function LiveRun(props: { runId: string; startedAt: string; onStop: () =>
           <For each={turns()}>
             {(turn) => (
               <li class="flex min-w-0 flex-col gap-3">
-                <For each={turn.retries}>
-                  {(retry) => <RetryLine retry={retry} />}
-                </For>
+                <RetryLine retries={turn.retries} />
                 <Show when={turn.thinking}>
                   <Show
                     when={turn.done}
