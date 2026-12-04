@@ -61,13 +61,13 @@ Prefer fia.com, team sites, reliable news websites, cite every web page you use 
 web rather than from the local documents."""
 
 READ_WEB_PAGE_RULE = """When a result points to the document itself (a fia.com PDF), open it with \
-read_web_page instead of searching again. A search snippet is not the document: never say the data is \
+read_web_page (with the team name, to read that team's submission) instead of searching again. A search snippet is not the document: never say the data is \
 unavailable before opening the most relevant result."""
 
 PDF_RULES = {
     "list_documents": "Start with list_documents.",
-    "read_document": "Open a document without a page to get its page index, then read only the pages you need "
-    "(each team has its own page).",
+    "read_document": "To read a team's submission, call read_document with the path and the team name (e.g. "
+    "\"Ferrari\"); without a team or a page it gives the page index.",
 }
 
 JSON_INTRO = "The documents are available as structured data extracted from the FIA PDFs."
@@ -84,10 +84,11 @@ JSON_OUTRO = "Cite the PDF path and page that each row carries."
 # Race data (OpenF1): what happened on track. Only the rules of the tools the run has are written.
 RACE_INTRO = """Race data from the OpenF1 API is enabled: use it for what happened on track in 2024-2026. \
 Upgrades still come only \
-from the FIA documents; to relate an upgrade to performance, take each side from its own source and say so."""
+from the FIA documents; to relate an upgrade to performance, take each side from its own source and say so. \
+Every race data tool takes the session as season, grand_prix and session_name (Race by default), e.g. 2024, \
+"Italian": there is no need to look up a session key first."""
 RACE_RULES = {
-    "find_sessions": "Call find_sessions (season, Grand Prix, session name) first: it gives the session_key every "
-    "other race data tool needs.",
+    "find_sessions": "find_sessions lists the sessions of a season with their dates.",
     "session_drivers": "session_drivers lists the car numbers, drivers and teams of a session.",
     "session_result": "session_result gives finishing positions, race time, gaps to the winner, points and "
     "retirements; on a qualifying session, the Q1/Q2/Q3 times.",

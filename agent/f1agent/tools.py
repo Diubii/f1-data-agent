@@ -101,25 +101,93 @@ def _heading(text: str, limit: int = 70) -> str:
     return " ".join(lines)[:limit]
 
 
-def _read_pdf(name: str, pages: tuple[str, ...], page: int | None) -> str:
+# How each team's page is headed in the FIA documents (normalised: lower case, letters and digits only).
+TEAM_HEADINGS: dict[str, tuple[str, ...]] = {
+    "Red Bull": ("redbull",),
+    "Racing Bulls": ("racingbulls", "visacashapprb"),
+    "Ferrari": ("ferrari",),
+    "Mercedes": ("mercedes",),
+    "McLaren": ("mclaren",),
+    "Aston Martin": ("astonmartin",),
+    "Alpine": ("alpine",),
+    "Williams": ("williams",),
+    "Haas": ("haas",),
+    "Sauber": ("sauber", "stakef1"),
+    "Audi": ("audi",),
+    "Cadillac": ("cadillac",),
+}
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def _team_of_heading(heading: str) -> str | None:
+    h = _norm(heading)
+    return next((team for team, keys in TEAM_HEADINGS.items() if any(k in h for k in keys)), None)
+
+
+def _wanted_team(team: str) -> str | None:
+    """The team a free-text name means: "Ferrari", "Red Bull", "RB", "Kick Sauber", "Aston Martin Aramco"…"""
+    w = _norm(team)
+    if w in ("rb", "vcarb", "alphatauri"):
+        return "Racing Bulls"
+    for name, keys in TEAM_HEADINGS.items():
+        if w == _norm(name) or any(k in w or (len(w) >= 4 and w in k) for k in keys):
+            return name
+    return None
+
+
+def _team_pages(pages: tuple[str, ...]) -> list[str | None]:
+    """The team each page belongs to: a team's page opens with its name, and the pages after it without a
+    heading of their own (drawings, the rest of the table) are still that team's."""
+    owners: list[str | None] = []
+    current: str | None = None
+    for text in pages:
+        found = _team_of_heading(_heading(text, 200)) if text.strip() else None
+        current = found or current
+        owners.append(current)
+    return owners
+
+
+def _page_block(name: str, pages: tuple[str, ...], page: int) -> str:
+    text = pages[page - 1] or "(no extractable text on this page: drawings only)"
+    if len(text) > MAX_PAGE_CHARS:
+        text = text[:MAX_PAGE_CHARS] + "\n[truncated]"
+    return f"{name}, PDF page {page} of {len(pages)}:\n{text}"
+
+
+def _read_team(name: str, pages: tuple[str, ...], team: str) -> str:
+    owners = _team_pages(pages)
+    present = list(dict.fromkeys(o for o in owners if o))
+    wanted = _wanted_team(team)
+    if wanted is None or wanted not in present:
+        return f"{name} has no pages of the team '{team}'. Teams in this document: {', '.join(present) or 'none found'}."
+    numbers = [i for i, o in enumerate(owners, 1) if o == wanted]
+    return "\n\n".join(_page_block(name, pages, i) for i in numbers)
+
+
+def _read_pdf(name: str, pages: tuple[str, ...], page: int | None, team: str | None = None) -> str:
     """With a page: that page's text. Without: an index, one line per page, so the agent can jump to the
     right page (in Car Presentation Submissions each team's page opens with the team name)."""
+    if team and page is None:
+        return _read_team(name, pages, team)
     if page is None:
         lines = []
         for i, text in enumerate(pages, 1):
             head = _heading(text, 110)
             lines.append(f"p.{i}: {head or '(no text)'}")
-        return f"{name}, index of {len(pages)} page(s). Call again with page=N to read one:\n" + "\n".join(lines)
+        return (
+            f"{name}, index of {len(pages)} page(s). Call again with a team name, or with page=N to read one page:\n"
+            + "\n".join(lines)
+        )
     if not 1 <= page <= len(pages):
         return f"{name} has {len(pages)} page(s); page {page} does not exist."
-    text = pages[page - 1] or "(no extractable text on this page)"
-    if len(text) > MAX_PAGE_CHARS:
-        text = text[:MAX_PAGE_CHARS] + "\n[truncated]"
     # Small models often read page 1 (the cover) and stop there: every page ends with a short index of the
     # others, so the page they need is one call away.
-    others = [f"p.{i}: {_heading(t)}" for i, t in enumerate(pages, 1) if i != page and t.strip()]
+    others = [f"p.{i}: {_heading(t, 90)}" for i, t in enumerate(pages, 1) if i != page and t.strip()]
     index = "\n\nOther pages of this document:\n" + "\n".join(others) if others else ""
-    return f"{name}, PDF page {page} of {len(pages)}:\n{text}{index}"
+    return f"{_page_block(name, pages, page)}{index}"
 
 
 @tool
@@ -147,13 +215,14 @@ def list_documents(season: int | None = None, grand_prix: str | None = None) -> 
 
 
 @tool
-def read_document(path: str, page: int | None = None) -> str:
-    """Read the text of one FIA Car Presentation Submissions PDF.
+def read_document(path: str, team: str | None = None, page: int | None = None) -> str:
+    """Read one FIA Car Presentation Submissions PDF: a team's submission, one page, or the page index.
 
     Args:
         path: the repo-relative path of the PDF, e.g. Data/UpdateData/<season>/<file>.pdf.
-        page: 1-based page number. Omit it first to get an index of the pages (one line each), then read
-            the pages you need.
+        team: the team whose submission you want, e.g. "Ferrari" or "Red Bull": returns all its pages.
+        page: 1-based page number, to read one page. With neither team nor page: an index of the pages
+            (one line each, with the team each page belongs to).
     """
     # Return the error as text instead of raising: an exception ends the whole run, while a message
     # lets the model (small local ones often invent file names) look the path up again and retry.
@@ -162,7 +231,7 @@ def read_document(path: str, page: int | None = None) -> str:
         resolved = _resolve(path)
     except ValueError as exc:
         return str(exc)
-    return _read_pdf(path, _pages(resolved), page)
+    return _read_pdf(path, _pages(resolved), page, team)
 
 
 @tool(response_format="content_and_artifact")
@@ -213,13 +282,14 @@ def _fetch(url: str) -> tuple[str, bytes]:
 
 
 @tool
-def read_web_page(url: str, page: int | None = None) -> str:
+def read_web_page(url: str, team: str | None = None, page: int | None = None) -> str:
     """Open a web page or an online PDF (for example an FIA document published on fia.com) and return its text.
 
     Args:
         url: an http(s) URL.
-        page: for PDFs, the 1-based page number. Omit it first to get an index of the pages, then read
-            the pages you need.
+        team: for an FIA Car Presentation Submissions PDF, the team whose submission you want, e.g.
+            "Ferrari": returns all its pages.
+        page: for PDFs, the 1-based page number. With neither team nor page, a PDF gives an index of its pages.
     """
     if not re.match(r"^https?://", url):
         return "Only http(s) URLs can be opened."
@@ -237,7 +307,7 @@ def read_web_page(url: str, page: int | None = None) -> str:
     except Exception as exc:
         return f"Could not open {url}: {exc}"
     if "pdf" in content_type or body[:5] == b"%PDF-":
-        return _read_pdf(url, _pdf_pages(io.BytesIO(body)), page)
+        return _read_pdf(url, _pdf_pages(io.BytesIO(body)), page, team)
     text = _html_to_text(body.decode("utf-8", errors="replace"))
     if len(text) > MAX_WEB_CHARS:
         text = text[:MAX_WEB_CHARS] + "\n[truncated]"
