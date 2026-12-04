@@ -91,10 +91,8 @@ export interface StreamedToolCall {
  */
 /** A model call the remote provider refused (busy, rate limited): the same prompt goes again after a pause. */
 export interface RetryNotice {
-  /** The attempt that failed, from 1. */
+  /** The attempt that failed, from 1. There is no limit: the backend retries until the user presses Stop. */
   attempt: number;
-  /** Most attempts the backend makes for one model call. */
-  attempts: number;
   delaySeconds: number;
   /** The provider's error, e.g. "503 UNAVAILABLE: This model is currently experiencing high demand". */
   reason: string;

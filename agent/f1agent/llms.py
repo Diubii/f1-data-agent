@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import itertools
 import logging
 from contextvars import ContextVar
 from functools import lru_cache
@@ -29,9 +30,10 @@ class ModelUnavailable(RuntimeError):
 
 
 # A remote provider under high demand or rate limiting fails the call (429, 503…): wait and send the same
-# prompt again. Applies to every remote model call, agent and judge alike.
+# prompt again, with no limit on attempts, until it answers or the user presses Stop in the dashboard
+# (the browser aborts, the server cancels the task, the wait below is cancelled). Applies to every remote
+# model call, agent and judge alike.
 RETRY_DELAY_S = 5
-RETRY_ATTEMPTS = 6  # the first call plus 5 retries, so up to 25 s of waiting
 
 _TRANSIENT_CODES = {429, 500, 502, 503, 504}
 _TRANSIENT_TEXT = ("RESOURCE_EXHAUSTED", "UNAVAILABLE", "DEADLINE_EXCEEDED", "overloaded", "high demand", "rate limit")
@@ -98,15 +100,13 @@ def _announce_retry(notice: dict[str, Any]) -> None:
 async def _wait_before_retry(exc: BaseException, attempt: int) -> None:
     notice = {
         "attempt": attempt + 1,  # the attempt that failed
-        "attempts": RETRY_ATTEMPTS,
         "delaySeconds": RETRY_DELAY_S,
         "reason": _short_reason(exc),
     }
     _log.warning(
-        "Remote model call failed (%s), attempt %d of %d: retrying in %s s",
+        "Remote model call failed (%s), attempt %d: retrying in %s s",
         notice["reason"],
         notice["attempt"],
-        RETRY_ATTEMPTS,
         RETRY_DELAY_S,
     )
     _announce_retry(notice)
@@ -114,13 +114,13 @@ async def _wait_before_retry(exc: BaseException, attempt: int) -> None:
 
 
 async def retry_transient(make: Callable[[], Awaitable[T]]) -> T:
-    """Await make() again, after RETRY_DELAY_S, when it fails with a transient error. Other errors surface
-    at once."""
-    for attempt in range(RETRY_ATTEMPTS):
+    """Await make() again, after RETRY_DELAY_S, for as long as it fails with a transient error (until the
+    task is cancelled). Other errors surface at once."""
+    for attempt in itertools.count():
         try:
             return await make()
         except Exception as exc:
-            if attempt == RETRY_ATTEMPTS - 1 or not is_transient(exc):
+            if not is_transient(exc):
                 raise
             await _wait_before_retry(exc, attempt)
     raise AssertionError("unreachable")
@@ -136,7 +136,7 @@ def _retrying_gemini() -> type[BaseChatModel]:
             return await retry_transient(lambda: super(RetryingChatGoogleGenerativeAI, self)._agenerate(*args, **kwargs))
 
         async def _astream(self, *args: Any, **kwargs: Any) -> AsyncIterator[Any]:
-            for attempt in range(RETRY_ATTEMPTS):
+            for attempt in itertools.count():
                 started = False
                 try:
                     async for chunk in super()._astream(*args, **kwargs):
@@ -145,7 +145,7 @@ def _retrying_gemini() -> type[BaseChatModel]:
                     return
                 except Exception as exc:
                     # Once a chunk has gone out, a new attempt would repeat the reply's start: fail instead.
-                    if started or attempt == RETRY_ATTEMPTS - 1 or not is_transient(exc):
+                    if started or not is_transient(exc):
                         raise
                     await _wait_before_retry(exc, attempt)
 

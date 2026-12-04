@@ -197,7 +197,7 @@ def retry_step(notice: dict[str, Any]) -> dict[str, str]:
     return {
         "kind": "validation",
         "title": f"Provider busy: retried after {notice['delaySeconds']} s",
-        "content": f"Attempt {notice['attempt']} of {notice['attempts']} failed: {notice['reason']}. "
+        "content": f"Attempt {notice['attempt']} failed: {notice['reason']}. "
         f"The same prompt was sent again after {notice['delaySeconds']} seconds (included in the latency).",
     }
 
@@ -477,7 +477,7 @@ async def stream_agent(
     async for mode, data in agent.astream({"messages": list(messages)}, config, stream_mode=stream_mode):
         if mode == "custom":
             if isinstance(data, dict) and data.get("type") == "retry":
-                notice = {k: data[k] for k in ("attempt", "attempts", "delaySeconds", "reason")}
+                notice = {k: data[k] for k in ("attempt", "delaySeconds", "reason")}
                 retries.append({**notice, "beforeMessage": len(messages)})
                 yield {"type": "retry", **notice}
             continue

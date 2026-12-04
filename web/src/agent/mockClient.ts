@@ -6,7 +6,8 @@ import type { AgentClient, AgentRequest, AgentResponse, AgentStep, EvaluationRes
  * it returns placeholder steps and a placeholder answer after a simulated delay,
  * so the UI, persistence and metrics can be exercised end to end.
  *
- * To try the error state, include `[error]` in the query text; to see a retry of a busy provider, `[busy]`.
+ * To try the error state, include `[error]` in the query text; to see a busy provider retried, `[busy]`
+ * (two retries, then the answer; Stop works during the waits).
  */
 
 interface MockModel extends Omit<ModelInfo, "location"> {
@@ -122,14 +123,15 @@ export function createMockAgentClient(): AgentClient {
       const deliberate = model.id === "mock-deliberate";
       const reasoning = buildSteps(req, deliberate);
       const busy = req.query.includes("[busy]");
-      if (busy) {
-        const notice = { attempt: 1, attempts: 6, delaySeconds: 5, reason: "503 UNAVAILABLE: simulated by the mock ([busy] in the query)" };
+      const retries = busy ? 2 : 0;
+      for (let attempt = retries; attempt >= 1; attempt--) {
+        const notice = { attempt: retries - attempt + 1, delaySeconds: 5, reason: "503 UNAVAILABLE: simulated by the mock ([busy] in the query)" };
         req.onEvent?.({ type: "retry", ...notice });
         await wait(notice.delaySeconds * 1000, req.signal);
-        reasoning.unshift({
+        reasoning.splice(notice.attempt - 1, 0, {
           kind: "validation",
           title: `Provider busy: retried after ${notice.delaySeconds} s`,
-          content: `Attempt 1 of 6 failed: ${notice.reason}. The same prompt was sent again after ${notice.delaySeconds} seconds.`,
+          content: `Attempt ${notice.attempt} failed: ${notice.reason}. The same prompt was sent again after ${notice.delaySeconds} seconds.`,
         });
       }
       const answer =
@@ -167,7 +169,7 @@ export function createMockAgentClient(): AgentClient {
           toolCalls: reasoning.filter((s) => s.kind === "query").length,
           redundantToolCalls: 0,
           stepLimitHit: false,
-          retries: busy ? 1 : 0,
+          retries,
         },
         contexts: [],
         raw: { mock: true, modelId: model.id },

@@ -51,7 +51,6 @@ export function applyEvent(runId: string, event: AgentStreamEvent) {
       if (event.type === "retry") {
         turn.retries.push({
           attempt: event.attempt,
-          attempts: event.attempts,
           delaySeconds: event.delaySeconds,
           reason: event.reason,
         });
