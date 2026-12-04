@@ -169,10 +169,31 @@ def _number(value: Any) -> float | None:
     return None if v != v else v  # NaN: RAGAS could not score (e.g. no statements in the answer)
 
 
+_TRANSIENT = ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "overloaded")
+
+
+async def _retry(make, attempts: int = 3):
+    """Run make() again when the provider is briefly overloaded (503/429); other errors surface at once."""
+    for i in range(attempts):
+        try:
+            return await make()
+        except Exception as exc:
+            text = _reason(exc)
+            if i == attempts - 1 or not any(t in text for t in _TRANSIENT):
+                raise
+            await asyncio.sleep(2 * 2**i)
+
+
 # ---------------------------------------------------------------- entry point
 
 
 def _reason(exc: BaseException) -> str:
+    # Instructor wraps the real error in an XML-ish "<failed_attempts>" message: report the last attempt's cause.
+    attempts = getattr(exc, "failed_attempts", None)
+    if attempts and getattr(attempts[-1], "exception", None) is not None:
+        exc = attempts[-1].exception
+    elif type(exc).__name__ == "InstructorRetryException" and exc.__cause__ is not None:
+        exc = exc.__cause__
     text = str(exc).strip().splitlines()[0] if str(exc).strip() else ""
     return f"{type(exc).__name__}: {text[:300]}" if text else type(exc).__name__
 
@@ -191,11 +212,11 @@ async def evaluate_answer(
     async def faithfulness():
         if not contexts:
             return None, "no tool observations to check the answer against"
-        return (await Faithfulness(llm=ragas_llm).ascore(user_input=question, response=answer, retrieved_contexts=contexts)).value, None
+        return (await _retry(lambda: Faithfulness(llm=ragas_llm).ascore(user_input=question, response=answer, retrieved_contexts=contexts))).value, None
 
     async def answer_relevancy():
         try:
-            return (await AnswerRelevancy(llm=ragas_llm, embeddings=embeddings).ascore(user_input=question, response=answer)).value, None
+            return (await _retry(lambda: AnswerRelevancy(llm=ragas_llm, embeddings=embeddings).ascore(user_input=question, response=answer))).value, None
         except Exception as exc:
             if cfg.provider == "ollama" and "not found" in str(exc):
                 model = getattr(embeddings, "model", "the embedding model")
@@ -206,13 +227,13 @@ async def evaluate_answer(
         if not contexts:
             return None, "the agent retrieved no context"
         return (
-            await ContextUtilization(llm=ragas_llm).ascore(user_input=question, response=answer, retrieved_contexts=contexts)
+            await _retry(lambda: ContextUtilization(llm=ragas_llm).ascore(user_input=question, response=answer, retrieved_contexts=contexts))
         ).value, None
 
     async def factual_correctness():
         if not reference:
             return None, "no verified answer (expected.answer) for this query"
-        return (await FactualCorrectness(llm=ragas_llm).ascore(response=answer, reference=reference)).value, None
+        return (await _retry(lambda: FactualCorrectness(llm=ragas_llm).ascore(response=answer, reference=reference))).value, None
 
     jobs = {
         "faithfulness": faithfulness(),
