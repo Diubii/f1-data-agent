@@ -16,6 +16,7 @@ records why in `errors`, the others still count.
 from __future__ import annotations
 
 import asyncio
+import json
 import time
 import warnings
 from typing import Any
@@ -25,13 +26,14 @@ from pydantic import BaseModel, Field
 
 from .config import ModelConfig, env, google_api_key, ollama_base_url
 from .graph import text_of
-from .llms import ModelUnavailable, build_llm
+from .llms import DEFAULT_NUM_CTX, ModelUnavailable, build_llm
 
 # Ragas still warns about its legacy LangChain wrappers on import; we use the modern collections.
 warnings.filterwarnings("ignore", category=DeprecationWarning, module=r"ragas\..*")
 
 RAGAS_METRICS = ("faithfulness", "answerRelevancy", "contextUtilization", "factualCorrectness")
-JUDGE_MAX_TOKENS = 4096
+# Gemini counts its thinking against the output cap, and faithfulness lists every statement of the answer.
+JUDGE_MAX_TOKENS = 32768
 # Local thinking models (qwen3.5, gemma4) spend most of the budget reasoning before the JSON.
 LOCAL_JUDGE_MAX_TOKENS = 16384
 
@@ -131,6 +133,56 @@ async def _judge(llm: BaseChatModel, question: str, answer: str, contexts: list[
 # ---------------------------------------------------------------- RAGAS
 
 
+def _ollama_native_transport(num_ctx: int):
+    """An httpx transport that sends OpenAI chat completions to Ollama's native /api/chat.
+
+    Ollama's OpenAI-compatible /v1 endpoint ignores num_ctx and loads the model with its 4096-token
+    default, which silently cuts RAGAS prompts and leaves no room for the JSON after the thinking.
+    The native API takes options.num_ctx; everything else (embeddings) still goes to /v1.
+    """
+    import httpx
+
+    class Transport(httpx.AsyncHTTPTransport):
+        async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+            if not request.url.path.endswith("/v1/chat/completions"):
+                return await super().handle_async_request(request)
+            body = json.loads(request.content or b"{}")
+            options: dict[str, Any] = {"num_ctx": num_ctx}
+            if body.get("max_tokens") or body.get("max_completion_tokens"):
+                options["num_predict"] = body.get("max_tokens") or body.get("max_completion_tokens")
+            for key in ("temperature", "top_p", "seed", "stop"):
+                if body.get(key) is not None:
+                    options[key] = body[key]
+            native: dict[str, Any] = {"model": body["model"], "messages": body["messages"], "stream": False, "options": options}
+            fmt = body.get("response_format") or {}
+            if fmt.get("type") == "json_schema":
+                native["format"] = fmt.get("json_schema", {}).get("schema", "json")
+            elif fmt.get("type") == "json_object":
+                native["format"] = "json"
+            native_request = httpx.Request(
+                "POST", request.url.copy_with(path=request.url.path.replace("/v1/chat/completions", "/api/chat")),
+                headers={"content-type": "application/json"}, content=json.dumps(native).encode(),
+            )
+            response = await super().handle_async_request(native_request)
+            data = json.loads(await response.aread() or b"{}")
+            if response.status_code != 200:
+                error = {"error": {"message": data.get("error", "Ollama error"), "type": "ollama_error"}}
+                return httpx.Response(response.status_code, json=error, request=request)
+            prompt, completion = data.get("prompt_eval_count") or 0, data.get("eval_count") or 0
+            openai = {
+                "id": "ollama", "object": "chat.completion", "created": int(time.time()), "model": body["model"],
+                "choices": [{
+                    "index": 0,
+                    "message": {"role": "assistant", "content": (data.get("message") or {}).get("content", "")},
+                    "finish_reason": "length" if data.get("done_reason") == "length" else "stop",
+                }],
+                "usage": {"prompt_tokens": prompt, "completion_tokens": completion, "total_tokens": prompt + completion},
+            }
+            return httpx.Response(200, json=openai, request=request)
+
+    return Transport()
+
+
 def _ragas_components(cfg: ModelConfig):
     """The judge as a RAGAS (instructor) LLM plus an embedding model from the same provider."""
     from ragas.llms import llm_factory
@@ -153,7 +205,13 @@ def _ragas_components(cfg: ModelConfig):
         from ragas.embeddings.openai_provider import OpenAIEmbeddings
 
         # Ollama speaks the OpenAI API under /v1; the key is required by the SDK but ignored.
-        client = AsyncOpenAI(base_url=f"{ollama_base_url()}/v1", api_key="ollama")
+        import httpx
+
+        client = AsyncOpenAI(
+            base_url=f"{ollama_base_url()}/v1",
+            api_key="ollama",
+            http_client=httpx.AsyncClient(transport=_ollama_native_transport(cfg.num_ctx or DEFAULT_NUM_CTX), timeout=600),
+        )
         llm = llm_factory(cfg.model, provider="openai", client=client, mode=instructor.Mode.JSON, max_tokens=LOCAL_JUDGE_MAX_TOKENS)
         embeddings = OpenAIEmbeddings(client=client, model=env("OLLAMA_EMBED_MODEL", "nomic-embed-text") or "nomic-embed-text")
         return llm, embeddings
@@ -169,10 +227,31 @@ def _number(value: Any) -> float | None:
     return None if v != v else v  # NaN: RAGAS could not score (e.g. no statements in the answer)
 
 
+_TRANSIENT = ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "overloaded")
+
+
+async def _retry(make, attempts: int = 3):
+    """Run make() again when the provider is briefly overloaded (503/429); other errors surface at once."""
+    for i in range(attempts):
+        try:
+            return await make()
+        except Exception as exc:
+            text = _reason(exc)
+            if i == attempts - 1 or not any(t in text for t in _TRANSIENT):
+                raise
+            await asyncio.sleep(2 * 2**i)
+
+
 # ---------------------------------------------------------------- entry point
 
 
 def _reason(exc: BaseException) -> str:
+    # Instructor wraps the real error in an XML-ish "<failed_attempts>" message: report the last attempt's cause.
+    attempts = getattr(exc, "failed_attempts", None)
+    if attempts and getattr(attempts[-1], "exception", None) is not None:
+        exc = attempts[-1].exception
+    elif type(exc).__name__ == "InstructorRetryException" and exc.__cause__ is not None:
+        exc = exc.__cause__
     text = str(exc).strip().splitlines()[0] if str(exc).strip() else ""
     return f"{type(exc).__name__}: {text[:300]}" if text else type(exc).__name__
 
@@ -191,11 +270,11 @@ async def evaluate_answer(
     async def faithfulness():
         if not contexts:
             return None, "no tool observations to check the answer against"
-        return (await Faithfulness(llm=ragas_llm).ascore(user_input=question, response=answer, retrieved_contexts=contexts)).value, None
+        return (await _retry(lambda: Faithfulness(llm=ragas_llm).ascore(user_input=question, response=answer, retrieved_contexts=contexts))).value, None
 
     async def answer_relevancy():
         try:
-            return (await AnswerRelevancy(llm=ragas_llm, embeddings=embeddings).ascore(user_input=question, response=answer)).value, None
+            return (await _retry(lambda: AnswerRelevancy(llm=ragas_llm, embeddings=embeddings).ascore(user_input=question, response=answer))).value, None
         except Exception as exc:
             if cfg.provider == "ollama" and "not found" in str(exc):
                 model = getattr(embeddings, "model", "the embedding model")
@@ -206,13 +285,13 @@ async def evaluate_answer(
         if not contexts:
             return None, "the agent retrieved no context"
         return (
-            await ContextUtilization(llm=ragas_llm).ascore(user_input=question, response=answer, retrieved_contexts=contexts)
+            await _retry(lambda: ContextUtilization(llm=ragas_llm).ascore(user_input=question, response=answer, retrieved_contexts=contexts))
         ).value, None
 
     async def factual_correctness():
         if not reference:
             return None, "no verified answer (expected.answer) for this query"
-        return (await FactualCorrectness(llm=ragas_llm).ascore(response=answer, reference=reference)).value, None
+        return (await _retry(lambda: FactualCorrectness(llm=ragas_llm).ascore(response=answer, reference=reference))).value, None
 
     jobs = {
         "faithfulness": faithfulness(),
