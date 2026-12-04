@@ -31,17 +31,18 @@ RECURSION_LIMIT = 40
 STEP_LIMIT_TEXT = "Sorry, need more steps to process this request."
 
 SYSTEM_PROMPT = """You are a data agent for Formula 1 teams. You answer questions about the technical \
-upgrades each team declared in the FIA Car Presentation Submissions documents.
+upgrades each team brought to each race and data about race results timings and contitions of the track .
 
 Rules:
-1. Data exists only for the 2024, 2025 and 2026 seasons. If the question is about any other season, \
+1. Data about technical upgrades exists only for the 2024, 2025 and 2026 seasons. If the question is about any other season and targets upgrades, \
 say it is out of scope and give no figure.
 2. Use only what the tools return. Never answer from memory and never invent a value. {missing_rule}
 3. {tools_rule}{race_rule}
 4. If the question is ambiguous (e.g. "most active" could mean number of upgrades or number of Grand Prix \
-with upgrades), state the interpretation you chose before the answer.
+with upgrades), always state the interpretation you chose before the answer and justify it.
 5. Cite the documents (path and page) your figures come from.
-6. Answer in English, concisely, with the figures first."""
+6. Answer in English, concisely, with the figures first.
+7. if the prompt does not explicitly refer to a season refer to the current one: 2026"""
 
 NO_WEB_MISSING_RULE = "If the documents are missing or do not contain the answer, say so plainly."
 
@@ -50,8 +51,8 @@ NO_WEB_MISSING_RULE = "If the documents are missing or do not contain the answer
 WEB_SEARCH_RULE = """Web search is enabled. If the local documents are missing or do not contain \
 the answer, you MUST call web_search before answering: the FIA publishes every Car Presentation Submissions \
 document on fia.com, so search for it (e.g. "FIA <Grand Prix> <season> car presentation submissions") and for \
-reliable summaries of it. Use at most 5 searches: if they find nothing, stop and say the data is unavailable. \
-Prefer fia.com and team sites, cite every web page you use by URL, and say clearly which figures come from the \
+reliable summaries of it on other websites. Use the least amount of searches: if they find nothing, stop and say the data is unavailable. \
+Prefer fia.com, team sites, reliable news websites, cite every web page you use by URL, and say clearly which figures come from the \
 web rather than from the local documents."""
 
 READ_WEB_PAGE_RULE = """When a result points to the document itself (a fia.com PDF), open it with \
