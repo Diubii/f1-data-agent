@@ -170,7 +170,7 @@ def _read_team(name: str, pages: tuple[str, ...], team: str) -> str:
 def _read_pdf(name: str, pages: tuple[str, ...], page: int | None, team: str | None = None) -> str:
     """With a page: that page's text. Without: an index, one line per page, so the agent can jump to the
     right page (in Car Presentation Submissions each team's page opens with the team name)."""
-    if team and page is None:
+    if team:  # a team wins over a page: small models pass page=1 out of habit
         return _read_team(name, pages, team)
     if page is None:
         lines = []

@@ -69,10 +69,10 @@
       "category": "traceability",
       "seasons": [2025],
       "teams": ["Williams"],
-      "notes": "Tests read_event (JSON data source): the geometric differences are only in the full event record. Williams’s submission is on pages 17 and 18.",
+      "notes": "Tests read_event (JSON data source): the geometric differences are only in the full event record. One call with season 2025, grand_prix \"Monaco\", team \"Williams\" (pages 17 and 18).",
       "expected": {
         "answer": "There is a larger exit available for the front brake duct",
-        "minSteps": 5,
+        "minSteps": 3,
         "sources": [
           "Data/UpdateData/2025/2025-05-23-19 - Monaco Grand Prix - Doc 11 - Car Presentation Submissions Published on 23.05.25 11 30 CET.pdf"
         ]

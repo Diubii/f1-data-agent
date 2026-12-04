@@ -197,21 +197,40 @@ def query_updates(
 
 
 @tool(response_format="content_and_artifact")
-def read_event(path: str, team: str | None = None) -> tuple[str, list[dict[str, Any]]]:
-    """Read the full extracted record of one Grand Prix (components, reasons, geometric differences and
-    descriptions), optionally for one team only. Use it when you need the details, not for counting.
+def read_event(
+    season: int | None = None,
+    grand_prix: str | None = None,
+    team: str | None = None,
+    path: str | None = None,
+) -> tuple[str, list[dict[str, Any]]]:
+    """Read what a team declared at one Grand Prix in full: components, reasons, geometric differences and
+    descriptions. Use it when you need the details, not for counting.
 
     Args:
-        path: the repo-relative path of the extracted JSON, e.g. Data/Extracted/<season>/<file>.json.
-        team: optional team id or name to keep only that team.
+        season: 2024, 2025 or 2026.
+        grand_prix: the Grand Prix, e.g. "Monaco" or "Australian".
+        team: optional team name or id to keep only that team, e.g. "Williams".
+        path: instead of season and grand_prix, the repo-relative path of the extracted JSON if you have it.
     """
-    event = next((e for e in _events() if e["jsonPath"] == path), None)
-    if event is None:
-        hint = did_you_mean(path, [e["jsonPath"] for e in _events()])
-        return f"Not an extracted event path: {path}. Use the repo-relative path of an existing extracted event, e.g. Data/Extracted/<season>/<file>.json{hint}", []
+    if path:
+        event = next((e for e in _events() if e["jsonPath"] == path), None)
+        if event is None:
+            hint = did_you_mean(path, [e["jsonPath"] for e in _events()])
+            return f"Not an extracted event path: {path}. Give the season and the Grand Prix instead{hint}", []
+    else:
+        if season is None or not grand_prix:
+            return 'Say which event: season and grand_prix (e.g. 2025, "Monaco").', []
+        if msg := _out_of_scope(season):
+            return msg, []
+        found = _filter_events(season, grand_prix)
+        if len(found) != 1:
+            names = [_event_name(e) for e in (found or _filter_events(season, None))]
+            what = "matches several events" if found else "matches no event"
+            return f"'{grand_prix}' {what} in {season}. Events: {', '.join(names)}.", []
+        event = found[0]
     teams = [t for t in event.get("teams", []) if not team or _team_matches(t, team)]
     if team and not teams:
-        return f"No team matches '{team}' in {path}. Team ids: {TEAMS}.", []
+        return f"No team matches '{team}' at {_event_name(event)}. Team ids: {TEAMS}.", []
     record = {k: event[k] for k in ("season", "event", "eventDates", "publishedDate") if k in event}
     record["pdf"] = event["source"]["path"]
     record["teams"] = teams
