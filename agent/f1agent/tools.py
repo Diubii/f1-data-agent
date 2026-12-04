@@ -19,7 +19,7 @@ from pathlib import Path
 import httpx
 from ddgs import DDGS
 from langchain_core.tools import tool
-from pypdf import PdfReader
+from pypdf import PageObject, PdfReader
 
 from .config import DATA_DIR, REPO_ROOT
 
@@ -61,8 +61,24 @@ def did_you_mean(wanted: str, paths: list[str], limit: int = 3) -> str:
     return (". Closest existing paths:\n" + "\n".join(f"- {p}" for p in best)) if best else ""
 
 
+def _page_text(page: PageObject) -> str:
+    """The page with its table columns kept apart. The plain extraction runs the cells of a row together
+    ("Geometric differences" and "Brief description" read as one sentence), so a model quotes the wrong
+    column. Layout mode drops rotated text: when it loses content, the plain text is used instead."""
+    plain = (page.extract_text() or "").replace("\xa0", " ").strip()
+    try:
+        layout = page.extract_text(extraction_mode="layout") or ""
+    except Exception:  # layout mode is newer and fails on some odd pages
+        return plain
+    layout = "\n".join(line.rstrip() for line in layout.replace("\xa0", " ").splitlines())
+    layout = re.sub(r"\n{3,}", "\n\n", layout).strip("\n")
+    def chars(text: str) -> int:
+        return len(re.sub(r"\s", "", text))
+    return layout if chars(layout) >= 0.95 * chars(plain) else plain
+
+
 def _pdf_pages(source: Path | io.BytesIO) -> tuple[str, ...]:
-    return tuple((page.extract_text() or "").replace("\xa0", " ").strip() for page in PdfReader(source).pages)
+    return tuple(_page_text(page) for page in PdfReader(source).pages)
 
 
 @lru_cache(maxsize=64)
