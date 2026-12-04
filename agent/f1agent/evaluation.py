@@ -16,6 +16,7 @@ records why in `errors`, the others still count.
 from __future__ import annotations
 
 import asyncio
+import json
 import time
 import warnings
 from typing import Any
@@ -25,7 +26,7 @@ from pydantic import BaseModel, Field
 
 from .config import ModelConfig, env, google_api_key, ollama_base_url
 from .graph import text_of
-from .llms import ModelUnavailable, build_llm
+from .llms import DEFAULT_NUM_CTX, ModelUnavailable, build_llm
 
 # Ragas still warns about its legacy LangChain wrappers on import; we use the modern collections.
 warnings.filterwarnings("ignore", category=DeprecationWarning, module=r"ragas\..*")
@@ -132,6 +133,56 @@ async def _judge(llm: BaseChatModel, question: str, answer: str, contexts: list[
 # ---------------------------------------------------------------- RAGAS
 
 
+def _ollama_native_transport(num_ctx: int):
+    """An httpx transport that sends OpenAI chat completions to Ollama's native /api/chat.
+
+    Ollama's OpenAI-compatible /v1 endpoint ignores num_ctx and loads the model with its 4096-token
+    default, which silently cuts RAGAS prompts and leaves no room for the JSON after the thinking.
+    The native API takes options.num_ctx; everything else (embeddings) still goes to /v1.
+    """
+    import httpx
+
+    class Transport(httpx.AsyncHTTPTransport):
+        async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+            if not request.url.path.endswith("/v1/chat/completions"):
+                return await super().handle_async_request(request)
+            body = json.loads(request.content or b"{}")
+            options: dict[str, Any] = {"num_ctx": num_ctx}
+            if body.get("max_tokens") or body.get("max_completion_tokens"):
+                options["num_predict"] = body.get("max_tokens") or body.get("max_completion_tokens")
+            for key in ("temperature", "top_p", "seed", "stop"):
+                if body.get(key) is not None:
+                    options[key] = body[key]
+            native: dict[str, Any] = {"model": body["model"], "messages": body["messages"], "stream": False, "options": options}
+            fmt = body.get("response_format") or {}
+            if fmt.get("type") == "json_schema":
+                native["format"] = fmt.get("json_schema", {}).get("schema", "json")
+            elif fmt.get("type") == "json_object":
+                native["format"] = "json"
+            native_request = httpx.Request(
+                "POST", request.url.copy_with(path=request.url.path.replace("/v1/chat/completions", "/api/chat")),
+                headers={"content-type": "application/json"}, content=json.dumps(native).encode(),
+            )
+            response = await super().handle_async_request(native_request)
+            data = json.loads(await response.aread() or b"{}")
+            if response.status_code != 200:
+                error = {"error": {"message": data.get("error", "Ollama error"), "type": "ollama_error"}}
+                return httpx.Response(response.status_code, json=error, request=request)
+            prompt, completion = data.get("prompt_eval_count") or 0, data.get("eval_count") or 0
+            openai = {
+                "id": "ollama", "object": "chat.completion", "created": int(time.time()), "model": body["model"],
+                "choices": [{
+                    "index": 0,
+                    "message": {"role": "assistant", "content": (data.get("message") or {}).get("content", "")},
+                    "finish_reason": "length" if data.get("done_reason") == "length" else "stop",
+                }],
+                "usage": {"prompt_tokens": prompt, "completion_tokens": completion, "total_tokens": prompt + completion},
+            }
+            return httpx.Response(200, json=openai, request=request)
+
+    return Transport()
+
+
 def _ragas_components(cfg: ModelConfig):
     """The judge as a RAGAS (instructor) LLM plus an embedding model from the same provider."""
     from ragas.llms import llm_factory
@@ -154,7 +205,13 @@ def _ragas_components(cfg: ModelConfig):
         from ragas.embeddings.openai_provider import OpenAIEmbeddings
 
         # Ollama speaks the OpenAI API under /v1; the key is required by the SDK but ignored.
-        client = AsyncOpenAI(base_url=f"{ollama_base_url()}/v1", api_key="ollama")
+        import httpx
+
+        client = AsyncOpenAI(
+            base_url=f"{ollama_base_url()}/v1",
+            api_key="ollama",
+            http_client=httpx.AsyncClient(transport=_ollama_native_transport(cfg.num_ctx or DEFAULT_NUM_CTX), timeout=600),
+        )
         llm = llm_factory(cfg.model, provider="openai", client=client, mode=instructor.Mode.JSON, max_tokens=LOCAL_JUDGE_MAX_TOKENS)
         embeddings = OpenAIEmbeddings(client=client, model=env("OLLAMA_EMBED_MODEL", "nomic-embed-text") or "nomic-embed-text")
         return llm, embeddings
