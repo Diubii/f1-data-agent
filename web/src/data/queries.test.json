@@ -35,17 +35,15 @@
     {
       "id": "t-list-events",
       "tool": "list_events",
-      "text": "Which team declared the most updates at the 2025 Australian Grand Prix?",
-      "category": "ranking",
+      "text": "How many Grand Prix events of the 2025 season are covered by the extracted data?",
+      "category": "count",
       "seasons": [2025],
       "teams": [],
-      "notes": "Tests list_events (JSON data source), which gives the update count of every team per event. Haas declared 13 updates, ahead of Red Bull and Aston Martin with 12 each.",
+      "notes": "Tests list_events (JSON data source): it lists every event, also those where no team declared an update. 24 events; counting the Grand Prix with at least one update (query_updates) gives 22, because no team declared any at São Paulo and Abu Dhabi.",
       "expected": {
-        "answer": "Haas",
+        "answer": 24,
         "minSteps": 3,
-        "sources": [
-          "Data/UpdateData/2025/2025-03-14-02 - Australian Grand Prix - Doc 7 - Car Presentation Submissions Published on 14.03.25 00 02 CET.pdf"
-        ]
+        "sources": []
       }
     },
     {
