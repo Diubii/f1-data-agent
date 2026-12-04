@@ -9,6 +9,9 @@ Improvements are grouped under the git tag that marks them (`improvement-N`, an 
 | Area | Problem | How we saw it | Change | Commit |
 | --- | --- | --- | --- | --- |
 | `read_document`, `read_web_page` | The page index showed table header words, quoted as data | Llama 3.2 3B batch after improvement-1: it read page 1 and answered "Primary reason Geometric" from the index line of pages 4 and 7 (layout mode puts the header right after the team name) | Each index line is the page heading only (its first lines, stopping at the table header), e.g. "p.4: SCUDERIA FERRARI" | `8741c74` |
+| `read_document`, `read_web_page` | Reading a team's submission took two calls (index, then the page) | Llama 3.2 3B made one call in all 19 runs: it read the cover and invented the rest | New `team` argument returns all the pages of that team (each page belongs to the last team heading before it; checked on the 710 team entries of the extracted JSON: all found, on the right pages) | `d0eeaeb` |
+| OpenF1 tools | Every tool needed a `session_key` from `find_sessions` first | Llama 3.2 3B wrote `"session_key": find_sessions(…)` instead of chaining the calls (10 of 11 OpenF1 tests) | The 11 session tools take `season`, `grand_prix`, `session_name` (default Race); `session_key` stays optional. Ambiguous names, missing sessions and rescheduled races are handled | `e2ec787` |
+| Tool tests | `minSteps` assumed the two-call chains | | `minSteps` 3 for `t-read-document`, `t-read-web-page` and the OpenF1 tests, 5 for `t-web-search` | `ab08194` |
 
 Seen in the same batch, not a tool problem: Llama 3.2 3B made exactly one tool call in all 19 runs and answered from it, even when it was an error or a list of suggested paths. 4 of 19 answers held the verified value (none of the tests that need two calls).
 
