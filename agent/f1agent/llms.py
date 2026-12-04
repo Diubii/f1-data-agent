@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from contextvars import ContextVar
 from functools import lru_cache
 from typing import Any, AsyncIterator, Awaitable, Callable, TypeVar
 
@@ -62,14 +63,53 @@ def is_transient(exc: BaseException) -> bool:
     return False
 
 
+# Who hears about a retry besides the log: the evaluation sets a listener; an agent run inside the LangGraph
+# graph gets a "retry" event on its custom stream (see stream_agent in graph.py).
+retry_listener: ContextVar[Callable[[dict[str, Any]], None] | None] = ContextVar("retry_listener", default=None)
+
+
+def _short_reason(exc: BaseException) -> str:
+    """"503 UNAVAILABLE: This model is currently experiencing high demand", from the provider's error when
+    it is in the chain of causes, otherwise the first line of the message."""
+    current: BaseException | None = exc
+    for _ in range(5):
+        if current is None:
+            break
+        code, status, message = (getattr(current, k, None) for k in ("code", "status", "message"))
+        if isinstance(code, int) and isinstance(message, str) and message:
+            return f"{code} {status or ''}".strip() + f": {message.strip().splitlines()[0][:200]}"
+        current = current.__cause__
+    text = str(exc).strip()
+    return text.splitlines()[0][:200] if text else type(exc).__name__
+
+
+def _announce_retry(notice: dict[str, Any]) -> None:
+    listener = retry_listener.get()
+    if listener is not None:
+        listener(notice)
+    try:
+        from langgraph.config import get_stream_writer
+
+        get_stream_writer()({"type": "retry", **notice})
+    except Exception:  # not inside a graph run (the evaluation): nothing to stream to
+        pass
+
+
 async def _wait_before_retry(exc: BaseException, attempt: int) -> None:
+    notice = {
+        "attempt": attempt + 1,  # the attempt that failed
+        "attempts": RETRY_ATTEMPTS,
+        "delaySeconds": RETRY_DELAY_S,
+        "reason": _short_reason(exc),
+    }
     _log.warning(
-        "Remote model call failed (%s), attempt %d of %d: retrying in %d s",
-        str(exc).strip().splitlines()[0][:200] if str(exc).strip() else type(exc).__name__,
-        attempt + 1,
+        "Remote model call failed (%s), attempt %d of %d: retrying in %s s",
+        notice["reason"],
+        notice["attempt"],
         RETRY_ATTEMPTS,
         RETRY_DELAY_S,
     )
+    _announce_retry(notice)
     await asyncio.sleep(RETRY_DELAY_S)  # cancellable: Stop still ends the run during the wait
 
 

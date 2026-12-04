@@ -4,7 +4,7 @@ import type { AgentStepKind, ModelInfo } from "../agent";
 import { METRIC_GROUPS, formatMetric, metricById, metricsInGroup, type MetricId } from "../metrics/definitions";
 import type { RunRecord } from "../store/runs";
 import { ChevronRight } from "./icons";
-import { LiveRun } from "./LiveRun";
+import { LiveRun, RetryLine } from "./LiveRun";
 import { MetricInfo } from "./MetricInfo";
 import { Markdown } from "./Markdown";
 
@@ -55,6 +55,13 @@ export function RunEntry(props: Props) {
             </Show>
             <Show when={r().dataSource === "json"}>
               <span>extracted JSON</span>
+            </Show>
+            <Show when={r().loop?.retries}>
+              {(n) => (
+                <span>
+                  provider busy, retried {n()} {n() === 1 ? "time" : "times"}
+                </span>
+              )}
             </Show>
             <Show when={r().disabledTools?.length}>
               <span>tools off: {r().disabledTools?.join(", ")}</span>
@@ -307,6 +314,14 @@ function Evaluation(props: { run: RunRecord; judge: ModelInfo | null; disabled: 
                   </Collapsible.Content>
                 </Collapsible>
               )}
+            </Show>
+
+            <Show when={result()?.retries?.length}>
+              <div class="flex flex-col gap-1">
+                <For each={result()?.retries}>
+                  {(retry) => <RetryLine retry={retry} subject={`${label(retry.metric)}, provider busy`} />}
+                </For>
+              </div>
             </Show>
 
             <Show when={errors().length > 0}>

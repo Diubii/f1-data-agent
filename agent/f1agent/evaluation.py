@@ -26,7 +26,7 @@ from pydantic import BaseModel, Field
 
 from .config import ModelConfig, env, google_api_key, ollama_base_url
 from .graph import text_of
-from .llms import DEFAULT_NUM_CTX, ModelUnavailable, build_llm, retry_transient
+from .llms import DEFAULT_NUM_CTX, ModelUnavailable, build_llm, retry_listener, retry_transient
 
 # Ragas still warns about its legacy LangChain wrappers on import; we use the modern collections.
 warnings.filterwarnings("ignore", category=DeprecationWarning, module=r"ragas\..*")
@@ -278,6 +278,14 @@ async def evaluate_answer(
             return None, "no verified answer (expected.answer) for this query"
         return (await retry_transient(lambda: FactualCorrectness(llm=ragas_llm).ascore(response=answer, reference=reference))).value, None
 
+    # Model calls the provider refused (busy, rate limited) and that were sent again: shown on the row.
+    retries: list[dict[str, Any]] = []
+
+    async def labelled(name: str, job):
+        # gather runs each job in its own task (its own copy of the context): the listener knows the score.
+        retry_listener.set(lambda notice: retries.append({"metric": name, **notice}))
+        return await job
+
     jobs = {
         "faithfulness": faithfulness(),
         "answerRelevancy": answer_relevancy(),
@@ -285,7 +293,7 @@ async def evaluate_answer(
         "factualCorrectness": factual_correctness(),
         "judge": _judge(judge_llm, question, answer, contexts, reference),
     }
-    results = await asyncio.gather(*jobs.values(), return_exceptions=True)
+    results = await asyncio.gather(*(labelled(name, job) for name, job in jobs.items()), return_exceptions=True)
 
     metrics: dict[str, float | None] = {}
     errors: dict[str, str] = {}
@@ -318,5 +326,6 @@ async def evaluate_answer(
         "metrics": metrics,
         "judge": judge,
         "errors": errors,
+        "retries": retries,
         "latencyMs": round((time.perf_counter() - started) * 1000),
     }

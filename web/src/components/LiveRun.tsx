@@ -1,5 +1,6 @@
 import { For, Show, createSignal, onCleanup } from "solid-js";
 import { Collapsible } from "@kobalte/core/collapsible";
+import type { RetryNotice } from "../agent";
 import { live, type LiveTurn } from "../store/live";
 import { ChevronRight } from "./icons";
 import { Markdown } from "./Markdown";
@@ -12,7 +13,21 @@ function phase(turns: LiveTurn[]): string {
     const pending = turn.toolCalls.find((c) => c.output === undefined);
     return pending ? `Running ${pending.name}` : "Waiting for the model";
   }
-  return turn.text ? "Writing" : "Thinking";
+  if (turn.text) return "Writing";
+  const retry = turn.retries.at(-1);
+  if (retry && !turn.thinking) return `Provider busy, trying again (attempt ${retry.attempt + 1} of ${retry.attempts})`;
+  return "Thinking";
+}
+
+/** A model call the provider refused, sent again after a pause. Also used under a saved evaluation. */
+export function RetryLine(props: { retry: RetryNotice; subject?: string }) {
+  return (
+    <p class="border-l-2 border-rule pl-3 text-sm text-ink-2">
+      <span class="font-semibold text-ink">{props.subject ?? "Provider busy"}:</span> attempt {props.retry.attempt} of{" "}
+      {props.retry.attempts} failed ({props.retry.reason}), the same prompt was sent again after{" "}
+      <span class="tabular-nums">{props.retry.delaySeconds} s</span>.
+    </p>
+  );
 }
 
 /**
@@ -49,6 +64,9 @@ export function LiveRun(props: { runId: string; startedAt: string }) {
           <For each={turns()}>
             {(turn) => (
               <li class="flex min-w-0 flex-col gap-3">
+                <For each={turn.retries}>
+                  {(retry) => <RetryLine retry={retry} />}
+                </For>
                 <Show when={turn.thinking}>
                   <Show
                     when={turn.done}

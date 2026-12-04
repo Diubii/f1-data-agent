@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js";
 import { createStore, produce } from "solid-js/store";
-import type { AgentStreamEvent, StreamedToolCall } from "../agent";
+import type { AgentStreamEvent, RetryNotice, StreamedToolCall } from "../agent";
 
 /**
  * What a running run has streamed so far. Kept in memory only, never in localStorage: when the run
@@ -15,6 +15,8 @@ export interface LiveTurn {
   thinking: string;
   text: string;
   toolCalls: LiveToolCall[];
+  /** The provider refused this model call and it was sent again, once per notice. */
+  retries: RetryNotice[];
   /** The model call is over: its text and tool calls are final. */
   done: boolean;
 }
@@ -25,7 +27,7 @@ const [liveVersion, setLiveVersion] = createSignal(0);
 
 export { live, liveVersion };
 
-const newTurn = (): LiveTurn => ({ thinking: "", text: "", toolCalls: [], done: false });
+const newTurn = (): LiveTurn => ({ thinking: "", text: "", toolCalls: [], retries: [], done: false });
 
 export function applyEvent(runId: string, event: AgentStreamEvent) {
   setLive(
@@ -46,7 +48,14 @@ export function applyEvent(runId: string, event: AgentStreamEvent) {
         turn = newTurn();
         turns.push(turn);
       }
-      if (event.type === "thinking") turn.thinking += event.text;
+      if (event.type === "retry") {
+        turn.retries.push({
+          attempt: event.attempt,
+          attempts: event.attempts,
+          delaySeconds: event.delaySeconds,
+          reason: event.reason,
+        });
+      } else if (event.type === "thinking") turn.thinking += event.text;
       else if (event.type === "text") turn.text += event.text;
       else {
         // Authoritative full values: they also cover providers that send the whole reply at once.
