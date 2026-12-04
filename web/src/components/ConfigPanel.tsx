@@ -4,7 +4,9 @@ import { RadioGroup } from "@kobalte/core/radio-group";
 import { Switch as Toggle } from "@kobalte/core/switch";
 import { Checkbox } from "@kobalte/core/checkbox";
 import { toolsFor, type DataSource, type ModelInfo, type ToolInfo } from "../agent";
-import { PRESET_QUERIES } from "../data/queries";
+import { PRESET_QUERIES, TEST_QUERIES, type PresetQuery } from "../data/queries";
+import type { BatchKind, BatchProgress } from "../lib/runner";
+import { toolTestResult, type ToolTestResult } from "../lib/toolTests";
 import {
   DATA_SOURCE_LABELS,
   dataSource,
@@ -35,14 +37,17 @@ interface Props {
   judge: ModelInfo | null;
   onJudgeChange: (model: ModelInfo) => void;
   busy: boolean;
-  batch: { done: number; total: number } | null;
+  batch: BatchProgress | null;
   onRun: (query: string, queryId: string | null) => void;
   onRunAll: () => void;
+  onRunTest: (query: PresetQuery) => void;
+  onRunAllTests: () => void;
   onCancel: () => void;
 }
 
 export function ConfigPanel(props: Props) {
   const blocked = () => props.busy || !props.model;
+  const batchOf = (kind: BatchKind) => (props.batch?.kind === kind ? props.batch : null);
   const activeTools = () => toolsFor(props.tools ?? [], dataSource(), webSearch(), raceData());
   const toolsDisabled = () => props.busy || props.model?.location === "simulated";
 
@@ -168,7 +173,7 @@ export function ConfigPanel(props: Props) {
         </div>
 
         <Show
-          when={props.batch}
+          when={batchOf("preset")}
           fallback={
             <button type="button" class="btn btn-primary" disabled={blocked()} onClick={() => props.onRunAll()}>
               <Play />
@@ -176,17 +181,7 @@ export function ConfigPanel(props: Props) {
             </button>
           }
         >
-          {(b) => (
-            <div class="flex items-center justify-between gap-3 border border-rule bg-paper px-4 py-2" role="status">
-              <span class="text-sm tabular-nums text-ink">
-                Batch running: {b().done} of {b().total}
-              </span>
-              <button type="button" class="btn btn-quiet" onClick={() => props.onCancel()}>
-                <Stop />
-                Stop
-              </button>
-            </div>
-          )}
+          {(b) => <BatchStatus done={b().done} total={b().total} onCancel={props.onCancel} />}
         </Show>
 
         <ol class="flex flex-col border-t border-rule">
@@ -209,6 +204,61 @@ export function ConfigPanel(props: Props) {
                       {q.category}
                       <Show when={q.expected}>, verified</Show>
                     </span>
+                  </span>
+                </button>
+              </li>
+            )}
+          </For>
+        </ol>
+      </section>
+
+      <section class="flex flex-col gap-4 border-t border-rule p-6" aria-labelledby="tool-tests-head">
+        <div class="flex items-baseline justify-between gap-3">
+          <h2 id="tool-tests-head" class="panel-head">Tool tests</h2>
+          <span class="text-sm text-muted tabular-nums">{TEST_QUERIES.length} in queries.test.json</span>
+        </div>
+        <p class="text-sm text-muted">
+          One verified question per tool. Each run switches on what its tool needs (data source, web search, race data)
+          and every tool, whatever the settings above. A test passes when the agent calls the tool and the answer holds the
+          verified value.
+        </p>
+
+        <Show
+          when={batchOf("test")}
+          fallback={
+            <button type="button" class="btn btn-secondary" disabled={blocked()} onClick={() => props.onRunAllTests()}>
+              <Play />
+              Run all tool tests
+            </button>
+          }
+        >
+          {(b) => <BatchStatus done={b().done} total={b().total} onCancel={props.onCancel} />}
+        </Show>
+
+        <Show when={TEST_QUERIES.some((q) => toolTestResult(q))}>
+          <TestSummary />
+        </Show>
+
+        <ol class="flex flex-col border-t border-rule">
+          <For each={TEST_QUERIES}>
+            {(q, i) => (
+              <li class="border-b border-rule">
+                <button
+                  type="button"
+                  class="group grid w-full cursor-pointer grid-cols-[2.25rem_minmax(0,1fr)] gap-x-2 px-1 py-3 text-left outline-offset-[-2px] transition-colors duration-(--dur-micro) hover:bg-paper-3 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-transparent"
+                  disabled={blocked()}
+                  onClick={() => props.onRunTest(q)}
+                  title={q.notes}
+                >
+                  <span class="font-display text-lg leading-none text-muted tabular-nums">
+                    {String(i() + 1).padStart(2, "0")}
+                  </span>
+                  <span class="flex min-w-0 flex-col gap-1">
+                    <code class="text-sm font-semibold text-ink-2">{q.tool}</code>
+                    <span class="text-ink">{q.text}</span>
+                    <Show when={toolTestResult(q)} fallback={<span class="text-sm text-muted">Not run yet</span>}>
+                      {(r) => <TestOutcome result={r()} />}
+                    </Show>
                   </span>
                 </button>
               </li>
@@ -396,5 +446,74 @@ function ToggleRow(props: {
         <Toggle.Thumb class="size-4 bg-ink-2 transition-transform duration-(--dur-micro) data-checked:translate-x-5 data-checked:bg-accent-ink" />
       </Toggle.Control>
     </Toggle>
+  );
+}
+
+function BatchStatus(props: { done: number; total: number; onCancel: () => void }) {
+  return (
+    <div class="flex items-center justify-between gap-3 border border-rule bg-paper px-4 py-2" role="status">
+      <span class="text-sm tabular-nums text-ink">
+        Batch running: {props.done} of {props.total}
+      </span>
+      <button type="button" class="btn btn-quiet" onClick={() => props.onCancel()}>
+        <Stop />
+        Stop
+      </button>
+    </div>
+  );
+}
+
+const OUTCOME_TEXT: Record<ToolTestResult["status"], string> = {
+  running: "Running",
+  pass: "Passed",
+  partial: "Partly passed",
+  fail: "Failed",
+  error: "Run failed",
+};
+
+/** Outcome of the latest run of one test query. */
+function TestOutcome(props: { result: ToolTestResult }) {
+  const detail = () => {
+    const r = props.result;
+    if (r.status === "running") return null;
+    if (r.status === "error") return r.run.error;
+    const tool = r.called ? "tool called" : "tool not called";
+    const answer = r.correct == null ? "answer not scored" : r.correct ? "verified value found" : "verified value missing";
+    return `${tool}, ${answer}`;
+  };
+  return (
+    <span class="text-sm">
+      <span
+        classList={{
+          "font-semibold": true,
+          "text-ink": props.result.status === "pass",
+          "text-error": props.result.status === "fail" || props.result.status === "error",
+          "text-muted": props.result.status === "running" || props.result.status === "partial",
+        }}
+      >
+        {OUTCOME_TEXT[props.result.status]}
+      </span>
+      <Show when={detail()}>
+        <span class="text-muted">: {detail()}</span>
+      </Show>
+    </span>
+  );
+}
+
+/** Counts of the latest outcome of every test query. */
+function TestSummary() {
+  const counts = () => {
+    const c = { pass: 0, partial: 0, fail: 0, error: 0, running: 0, none: 0 };
+    for (const q of TEST_QUERIES) {
+      const r = toolTestResult(q);
+      c[r ? r.status : "none"] += 1;
+    }
+    return c;
+  };
+  return (
+    <p class="text-sm tabular-nums text-ink-2" role="status">
+      Latest results: {counts().pass} passed, {counts().partial} partly, {counts().fail + counts().error} failed
+      <Show when={counts().none > 0}>, {counts().none} not run</Show>
+    </p>
   );
 }

@@ -20,6 +20,23 @@ export interface RunInput {
   batchId?: string | null;
 }
 
+export type RunSettings = Pick<RunInput, "webSearch" | "raceData" | "dataSource" | "disabledTools">;
+
+/** Which list a batch runs: the preset queries or the tool tests. */
+export type BatchKind = "preset" | "test";
+
+export interface BatchProgress {
+  kind: BatchKind;
+  done: number;
+  total: number;
+}
+
+export interface BatchItem {
+  query: string;
+  queryId: string;
+  settings?: Partial<RunSettings>;
+}
+
 /** Every judged metric set to null: a new evaluation must not inherit the scores of an earlier one. */
 const CLEARED_JUDGED: MetricValues = Object.fromEntries(
   METRICS.filter((m) => m.origin === "judged").map((m) => [m.id, null]),
@@ -50,7 +67,7 @@ const newId = () => crypto.randomUUID();
  * calls the agent, measures end-to-end latency, computes metrics and saves.
  */
 export function useRunner() {
-  const [batch, setBatch] = createSignal<{ done: number; total: number } | null>(null);
+  const [batch, setBatch] = createSignal<BatchProgress | null>(null);
   const [evaluating, setEvaluating] = createSignal(0);
   let controller: AbortController | null = null;
 
@@ -184,29 +201,46 @@ export function useRunner() {
     }
   }
 
-  /** STEP 0: every query in sequence, same model and settings, same batchId. Each answer is judged before the next run. */
+  /**
+   * STEP 0: every query in sequence, same model and settings, same batchId. Each answer is judged before the next run.
+   * An item may override the run settings (the tool tests turn on what each tool needs).
+   */
   async function runBatch(
-    items: { query: string; queryId: string }[],
+    items: BatchItem[],
     model: ModelInfo,
     webSearch: boolean,
     raceData: boolean,
     dataSource: DataSource,
     disabledTools: string[],
     judge: ModelInfo | null,
+    kind: BatchKind = "preset",
   ) {
     const batchId = newId();
     controller = new AbortController();
     const signal = controller.signal;
-    setBatch({ done: 0, total: items.length });
+    setBatch({ kind, done: 0, total: items.length });
     try {
       for (const [i, item] of items.entries()) {
         if (signal.aborted) break;
         try {
-          await runAndEvaluate({ ...item, model, webSearch, raceData, dataSource, disabledTools, judge, batchId, runId: newId(), signal });
+          const { settings, ...query } = item;
+          await runAndEvaluate({
+            ...query,
+            model,
+            webSearch,
+            raceData,
+            dataSource,
+            disabledTools,
+            ...settings,
+            judge,
+            batchId,
+            runId: newId(),
+            signal,
+          });
         } catch {
           // A failed query does not stop the batch.
         }
-        setBatch({ done: i + 1, total: items.length });
+        setBatch({ kind, done: i + 1, total: items.length });
       }
     } finally {
       setBatch(null);
