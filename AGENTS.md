@@ -32,7 +32,8 @@ We compare several LLMs on **end-to-end latency, token usage, execution accuracy
 ├── CLAUDE.md                 # just "@AGENTS.md"
 ├── README.md                 # course README (template, to be completed)
 ├── Documents/
-│   └── AiUsageDiary.md       # AI-use diary, a course deliverable: keep it updated
+│   ├── AiUsageDiary.md       # AI-use diary, a course deliverable: keep it updated
+│   └── ToolImprovements.md   # log of tool improvements, grouped by git tag (improvement-N)
 ├── .env.example             # template of .env (API keys, backend URL); .env is git-ignored
 ├── agent/                    # Python backend: FastAPI + LangChain/LangGraph agent, see "The agent backend"
 ├── Scripts/
@@ -169,6 +170,12 @@ The order in the file is the batch order. `queries.ts` checks on load that `vers
 ### Tool tests (`web/src/data/queries.test.json`)
 
 Same schema, plus `tool`: the agent tool the query exercises (a name from `GET /tools`). One query per tool, ids prefixed `t-` and never shared with `queries.json`. The OpenF1 answers come from the API (mostly the 2024 Italian GP race, session 9590), the others from `Data/Extracted`. The **Tool tests** section of the configuration panel lists them with **Run all tool tests**: each run gets the settings its tool needs (`settingsForTool`: JSON data source, web search or race data) with every tool switched on, whatever the panel says, except the PDF tools in the web tests (the same document is on disk, and a model would read it there instead). A test **passes** when the run called the tool and the answer holds `expected.answer`; **partly** when only one of the two holds. When you add a tool, add its test query.
+
+### Tool improvements (`Documents/ToolImprovements.md`)
+
+Every improvement to the tools, to how the agent uses them (system prompt, answer checks, model call settings) or to the tool tests gets a row in `Documents/ToolImprovements.md`: area, problem, how it was seen (which run or test), change, commit. New rows go under **Unreleased**.
+
+**After each tool improvement is committed, ask the user** whether to tag that commit now or to keep accumulating for a later tag. Tags are annotated, named `improvement-N` (next free number, see `git tag -l "improvement-*"`), on the last commit of the group, and pushed to `origin`. When tagging, move the Unreleased rows under a new `## improvement-N (date, commit)` heading, commit that change, and tag that commit so the log is part of what the tag marks.
 
 ## The agent interface
 
