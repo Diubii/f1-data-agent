@@ -63,14 +63,25 @@
       "updates": [
         {
           "item": 1,
-          "component": "Floor Body Floor Fences",
-          "reason": "Performance - Local Load Performance - Local Load",
-          "geometricDifferences": "Re-profiled surfaces to supplement the changes to the fences Repositioned laterally at the leading edges",
-          "description": "Revised surfaces to improve pressure distribution over the length of the floor allowing more load to be extracted whilst maintaining adequate flow stability. Subtle change to better optimise the pressure distributions, which allows more load to be extracted without harming flow stability downstream.",
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Re-profiled surfaces to supplement the changes to the fences",
+          "description": "Revised surfaces to improve pressure distribution over the length of the floor allowing more load to be extracted whilst maintaining adequate flow stability.",
           "reasonCategory": "Performance",
-          "reasonDetail": "Local Load Performance - Local Load"
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "itemAsPrinted": null,
+          "component": "Floor Fences",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Repositioned laterally at the leading edges",
+          "description": "Subtle change to better optimise the pressure distributions, which allows more load to be extracted without harming flow stability downstream.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
-      ]
+      ],
+      "manualEntry": "Page 5: the second row (Floor Fences) has no number, so the script merged it into item 1. Split into items 1 and 2; itemAsPrinted is null for the unnumbered row."
     },
     {
       "team": "mercedes",

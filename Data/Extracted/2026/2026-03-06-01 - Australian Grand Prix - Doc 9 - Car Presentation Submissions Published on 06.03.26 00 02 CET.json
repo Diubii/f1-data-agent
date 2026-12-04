@@ -320,7 +320,8 @@
           "reasonDetail": "Local Load"
         },
         {
-          "item": 7,
+          "item": 6,
+          "itemAsPrinted": 7,
           "component": "Diffuser",
           "reason": "Performance - Local Load",
           "geometricDifferences": "The diffuser extends rearward from the flat floor and carries the diffuser winglet defined by the regulations. A single fence is positioned within the diffuser.",
@@ -329,7 +330,8 @@
           "reasonDetail": "Local Load"
         },
         {
-          "item": 8,
+          "item": 7,
+          "itemAsPrinted": 8,
           "component": "Rear Wing",
           "reason": "Performance - Local Load",
           "geometricDifferences": "Three element rear wing with the pylons mounted to the lower surface of the first element. The rwd two elements are activated in SM mode, reducing their incidence.",
@@ -337,7 +339,8 @@
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         }
-      ]
+      ],
+      "manualEntry": "Page 14: the table numbers its items 1, 2, 3, 4, 5, 7, 8. Items renumbered 1..7; the printed number is in itemAsPrinted."
     },
     {
       "team": "haas",
