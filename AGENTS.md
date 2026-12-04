@@ -175,7 +175,7 @@ Same schema, plus `tool`: the agent tool the query exercises (a name from `GET /
 
 Every improvement to the tools, to how the agent uses them (system prompt, answer checks, model call settings) or to the tool tests gets a row in `Documents/ToolImprovements.md`: area, problem, how it was seen (which run or test), change, commit. New rows go under **Unreleased**.
 
-**After each tool improvement is committed, ask the user** whether to tag that commit now or to keep accumulating for a later tag. Tags are annotated, named `improvement-N` (next free number, see `git tag -l "improvement-*"`), on the last commit of the group, and pushed to `origin`. When tagging, move the Unreleased rows under a new `## improvement-N (date, commit)` heading, commit that change, and tag that commit so the log is part of what the tag marks.
+**After each tool improvement is committed, ask the user** whether to tag that commit now or to keep accumulating for a later tag. Tags are annotated, named `improvement-N` (next free number, see `git tag -l "improvement-*"`), on the last commit of the group, and pushed to `origin`. When tagging, move the Unreleased rows under a new `## improvement-N (date)` heading (the tag itself names the commit), commit that change, and tag that commit so the log is part of what the tag marks.
 
 ## The agent interface
 

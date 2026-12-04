@@ -8,7 +8,7 @@ Improvements are grouped under the git tag that marks them (`improvement-N`, an 
 
 Nothing yet.
 
-## improvement-1 (2026-12-04, commit `158b6b7`)
+## improvement-1 (2026-12-04)
 
 Found by the first tool test batches (Llama 3.2 3B and Qwen3.5 4B on Ollama, 19 tool tests).
 
