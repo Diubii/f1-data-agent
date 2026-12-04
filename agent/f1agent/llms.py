@@ -43,13 +43,49 @@ _log = logging.getLogger(__name__)
 T = TypeVar("T")
 
 
-def is_transient(exc: BaseException) -> bool:
-    """True when another attempt could succeed: rate limiting, overload, a server error. Looks through the
-    whole chain of causes (LangChain and instructor wrap the provider's error)."""
+def _chain(exc: BaseException):
+    """The error and its causes (LangChain and instructor wrap the provider's error)."""
     seen: set[int] = set()
     current: BaseException | None = exc
     while current is not None and id(current) not in seen:
         seen.add(id(current))
+        yield current
+        attempts = getattr(current, "failed_attempts", None)  # instructor's retry wrapper
+        if attempts and getattr(attempts[-1], "exception", None) is not None:
+            current = attempts[-1].exception
+            continue
+        current = current.__cause__ or current.__context__
+
+
+# Google answers 429 both for a per-minute rate limit (wait and retry) and for a used-up daily quota, or a
+# model with no free quota at all (retrying only waits for ever). The quota id tells them apart.
+_QUOTA_EXHAUSTED = re.compile(r"PerDay|limit: 0\b")
+
+
+def is_quota_exhausted(exc: BaseException) -> bool:
+    """True when the provider's quota is used up for the day (or the model has none): no retry helps."""
+    return any(_QUOTA_EXHAUSTED.search(str(e)) for e in _chain(exc))
+
+
+class QuotaExhausted(RuntimeError):
+    """The remote provider's daily quota is used up: the call fails at once instead of being retried."""
+
+
+def _quota_error(exc: BaseException) -> QuotaExhausted:
+    if any(re.search(r"limit: 0\b", str(e)) for e in _chain(exc)):
+        return QuotaExhausted("This model has no quota on this API key (429, limit 0): pick another model or use a paid key.")
+    return QuotaExhausted(
+        "Daily quota of this model used up (429 RESOURCE_EXHAUSTED, per-day limit). It resets tomorrow: "
+        "pick another model or use a paid key meanwhile."
+    )
+
+
+def is_transient(exc: BaseException) -> bool:
+    """True when another attempt could succeed: rate limiting, overload, a server error. Never for a used-up
+    daily quota (is_quota_exhausted)."""
+    if is_quota_exhausted(exc):
+        return False
+    for current in _chain(exc):
         if type(current).__name__ in ("ModelRateLimitError", "GoogleRateLimitError"):
             return True
         code = getattr(current, "code", None) or getattr(current, "status_code", None)
@@ -58,11 +94,6 @@ def is_transient(exc: BaseException) -> bool:
         text = str(current)
         if any(t.lower() in text.lower() for t in _TRANSIENT_TEXT):
             return True
-        attempts = getattr(current, "failed_attempts", None)  # instructor's retry wrapper
-        if attempts and getattr(attempts[-1], "exception", None) is not None:
-            current = attempts[-1].exception
-            continue
-        current = current.__cause__ or current.__context__
     return False
 
 
@@ -123,6 +154,8 @@ async def retry_transient(make: Callable[[], Awaitable[T]]) -> T:
         try:
             return await make()
         except Exception as exc:
+            if is_quota_exhausted(exc):
+                raise _quota_error(exc) from exc
             if not is_transient(exc):
                 raise
             await _wait_before_retry(exc, attempt)
@@ -148,6 +181,8 @@ def _retrying_gemini() -> type[BaseChatModel]:
                     return
                 except Exception as exc:
                     # Once a chunk has gone out, a new attempt would repeat the reply's start: fail instead.
+                    if is_quota_exhausted(exc):
+                        raise _quota_error(exc) from exc
                     if started or not is_transient(exc):
                         raise
                     await _wait_before_retry(exc, attempt)
