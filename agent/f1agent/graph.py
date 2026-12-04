@@ -23,6 +23,7 @@ from langchain_core.messages import (
 from langchain_core.runnables import RunnableConfig
 from langgraph.prebuilt import create_react_agent
 
+from .openf1_tools import OPENF1_NAMES
 from .tools import DataSource, get_tools
 
 RECURSION_LIMIT = 40
@@ -36,7 +37,7 @@ Rules:
 1. Data exists only for the 2024, 2025 and 2026 seasons. If the question is about any other season, \
 say it is out of scope and give no figure.
 2. Use only what the tools return. Never answer from memory and never invent a value. {missing_rule}
-3. {tools_rule}
+3. {tools_rule}{race_rule}
 4. If the question is ambiguous (e.g. "most active" could mean number of upgrades or number of Grand Prix \
 with upgrades), state the interpretation you chose before the answer.
 5. Cite the documents (path and page) your figures come from.
@@ -73,6 +74,34 @@ JSON_RULES = {
 JSON_OUTRO = "Cite the PDF path and page that each row carries."
 
 
+# Race data (OpenF1): what happened on track. Only the rules of the tools the run has are written.
+RACE_INTRO = """Race data from the OpenF1 API is enabled: use it for what happened on track in 2024-2026. \
+Upgrades still come only \
+from the FIA documents; to relate an upgrade to performance, take each side from its own source and say so."""
+RACE_RULES = {
+    "find_sessions": "Call find_sessions (season, Grand Prix, session name) first: it gives the session_key every "
+    "other race data tool needs.",
+    "session_drivers": "session_drivers lists the car numbers, drivers and teams of a session.",
+    "session_result": "session_result gives finishing positions, race time, gaps to the winner, points and "
+    "retirements; on a qualifying session, the Q1/Q2/Q3 times.",
+    "starting_grid": "starting_grid gives the grid of a race or sprint.",
+    "championship_standings": "championship_standings gives the driver or team standings after a race.",
+    "lap_times": "lap_times gives fastest laps, sector times and lap-by-lap pace.",
+    "position_changes": "position_changes follows one driver's position through a session.",
+    "overtakes": "overtakes counts the passes made and suffered.",
+    "pit_stops": "pit_stops gives pit stop laps and pit lane times.",
+    "tyre_stints": "tyre_stints gives tyre compounds and stint lengths.",
+    "weather": "weather summarises air and track temperature, wind and rain.",
+    "race_control": "race_control lists flags, safety cars, penalties and investigations.",
+}
+RACE_OUTRO = "Cite the OpenF1 URL each race figure comes from; drivers are identified by car number, surname or code."
+
+
+def _race_rule(names: set[str]) -> str:
+    parts = [RACE_RULES[n] for n in RACE_RULES if n in names]
+    return " " + " ".join([RACE_INTRO, *parts, RACE_OUTRO]) if parts else ""
+
+
 def _tools_rule(data_source: DataSource, names: set[str]) -> str:
     if data_source == "json":
         parts = [JSON_RULES[n] for n in JSON_RULES if n in names]
@@ -87,9 +116,13 @@ def _missing_rule(names: set[str]) -> str:
     return WEB_SEARCH_RULE + (" " + READ_WEB_PAGE_RULE if "read_web_page" in names else "")
 
 
-def system_prompt(web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()) -> str:
-    names = {t.name for t in get_tools(web_search, data_source, disabled)}
-    return SYSTEM_PROMPT.format(missing_rule=_missing_rule(names), tools_rule=_tools_rule(data_source, names))
+def system_prompt(
+    web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset(), race_data: bool = False
+) -> str:
+    names = {t.name for t in get_tools(web_search, data_source, disabled, race_data)}
+    return SYSTEM_PROMPT.format(
+        missing_rule=_missing_rule(names), tools_rule=_tools_rule(data_source, names), race_rule=_race_rule(names)
+    )
 
 
 # ---------------------------------------------------------------- message helpers
@@ -257,6 +290,15 @@ def _sources(messages: list[BaseMessage]) -> list[dict[str, Any]]:
                 if src.get("path") and key not in seen:
                     seen.add(key)
                     sources.append(src)
+    # Race data tools return the OpenF1 URL they read as the artifact; the observation's first lines are the excerpt.
+    for msg in messages:
+        if isinstance(msg, ToolMessage) and msg.name in OPENF1_NAMES and isinstance(msg.artifact, list):
+            body = text_of(msg.content)
+            for src in msg.artifact:
+                key = (src.get("url", ""), None)
+                if src.get("url") and key not in seen:
+                    seen.add(key)
+                    sources.append({**src, "excerpt": body[:280] + ("…" if len(body) > 280 else "")})
     # Web pages the agent opened are its sources. Bare search hits count only if it opened none.
     opened = False
     for msg in messages:
@@ -334,15 +376,25 @@ def _loop_stats(messages: list[BaseMessage]) -> dict[str, Any]:
 
 
 def build_agent(
-    llm: BaseChatModel, web_search: bool, data_source: DataSource = "pdf", disabled: frozenset[str] = frozenset()
+    llm: BaseChatModel,
+    web_search: bool,
+    data_source: DataSource = "pdf",
+    disabled: frozenset[str] = frozenset(),
+    race_data: bool = False,
 ):
     return create_react_agent(
-        llm, get_tools(web_search, data_source, disabled), prompt=system_prompt(web_search, data_source, disabled)
+        llm,
+        get_tools(web_search, data_source, disabled, race_data),
+        prompt=system_prompt(web_search, data_source, disabled, race_data),
     )
 
 
 def _response(
-    messages: list[BaseMessage], web_search: bool, data_source: DataSource, disabled_tools: frozenset[str]
+    messages: list[BaseMessage],
+    web_search: bool,
+    data_source: DataSource,
+    disabled_tools: frozenset[str],
+    race_data: bool = False,
 ) -> dict[str, Any]:
     """The dashboard's AgentResponse shape, built from the finished conversation."""
     loop = _loop_stats(messages)
@@ -357,6 +409,7 @@ def _response(
         "contexts": _contexts(messages),
         "raw": {
             "webSearch": web_search,
+            "raceData": race_data,
             "dataSource": data_source,
             "disabledTools": sorted(disabled_tools),
             "messages": messages_to_dict(messages),
@@ -373,6 +426,7 @@ async def stream_agent(
     web_search: bool = False,
     data_source: DataSource = "pdf",
     disabled_tools: frozenset[str] = frozenset(),
+    race_data: bool = False,
 ) -> AsyncIterator[dict[str, Any]]:
     """Run one question and yield what happens, as it happens (the events of POST /run/stream):
 
@@ -383,7 +437,7 @@ async def stream_agent(
     - `done`: the complete AgentResponse, the same `run_agent` returns.
     """
     config: RunnableConfig = {"recursion_limit": RECURSION_LIMIT}
-    agent = build_agent(llm, web_search, data_source, disabled_tools)
+    agent = build_agent(llm, web_search, data_source, disabled_tools, race_data)
     messages: list[BaseMessage] = [HumanMessage(question)]
     async for mode, data in agent.astream({"messages": list(messages)}, config, stream_mode=["messages", "updates"]):
         if mode == "messages":
@@ -413,7 +467,7 @@ async def stream_agent(
                     if len(output) > STREAMED_TOOL_OUTPUT:
                         output = output[:STREAMED_TOOL_OUTPUT] + "\n[cut here; the full output is in Tool output]"
                     yield {"type": "tool_result", "id": msg.tool_call_id, "name": msg.name or "tool", "output": output}
-    yield {"type": "done", "response": _response(messages, web_search, data_source, disabled_tools)}
+    yield {"type": "done", "response": _response(messages, web_search, data_source, disabled_tools, race_data)}
 
 
 async def run_agent(
@@ -422,9 +476,10 @@ async def run_agent(
     web_search: bool = False,
     data_source: DataSource = "pdf",
     disabled_tools: frozenset[str] = frozenset(),
+    race_data: bool = False,
 ) -> dict[str, Any]:
     """Run one question and return the dashboard's AgentResponse shape (same path as the stream)."""
-    async for event in stream_agent(llm, question, web_search, data_source, disabled_tools):
+    async for event in stream_agent(llm, question, web_search, data_source, disabled_tools, race_data):
         if event["type"] == "done":
             return event["response"]
     raise RuntimeError("The agent stream ended without a response")

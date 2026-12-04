@@ -61,3 +61,9 @@ export const Info = (p: IconProps) => (
     <path d="M8 7v4.5M8 4.5v.5" />
   </svg>
 );
+
+export const Minus = (p: IconProps) => (
+  <svg {...base} {...p} aria-hidden="true">
+    <path d="M3.5 8h9" />
+  </svg>
+);

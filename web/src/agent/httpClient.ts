@@ -64,6 +64,7 @@ export function createHttpAgentClient(baseUrl: string): AgentClient {
           query: req.query,
           modelId: req.modelId,
           webSearch: req.webSearch ?? false,
+          raceData: req.raceData ?? false,
           dataSource: req.dataSource ?? "pdf",
           disabledTools: req.disabledTools ?? [],
         }),

@@ -17,6 +17,8 @@ export interface RunRecord {
   approach?: LegacyApproach;
   /** Web search was allowed for this run. Missing on runs saved before the toggle existed: read it as false. */
   webSearch?: boolean;
+  /** Race data (OpenF1) tools were allowed. Missing on runs saved before the toggle existed: read it as false. */
+  raceData?: boolean;
   /** Data the agent read. Missing on runs saved before the toggle existed: read it as "pdf". */
   dataSource?: DataSource;
   /** Tools switched off for this run. Missing on older runs: read it as none. */
