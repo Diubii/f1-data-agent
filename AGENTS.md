@@ -234,7 +234,7 @@ Python, built like the course notebooks: LangChain chat models, `create_react_ag
 
 | File | Role |
 | --- | --- |
-| `agent/models.json` | **The model list**: `id`, `label`, `provider` (`google` or `ollama`), `location` (`remote` or `local`), `model` (the provider's model name), `description`, optional `num_ctx` (Ollama context window, default 32768: Ollama's own default of 4096 silently cuts the prompt). Add a model here and it appears in the picker |
+| `agent/models.json` | **The model list**: `id`, `label`, `provider` (`google` or `ollama`), `location` (`remote` or `local`), `model` (the provider's model name), `description`, optional `num_ctx` (Ollama context window, default 32768: Ollama's own default of 4096 silently cuts the prompt). and `num_predict` (Ollama output cap per model call, thinking included, default 4096: without it a small model stuck repeating itself can generate for many minutes; the cut reply is reported as incomplete). Add a model here and it appears in the picker |
 | `f1agent/config.py` | Paths, loads the root `.env`, reads `models.json` |
 | `f1agent/llms.py` | `ChatGoogleGenerativeAI` (remote) or `ChatOllama` (local); availability check for the picker. `show_thinking=True` (agent only, not the judge) returns the thinking separately: `include_thoughts` for Gemini, `reasoning=True` for Ollama models whose `/api/show` lists the `thinking` capability |
 | `f1agent/tools.py` | `get_tools(web_search, data_source, disabled)`. PDF tools: `list_documents(season, grand_prix)` and `read_document(path, page)` over `Data/UpdateData`; `web_search(query)` and `read_web_page(url, page)` only when the run has web search on |
