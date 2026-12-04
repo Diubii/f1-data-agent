@@ -25,6 +25,7 @@ from langchain_core.messages import (
 from langchain_core.runnables import RunnableConfig
 from langgraph.prebuilt import create_react_agent
 
+from .llms import retry_label
 from .openf1_tools import OPENF1_NAMES
 from .tools import DataSource, get_tools
 
@@ -477,6 +478,7 @@ async def stream_agent(
     - `done`: the complete AgentResponse, the same `run_agent` returns.
     """
     config: RunnableConfig = {"recursion_limit": RECURSION_LIMIT}
+    retry_label.set(f"agent {getattr(llm, 'model', '')}".strip())  # names this run in the retry log
     agent = build_agent(llm, web_search, data_source, disabled_tools, race_data)
     messages: list[BaseMessage] = [HumanMessage(question)]
     retries: list[dict[str, Any]] = []

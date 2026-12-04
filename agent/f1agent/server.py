@@ -2,8 +2,9 @@
 
 GET  /models    -> ModelInfo[] with location (remote/local) and availability
 POST /run       -> AgentResponse
-POST /run/stream -> NDJSON events (thinking, text, turn_end, tool_result), then done with the AgentResponse
-POST /evaluate  -> EvaluationResponse (RAGAS + LLM judge), called once the answer is written
+POST /run/stream -> NDJSON events (thinking, text, turn_end, tool_result, retry), then done with the AgentResponse
+POST /evaluate  -> NDJSON events (retry, recovered), then done with the EvaluationResponse (RAGAS + LLM judge),
+                   called once the answer is written
 """
 
 from __future__ import annotations
@@ -140,16 +141,9 @@ async def run_stream(body: RunBody) -> StreamingResponse:
 
 
 @app.post("/evaluate")
-async def evaluate(body: EvaluateBody, request: Request) -> dict[str, Any]:
-    cfg = _model(body.judgeModelId)
-    work = evaluate_answer(cfg, body.question, body.answer, body.contexts, body.reference)
-    return await _until_done(work, request, f"Judge {cfg.label}")
-
-
-@app.post("/evaluate/stream")
-async def evaluate_stream(body: EvaluateBody) -> StreamingResponse:
-    """Same evaluation as /evaluate, as NDJSON: `retry` and `recovered` events while a busy provider is
-    retried, then `done` with the EvaluationResponse (or `error`). Stop cancels the generator and the work."""
+async def evaluate(body: EvaluateBody) -> StreamingResponse:
+    """Scores one written answer, as NDJSON: `retry` and `recovered` events while a busy provider is retried,
+    then `done` with the EvaluationResponse (or `error`). Stop cancels the generator and the work."""
     cfg = _model(body.judgeModelId)
 
     async def events() -> AsyncIterator[str]:

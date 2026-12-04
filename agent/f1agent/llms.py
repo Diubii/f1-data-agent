@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import itertools
 import logging
 import re
 from contextvars import ContextVar
@@ -98,8 +97,10 @@ def is_transient(exc: BaseException) -> bool:
 
 
 # Who hears about a retry besides the log: the evaluation sets a listener; an agent run inside the LangGraph
-# graph gets a "retry" event on its custom stream (see stream_agent in graph.py).
+# graph gets the events on its custom stream (see stream_agent in graph.py).
 retry_listener: ContextVar[Callable[[dict[str, Any]], None] | None] = ContextVar("retry_listener", default=None)
+# What the log calls the model call being retried ("agent", "faithfulness"…): several run at once.
+retry_label: ContextVar[str] = ContextVar("retry_label", default="agent")
 
 
 def _short_reason(exc: BaseException) -> str:
@@ -119,54 +120,58 @@ def _short_reason(exc: BaseException) -> str:
     return text.splitlines()[0][:200] if text else type(exc).__name__
 
 
-def _announce_retry(notice: dict[str, Any]) -> None:
+def _announce(event: dict[str, Any]) -> None:
     listener = retry_listener.get()
     if listener is not None:
-        listener({"type": "retry", **notice})
+        listener(event)
     try:
         from langgraph.config import get_stream_writer
 
-        get_stream_writer()({"type": "retry", **notice})
+        get_stream_writer()(event)
     except Exception:  # not inside a graph run (the evaluation): nothing to stream to
         pass
 
 
-async def _wait_before_retry(exc: BaseException, attempt: int) -> None:
-    notice = {
-        "attempt": attempt + 1,  # the attempt that failed
-        "delaySeconds": RETRY_DELAY_S,
-        "reason": _short_reason(exc),
-    }
-    _log.warning(
-        "Remote model call failed (%s), attempt %d: retrying in %s s",
-        notice["reason"],
-        notice["attempt"],
-        RETRY_DELAY_S,
-    )
-    _announce_retry(notice)
-    await asyncio.sleep(RETRY_DELAY_S)  # cancellable: Stop still ends the run during the wait
+class _Retries:
+    """The retries of one model call: decides whether a failure is retried, waits, logs and announces.
+    The log gets one line when the provider first refuses the call and one when it answers again, not one
+    per attempt."""
+
+    def __init__(self) -> None:
+        self.failed = 0
+
+    async def after_failure(self, exc: Exception, started: bool = False) -> None:
+        """Returns after the pause when the call should be sent again, raises otherwise. `started`: part of
+        a streamed reply already went out, so a new attempt would repeat it."""
+        if is_quota_exhausted(exc):
+            raise _quota_error(exc) from exc
+        if started or not is_transient(exc):
+            raise exc
+        self.failed += 1
+        reason = _short_reason(exc)
+        if self.failed == 1:
+            _log.warning("%s: provider busy (%s), retrying every %s s until it answers or Stop", retry_label.get(), reason, RETRY_DELAY_S)
+        _announce({"type": "retry", "attempt": self.failed, "delaySeconds": RETRY_DELAY_S, "reason": reason})
+        await asyncio.sleep(RETRY_DELAY_S)  # cancellable: Stop ends the run during the wait
+
+    def after_success(self) -> None:
+        if self.failed:
+            _log.warning("%s: provider answered after %d %s", retry_label.get(), self.failed, "retry" if self.failed == 1 else "retries")
+            _announce({"type": "recovered"})
 
 
 async def retry_transient(make: Callable[[], Awaitable[T]]) -> T:
     """Await make() again, after RETRY_DELAY_S, for as long as it fails with a transient error (until the
-    task is cancelled). Other errors surface at once."""
-    for attempt in itertools.count():
+    task is cancelled). A used-up daily quota and other errors surface at once."""
+    retries = _Retries()
+    while True:
         try:
             result = await make()
         except Exception as exc:
-            if is_quota_exhausted(exc):
-                raise _quota_error(exc) from exc
-            if not is_transient(exc):
-                raise
-            await _wait_before_retry(exc, attempt)
+            await retries.after_failure(exc)
             continue
-        if attempt > 0:
-            # The provider answered again: the dashboard stops showing "Provider is busy" for this call.
-            listener = retry_listener.get()
-            if listener is not None:
-                listener({"type": "recovered"})
+        retries.after_success()
         return result
-    raise AssertionError("unreachable")
 
 
 @lru_cache(maxsize=1)
@@ -179,20 +184,18 @@ def _retrying_gemini() -> type[BaseChatModel]:
             return await retry_transient(lambda: super(RetryingChatGoogleGenerativeAI, self)._agenerate(*args, **kwargs))
 
         async def _astream(self, *args: Any, **kwargs: Any) -> AsyncIterator[Any]:
-            for attempt in itertools.count():
+            retries = _Retries()
+            while True:
                 started = False
                 try:
                     async for chunk in super()._astream(*args, **kwargs):
-                        started = True
+                        if not started:
+                            started = True
+                            retries.after_success()
                         yield chunk
                     return
                 except Exception as exc:
-                    # Once a chunk has gone out, a new attempt would repeat the reply's start: fail instead.
-                    if is_quota_exhausted(exc):
-                        raise _quota_error(exc) from exc
-                    if started or not is_transient(exc):
-                        raise
-                    await _wait_before_retry(exc, attempt)
+                    await retries.after_failure(exc, started)
 
     return RetryingChatGoogleGenerativeAI
 

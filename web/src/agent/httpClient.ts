@@ -74,7 +74,7 @@ export function createHttpAgentClient(baseUrl: string): AgentClient {
     },
 
     evaluate: async ({ signal, onEvent, ...body }) => {
-      const res = await send("/evaluate/stream", {
+      const res = await send("/evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

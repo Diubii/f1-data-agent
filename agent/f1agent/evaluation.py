@@ -18,6 +18,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+import logging
 import warnings
 from typing import Any, Callable
 
@@ -26,7 +27,11 @@ from pydantic import BaseModel, Field
 
 from .config import ModelConfig, env, google_api_key, ollama_base_url
 from .graph import text_of
-from .llms import DEFAULT_NUM_CTX, ModelUnavailable, build_llm, retry_listener, retry_transient
+from .llms import DEFAULT_NUM_CTX, ModelUnavailable, build_llm, retry_label, retry_listener, retry_transient
+
+# instructor logs every failed provider call at ERROR level ("API call failed on attempt 1", "Max retries
+# exceeded"), each time our retry sends it again; llms._Retries already logs the busy provider once.
+logging.getLogger("instructor").setLevel(logging.CRITICAL)
 
 # Ragas still warns about its legacy LangChain wrappers on import; we use the modern collections.
 warnings.filterwarnings("ignore", category=DeprecationWarning, module=r"ragas\..*")
@@ -298,6 +303,7 @@ async def evaluate_answer(
                 on_event({**event, "metric": name})
 
         retry_listener.set(listen)
+        retry_label.set(f"judge {cfg.label}, {name}")
         return await job
 
     jobs = {
