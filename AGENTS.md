@@ -279,7 +279,9 @@ The dashboard calls `POST /run/stream` (`stream_agent` in `graph.py`): one JSON 
 
 What you see depends on the model: local thinking models (Qwen3.5) stream their thinking; Gemini returns thought summaries only when it produces them (Flash Lite at its default thinking level usually does not), so for it you see tool calls and the reply.
 
-A reply the provider cut at the token limit (`done_reason`/`finish_reason` = `length`) gets a warning step in `reasoning` and is marked incomplete in the answer; an empty final reply is reported as "No answer", never shown blank.
+A reply the provider cut at the token limit (`done_reason`/`finish_reason` = `length`) gets a warning step in `reasoning` and is marked incomplete in the answer; an empty final reply is reported as "No answer", never shown blank. A final reply that is a tool call written as JSON text (`TEXT_TOOL_CALL` in `graph.py`, a habit of small local models) is reported as "No answer" too, with the reply quoted: that call never ran.
+
+Help for small models in the tools: a page read with `read_document` or `read_web_page` ends with a short index of the document's other pages, and a path that does not exist (`read_document`, `read_event`) gets the closest existing paths (`did_you_mean` in `tools.py`).
 
 `stepCount` counts LLM calls plus tool calls. Token usage is the sum reported by the provider over every call; if any call does not report it, both counts are `null`.
 
