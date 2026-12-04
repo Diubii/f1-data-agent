@@ -31,7 +31,8 @@ from .llms import ModelUnavailable, build_llm
 warnings.filterwarnings("ignore", category=DeprecationWarning, module=r"ragas\..*")
 
 RAGAS_METRICS = ("faithfulness", "answerRelevancy", "contextUtilization", "factualCorrectness")
-JUDGE_MAX_TOKENS = 4096
+# Gemini counts its thinking against the output cap, and faithfulness lists every statement of the answer.
+JUDGE_MAX_TOKENS = 32768
 # Local thinking models (qwen3.5, gemma4) spend most of the budget reasoning before the JSON.
 LOCAL_JUDGE_MAX_TOKENS = 16384
 
