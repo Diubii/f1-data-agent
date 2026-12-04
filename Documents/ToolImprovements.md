@@ -19,9 +19,6 @@ Found by the first batches on improvement-2: Qwen3.5 4B 18 of 19, Llama 3.2 3B 1
 | `read_event` | The JSON path had to be found first | Llama invented `Data/Extracted/2025/Monaco/front-corner-update.json` in every batch | Takes `season`, `grand_prix`, `team`; `path` optional. Ambiguous or unknown Grand Prix get the list of events | `01a1ed5` |
 | Tool tests | `t-read-event` needed two calls | Follows the change above | `minSteps` 3 | `01a1ed5` |
 | Tool tests | `t-list-events` asked a question `query_updates` answers better | Llama answered "which team declared the most updates at the 2025 Australian GP" with `query_updates`, the right tool for a count, and the test marked it as not calling the tool | New question only `list_events` answers: how many 2025 events the extracted data covers (24; `query_updates` counts 22 Grand Prix with updates) | `003260f` |
-| Remote model calls | A busy or rate-limited Gemini ended the run or left judge scores empty | Runs and evaluations failing with 429 / 503 (high demand) on Gemini | Agent and judge calls that fail with a transient error are sent again after 5 s, with no limit until the user presses Stop (SDK retries off; the Stop button is on every running row and evaluation); RAGAS calls share the same rule | `4e53f28` |
-| Remote model calls | A used-up daily quota was retried for ever | An evaluation retried factual correctness and answer relevancy every 5 s on `429 RESOURCE_EXHAUSTED: You exceeded your current quota` | A 429 whose quota id is per day, or with `limit: 0`, fails at once with a clear message; per-minute 429 and 503 are still retried | `75870c8` |
-| Remote model calls | A retry was visible only in the backend log | Follows the change above | Retries reach the dashboard: live as "Provider busy" lines, saved as reasoning steps, `loop.retries` and a note in the row header; judge retries listed under the evaluation | `5ecada4` |
 
 ## improvement-2 (2026-12-04)
 
