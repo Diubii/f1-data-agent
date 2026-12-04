@@ -113,9 +113,12 @@ def _guard(fn):
     @functools.wraps(fn)
     def wrapper(*args: Any, **kwargs: Any) -> ToolOutput:
         try:
-            return fn(*args, **kwargs)
+            text, sources = fn(*args, **kwargs)
         except OpenF1Error as exc:
             return str(exc), []
+        # The URL goes in the text too: the model cites only what it reads, and invented URLs otherwise.
+        urls = [src["url"] for src in sources if src.get("url")]
+        return (text + "\n\nSource: " + ", ".join(urls) if urls else text), sources
 
     return wrapper
 
@@ -188,7 +191,10 @@ def _numbers(session_key: int, driver: str | None, team: str | None) -> set[int]
 
 def _no_match(driver: str | None, team: str | None) -> str:
     what = " and ".join(x for x in (f"driver {driver!r}" if driver else "", f"team {team!r}" if team else "") if x)
-    return f"No {what} in this session's entry list."
+    return (
+        f"No car matches {what} in this session's entry list. driver is a car number, surname or three-letter "
+        "code (e.g. 16, Leclerc, LEC), not a finishing position; leave driver and team out to get every car."
+    )
 
 
 def _time(seconds: Any) -> str:
@@ -281,7 +287,7 @@ def session_drivers(
     team: str | None = None,
     session_key: int | None = None,
 ) -> ToolOutput:
-    """The entry list of a session: car number, driver and team.
+    """Who drove which car in a session: the entry list with car number, driver and team.
 
     Args:
         season: 2024, 2025 or 2026.
@@ -314,7 +320,8 @@ def session_result(
     team: str | None = None,
     session_key: int | None = None,
 ) -> ToolOutput:
-    """Final classification of a session: position, laps, time or gap to the leader, points, DNF/DNS/DSQ.
+    """Who finished where: the final classification of a session (position, laps, total race time or gap to the
+    winner, points, DNF/DNS/DSQ). It has no lap times.
 
     For qualifying, the times and gaps are given per part (Q1, Q2, Q3).
 
@@ -373,7 +380,7 @@ def starting_grid(
     team: str | None = None,
     session_key: int | None = None,
 ) -> ToolOutput:
-    """The starting grid of a race or sprint: grid position, driver and qualifying lap time.
+    """Who started where: the starting grid of a race or sprint (grid position, driver, qualifying lap time).
 
     Args:
         season: 2024, 2025 or 2026.
@@ -413,7 +420,7 @@ def championship_standings(
     kind: Literal["drivers", "teams"] = "drivers",
     session_key: int | None = None,
 ) -> ToolOutput:
-    """Championship standings after a race: position and points before and after it.
+    """The drivers' or teams' (constructors') championship standings after a race: position and points.
 
     Args:
         season: 2024, 2025 or 2026.
@@ -455,7 +462,7 @@ def lap_times(
     lap_number: int | None = None,
     session_key: int | None = None,
 ) -> ToolOutput:
-    """Lap times with sectors and speed trap. Without a driver: each driver's fastest lap, quickest first.
+    """The fastest lap of a session: each driver's fastest lap, quickest first, with sectors and speed trap.
 
     With a driver: every lap (or one lap), plus the fastest and the average of the green-flag laps.
 
@@ -521,7 +528,8 @@ def position_changes(
     session_name: str = "Race",
     session_key: int | None = None,
 ) -> ToolOutput:
-    """How a driver's position changed during a session, with the time of each change.
+    """A driver's running position through a session: start, finish, best and worst (lowest) position, and
+    every change with its time.
 
     Args:
         season: 2024, 2025 or 2026.
@@ -543,7 +551,12 @@ def position_changes(
     if not rows:
         return f"OpenF1 has no position data for {_who(session_key, number)} in {label}.", sources
     rows.sort(key=lambda r: r["date"])
-    lines = [f"{label}, {_who(session_key, number)}: {len(rows)} position record(s), first P{rows[0]['position']}, last P{rows[-1]['position']}"]
+    positions = [r["position"] for r in rows if isinstance(r.get("position"), int)]
+    lines = [
+        f"{label}, {_who(session_key, number)}: {len(rows)} position record(s). Start P{rows[0]['position']}, "
+        f"finish P{rows[-1]['position']}, best (highest) P{min(positions)}, worst (lowest) P{max(positions)}.",
+        "Every change:",
+    ]
     lines += [f"{r['date'][11:19]} UTC: P{r['position']}" for r in rows[:MAX_ROWS]]
     return "\n".join(lines), sources
 
@@ -557,7 +570,7 @@ def overtakes(
     driver: str | None = None,
     session_key: int | None = None,
 ) -> ToolOutput:
-    """Overtakes in a race: who passed whom, for which position. With a driver: the passes made and suffered.
+    """How many overtakes a driver made or suffered in a race, and who passed whom for which position.
 
     Args:
         season: 2024, 2025 or 2026.
@@ -606,7 +619,7 @@ def pit_stops(
     team: str | None = None,
     session_key: int | None = None,
 ) -> ToolOutput:
-    """Pit stops: lap, time in the pit lane and, when available, the stationary time.
+    """When drivers pitted: the lap of each pit stop, pit lane time and, when available, stationary time.
 
     Args:
         season: 2024, 2025 or 2026.
@@ -648,7 +661,7 @@ def tyre_stints(
     team: str | None = None,
     session_key: int | None = None,
 ) -> ToolOutput:
-    """Tyre stints: compound, first and last lap, tyre age at the start of each stint.
+    """Which tyres each driver used: compound of every stint (the last one marked final), its laps and tyre age.
 
     Args:
         season: 2024, 2025 or 2026.
@@ -679,7 +692,8 @@ def tyre_stints(
         stints.sort(key=lambda r: r.get("stint_number") or 0)
         parts = [
             f"{(s.get('compound') or '?').lower()} laps {s.get('lap_start')}-{s.get('lap_end')} (age {s.get('tyre_age_at_start')})"
-            for s in stints
+            + (", final stint" if i == len(stints) - 1 and len(stints) > 1 else "")
+            for i, s in enumerate(stints)
         ]
         lines.append(f"{_who(session_key, n)}: {'; '.join(parts)}")
     return "\n".join(lines), sources
@@ -696,7 +710,8 @@ def weather(
     session_name: str = "Race",
     session_key: int | None = None,
 ) -> ToolOutput:
-    """Weather during a session: air and track temperature, humidity, wind, rain (summary of the readings).
+    """Weather during a session: highest, lowest and mean air and track temperature, humidity, wind, and
+    whether it rained.
 
     Args:
         season: 2024, 2025 or 2026.
@@ -741,7 +756,7 @@ def race_control(
     flag: str | None = None,
     session_key: int | None = None,
 ) -> ToolOutput:
-    """Race control messages: flags, safety car, penalties, investigations, track limits.
+    """Race control messages: flags (e.g. how many blue flags), safety car, penalties, investigations, track limits.
 
     Args:
         season: 2024, 2025 or 2026.

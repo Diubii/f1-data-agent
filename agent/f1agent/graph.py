@@ -76,7 +76,7 @@ JSON_RULES = {
     "grand_prix, reason_category, component) and use its TOTAL and breakdowns as they are: do not count rows "
     "yourself.",
     "list_events": "Use list_events to see which Grand Prix exist.",
-    "read_event": "Use read_event when you need the descriptions of the updates.",
+    "read_event": "Use read_event (season, Grand Prix, team) when you need the descriptions of the updates.",
 }
 JSON_OUTRO = "Cite the PDF path and page that each row carries."
 
@@ -89,18 +89,18 @@ Every race data tool takes the session as season, grand_prix and session_name (R
 "Italian": there is no need to look up a session key first."""
 RACE_RULES = {
     "find_sessions": "find_sessions lists the sessions of a season with their dates.",
-    "session_drivers": "session_drivers lists the car numbers, drivers and teams of a session.",
-    "session_result": "session_result gives finishing positions, race time, gaps to the winner, points and "
-    "retirements; on a qualifying session, the Q1/Q2/Q3 times.",
-    "starting_grid": "starting_grid gives the grid of a race or sprint.",
-    "championship_standings": "championship_standings gives the driver or team standings after a race.",
-    "lap_times": "lap_times gives fastest laps, sector times and lap-by-lap pace.",
-    "position_changes": "position_changes follows one driver's position through a session.",
-    "overtakes": "overtakes counts the passes made and suffered.",
-    "pit_stops": "pit_stops gives pit stop laps and pit lane times.",
-    "tyre_stints": "tyre_stints gives tyre compounds and stint lengths.",
-    "weather": "weather summarises air and track temperature, wind and rain.",
-    "race_control": "race_control lists flags, safety cars, penalties and investigations.",
+    "session_drivers": "session_drivers tells who drove which car (car number, driver, team).",
+    "session_result": "session_result tells who finished where: positions, total race time, gaps to the winner, "
+    "points and retirements (on a qualifying session, the Q1/Q2/Q3 times); it has no lap times.",
+    "starting_grid": "starting_grid tells who started where, pole position included.",
+    "championship_standings": "championship_standings gives the drivers' or teams' standings after a race.",
+    "lap_times": "lap_times gives the fastest lap of a session, each driver's fastest lap and lap-by-lap pace.",
+    "position_changes": "position_changes gives one driver's start, finish, best and worst (lowest) running position.",
+    "overtakes": "overtakes counts the passes a driver made and suffered.",
+    "pit_stops": "pit_stops tells on which lap each driver pitted and the pit lane times.",
+    "tyre_stints": "tyre_stints tells which tyre compounds each driver used, stint by stint.",
+    "weather": "weather gives the highest, lowest and mean air and track temperature, wind and rain.",
+    "race_control": "race_control lists and counts flags, safety cars, penalties and investigations.",
 }
 RACE_OUTRO = "Cite the OpenF1 URL each race figure comes from; drivers are identified by car number, surname or code."
 
