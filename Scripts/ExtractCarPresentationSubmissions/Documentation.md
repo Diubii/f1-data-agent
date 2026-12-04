@@ -35,15 +35,21 @@ After each file the script prints `[WARN]` lines for what needs a human check:
 | `content is an image, no text to read` | The team pasted its table as a picture: transcribe it into `ManualEntries.json` |
 | `no update table found` | The page has text but no table was recognised |
 | `says 'no updates' but a table was read` | Contradiction on the page |
-| `item numbers are not 1..N` | Gaps or repeats in the numbering (often in the PDF itself) |
+| `item numbers are not 1..N` | Gaps or repeats in the numbering (often in the PDF itself): fix it in `ManualEntries.json` |
 | `item N: empty <fields>` | A cell came out empty |
 | `unknown team` | A team name not in `TEAM_PATTERNS` |
 
-The last full run (68 PDFs, 2024 to 2026) ends with 4 warnings, all numbering quirks that are in the documents themselves (checked against the PDFs).
+The last full run (68 PDFs, 2024 to 2026) ends with no warnings: the numbering quirks in the documents are fixed in `ManualEntries.json`.
+
+Not every problem raises a warning: a row the team left without a number is read as the continuation of the item above it. Such tables are fixed by hand too.
 
 ## Manual entries
 
-`ManualEntries.json` holds team pages the script cannot read, transcribed by hand, keyed by PDF file name and team id. On every run the script replaces that team's updates with the transcription and adds `manualEntry` (a note on what was transcribed). Today: Williams 2024 Las Vegas (image reading "No updates submitted") and Williams 2026 Australia (4 updates).
+`ManualEntries.json` holds team pages the script cannot read correctly, transcribed or fixed by hand, keyed by PDF file name and team id. On every run the script replaces that team's updates with the hand version and adds `manualEntry` (a note on what was fixed). Today:
+
+- Tables pasted as images: Williams 2024 Las Vegas ("No updates submitted") and Williams 2026 Australia (4 updates).
+- Numbering printed wrong, renumbered 1..N with the printed number in `itemAsPrinted`: Racing Bulls 2024 Saudi Arabia (two items 3), Haas 2024 China (1 to 4, then 12), Red Bull 2025 Australia and Aston Martin 2026 Australia (gaps).
+- Rows merged by the script, split again: Red Bull 2025 Great Britain and 2026 Austria (a row with no number), Mercedes 2024 Great Britain (the numbers' font has wrong vertical metrics, so they were read one row low).
 
 ## How it reads the tables
 
@@ -73,7 +79,8 @@ A team page starts with `Car Presentation – <Grand Prix>` followed by the team
 | `teams[].pages` | 1-based PDF pages of the team, diagram pages included: cite these as sources |
 | `teams[].noUpdates` | The team declared no updates for this event |
 | `teams[].updates[]` | One entry per table row |
-| `item` | Row number as printed (may have gaps or repeats, see warnings) |
+| `item` | Position of the update in the team's list, 1..N |
+| `itemAsPrinted` | Only when the PDF prints another number than `item`: that number, or `null` when the row has none |
 | `component` | Updated component (`Floor Edge`, `Rear Wing`…) |
 | `reason` | Primary reason for the update, as printed |
 | `reasonCategory` | Part before the dash: `Performance`, `Circuit specific`, `Reliability`, `Other`; free text when the team wrote something else |
