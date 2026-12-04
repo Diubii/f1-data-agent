@@ -117,7 +117,9 @@ Before finishing any work in `web/`, run `bun run lint` and `bun run build`: bot
 | `src/agent/index.ts` | The single place that picks the implementation (the mock today) |
 | `src/agent/mockClient.ts` | Fake agent: simulated latency, placeholder steps, no invented F1 data. Put `[error]` in the query text to simulate an error |
 | `src/data/queries.json` | Preset queries (schema in `queries.schema.json`) |
-| `src/data/queries.ts` | Loads and validates `queries.json` |
+| `src/data/queries.test.json` | Tool tests: one verified query per agent tool, with its `tool` (same schema) |
+| `src/data/queries.ts` | Loads and validates `queries.json` and `queries.test.json` (`TEST_QUERIES`) |
+| `src/lib/toolTests.ts` | Settings a tool test needs (`settingsForTool`) and the outcome of its latest run (`toolTestResult`) |
 | `src/agent/httpClient.ts` | Real client: calls the Python backend at `VITE_AGENT_URL` |
 | `src/data/models.json` | Mock model list (the real list is `agent/models.json`) |
 | `src/metrics/definitions.ts` | **Metric registry** (`METRICS`) |
@@ -163,6 +165,10 @@ Before finishing any work in `web/`, run `bun run lint` and `bun run build`: bot
 **Never put an unverified value in `expected`.** Without `expected`, accuracy and step efficiency read `n/a`: that is the correct behaviour.
 
 The order in the file is the batch order. `queries.ts` checks on load that `version` is 1 and that every `id` is present and unique.
+
+### Tool tests (`web/src/data/queries.test.json`)
+
+Same schema, plus `tool`: the agent tool the query exercises (a name from `GET /tools`). One query per tool, ids prefixed `t-` and never shared with `queries.json`. The OpenF1 answers come from the API (mostly the 2024 Italian GP race, session 9590), the others from `Data/Extracted`. The **Tool tests** section of the configuration panel lists them with **Run all tool tests**: each run gets the settings its tool needs (`settingsForTool`: JSON data source, web search or race data) with every tool switched on, whatever the panel says. A test **passes** when the run called the tool and the answer holds `expected.answer`; **partly** when only one of the two holds. When you add a tool, add its test query.
 
 ## The agent interface
 
@@ -255,7 +261,7 @@ To start backend and dashboard together, from the repo root: `./dev.sh` on macOS
 
 **Web search** is a toggle in the configuration panel, off by default. Off: the agent gets only the PDF tools. On: it also gets `web_search`, the system prompt allows it only for what the PDFs lack, web pages appear in `sources` with their `url`, and the judge accepts web figures only if the answer says so and cites the URL. Each run records `webSearch`, so runs with and without web can be compared.
 
-**Race data** is a toggle in the configuration panel, off by default (`?race=on`). On: the agent also gets the OpenF1 tools, for what happened on track in 2024–2026 (results, standings, lap times, overtakes, pit stops, tyres, weather, race control). The FIA documents stay the only source for upgrades. The system prompt gets one sentence per race data tool the run has (`_race_rule` in `graph.py`), each OpenF1 call is a source with its `url`, and each run records `raceData` (missing means off). OpenF1 needs no key; without an account it serves only historical data, which is all the agent needs. Some endpoints have no data for every session (`starting_grid`, `championship_*` for older races): the tool says so instead of failing.
+**Race data** is a toggle in the configuration panel, off by default (`?race=on`). On: the agent also gets the OpenF1 tools, for what happened on track in 2024–2026 (results, standings, lap times, overtakes, pit stops, tyres, weather, race control). The FIA documents stay the only source for upgrades. The system prompt gets one sentence per race data tool the run has (`_race_rule` in `graph.py`), each OpenF1 call is a source with its `url`, and each run records `raceData` (missing means off). OpenF1 needs no key; without an account it serves only historical data, which is all the agent needs. Some endpoints have no data for every session (`championship_*` for older races): the tool says so instead of failing. OpenF1 files the starting grid under the qualifying session, so `starting_grid` given a race or sprint falls back to the Qualifying or Sprint Qualifying of the same meeting.
 
 ### Streaming
 
