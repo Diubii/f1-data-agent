@@ -168,7 +168,7 @@ The order in the file is the batch order. `queries.ts` checks on load that `vers
 
 ### Tool tests (`web/src/data/queries.test.json`)
 
-Same schema, plus `tool`: the agent tool the query exercises (a name from `GET /tools`). One query per tool, ids prefixed `t-` and never shared with `queries.json`. The OpenF1 answers come from the API (mostly the 2024 Italian GP race, session 9590), the others from `Data/Extracted`. The **Tool tests** section of the configuration panel lists them with **Run all tool tests**: each run gets the settings its tool needs (`settingsForTool`: JSON data source, web search or race data) with every tool switched on, whatever the panel says. A test **passes** when the run called the tool and the answer holds `expected.answer`; **partly** when only one of the two holds. When you add a tool, add its test query.
+Same schema, plus `tool`: the agent tool the query exercises (a name from `GET /tools`). One query per tool, ids prefixed `t-` and never shared with `queries.json`. The OpenF1 answers come from the API (mostly the 2024 Italian GP race, session 9590), the others from `Data/Extracted`. The **Tool tests** section of the configuration panel lists them with **Run all tool tests**: each run gets the settings its tool needs (`settingsForTool`: JSON data source, web search or race data) with every tool switched on, whatever the panel says, except the PDF tools in the web tests (the same document is on disk, and a model would read it there instead). A test **passes** when the run called the tool and the answer holds `expected.answer`; **partly** when only one of the two holds. When you add a tool, add its test query.
 
 ## The agent interface
 
@@ -281,7 +281,7 @@ What you see depends on the model: local thinking models (Qwen3.5) stream their 
 
 A reply the provider cut at the token limit (`done_reason`/`finish_reason` = `length`) gets a warning step in `reasoning` and is marked incomplete in the answer; an empty final reply is reported as "No answer", never shown blank. A final reply that is a tool call written as JSON text (`TEXT_TOOL_CALL` in `graph.py`, a habit of small local models) is reported as "No answer" too, with the reply quoted: that call never ran.
 
-Help for small models in the tools: a page read with `read_document` or `read_web_page` ends with a short index of the document's other pages, and a path that does not exist (`read_document`, `read_event`) gets the closest existing paths (`did_you_mean` in `tools.py`).
+`read_document` and `read_web_page` extract each PDF page in pypdf's layout mode, so the columns of the submission tables stay apart (plain extraction runs the cells of a row together and models quote the wrong column); when layout mode loses text (rotated text, most cover pages) the plain text is used. Help for small models in the tools: a page read with `read_document` or `read_web_page` ends with a short index of the document's other pages, and a path that does not exist (`read_document`, `read_event`) gets the closest existing paths (`did_you_mean` in `tools.py`).
 
 `stepCount` counts LLM calls plus tool calls. Token usage is the sum reported by the provider over every call; if any call does not report it, both counts are `null`.
 
