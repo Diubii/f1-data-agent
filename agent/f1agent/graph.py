@@ -6,6 +6,8 @@ by `evaluation.py` (RAGAS + LLM judge), through the separate POST /evaluate call
 
 from __future__ import annotations
 
+import re
+
 import json
 from collections.abc import AsyncIterator
 from pathlib import PurePosixPath
@@ -27,6 +29,9 @@ from .openf1_tools import OPENF1_NAMES
 from .tools import DataSource, get_tools
 
 RECURSION_LIMIT = 40
+# A tool call written as text in the reply: {"name": "session_result", "parameters": {...}}
+TEXT_TOOL_CALL = re.compile(r'\{\s*"name"\s*:\s*"([A-Za-z_]\w*)"\s*,\s*"(?:parameters|arguments)"\s*:')
+
 # What create_react_agent writes when it runs out of steps: not a model call, not an answer.
 STEP_LIMIT_TEXT = "Sorry, need more steps to process this request."
 
@@ -56,7 +61,8 @@ Prefer fia.com, team sites, reliable news websites, cite every web page you use 
 web rather than from the local documents."""
 
 READ_WEB_PAGE_RULE = """When a result points to the document itself (a fia.com PDF), open it with \
-read_web_page instead of searching again."""
+read_web_page instead of searching again. A search snippet is not the document: never say the data is \
+unavailable before opening the most relevant result."""
 
 PDF_RULES = {
     "list_documents": "Start with list_documents.",
@@ -252,6 +258,13 @@ def _final_answer(messages: list[BaseMessage]) -> str:
     text = text_of(last.content)
     if truncated(last):
         return (text + "\n\n" if text else "") + "(Incomplete: the reply was cut by the token limit.)"
+    if call := TEXT_TOOL_CALL.search(text):
+        # Small local models sometimes write the call as JSON in their reply (often with invalid arguments,
+        # e.g. another function call as a value) instead of calling the tool: the call never ran.
+        return (
+            f"No answer: the model wrote a call to {call.group(1)} as text instead of calling the tool, so it "
+            f"never ran. Its reply was:\n\n{text}"
+        )
     if text:
         return text
     # Small local models sometimes end the loop with an empty turn, or put everything in their hidden
