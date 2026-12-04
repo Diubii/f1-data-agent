@@ -92,7 +92,7 @@ Before finishing any work in `web/`, run `bun run lint` and `bun run build`: bot
 
 ```text
 ┌──────────────────────────────────────────────────────────────┐
-│ F1 UPGRADE AGENT                        [Export JSON] [Clear] │  AppHeader
+│ F1 UPGRADE AGENT          [Import JSON] [Export JSON] [Clear] │  AppHeader
 ├══════════════════════════════════════════════════════════════┤  4px ink bar
 │ Model (Select)    ││ METRICS [Run|Agent loop|RAGAS|Judge] tabs │  MetricsStrip
 │ Web search        │├──────────────────────────────────────────┤
@@ -351,6 +351,7 @@ The metrics strip, the output rows and the export show it with no other change. 
   ```
 
   If you change the shape of `RunRecord` in an incompatible way, bump the version of both the `localStorage` key and `schema`.
+- **Import JSON** (header) reads a file written by Export JSON and **replaces** the whole history (`parseExport` and `replaceRuns` in `src/store/runs.ts`). The file must have `schema` equal to `EXPORT_SCHEMA` and a `runs` list whose rows have the fields of a `RunRecord` and unique ids; otherwise a dialog says why and the history is left as it is. Runs saved as `running` are dropped, as on load. When the browser already holds runs, a dialog warns that they will be deleted and offers **Export first** before **Replace history**. Disabled while a run is in progress.
 
 ## Theme and components: Hallmark, Manifesto theme
 

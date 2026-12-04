@@ -37,6 +37,12 @@ export const Download = (p: IconProps) => (
   </svg>
 );
 
+export const Upload = (p: IconProps) => (
+  <svg {...base} {...p} aria-hidden="true">
+    <path d="M8 10.5v-8M4.5 6 8 2.5 11.5 6M2.5 13.5h11" />
+  </svg>
+);
+
 export const Play = (p: IconProps) => (
   <svg {...base} {...p} aria-hidden="true">
     <path d="M4.5 3v10L12.5 8z" fill="currentColor" stroke="none" />
