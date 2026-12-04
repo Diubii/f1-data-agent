@@ -6,7 +6,18 @@ Improvements are grouped under the git tag that marks them (`improvement-N`, an 
 
 ## Unreleased
 
-Nothing yet.
+Found by the first batches on improvement-2: Qwen3.5 4B 18 of 19, Llama 3.2 3B 10 of 19 (4 on improvement-1).
+
+| Area | Problem | How we saw it | Change | Commit |
+| --- | --- | --- | --- | --- |
+| `position_changes` | The model had to find the worst position in 25 rows | Qwen on `t-position-changes` answered P3: the output listed P9, but it took "lowest" as the smallest number after the start | The first line gives start, finish, best (highest) and worst (lowest) position | `bb54ee1` |
+| OpenF1 tools | Cited URLs were invented | Qwen cited `openf1.com/race/2024/italian/...` pages: the API URL was only in the sources, never in the text the model reads | Every output ends with `Source: <API URL>` | `bb54ee1` |
+| OpenF1 descriptions | The wrong tool was picked | Llama answered "fastest lap" with `session_result` (it gives a time: the race time) and "lowest running position" with `session_result` | Descriptions and prompt sentences open with the question the tool answers ("Who finished where… It has no lap times", "The fastest lap of a session", "best and worst (lowest) position") | `bb54ee1` |
+| `tyre_stints` | The last stint had to be worked out | Llama answered "medium" for the final stint (hard, laps 16 to 53) | The last stint of each driver is marked "final stint" | `bb54ee1` |
+| OpenF1 driver filter | A finishing position was passed as a driver | Llama passed driver "2" for "second place", and driver 16 with team "Alpine" | The no-match message says what driver is (car number, surname or code, not a position) and to leave the filters out for every car | `bb54ee1` |
+| `read_document`, `read_web_page` | `team` was ignored when `page` came too | Llama called `read_web_page(team="Aston Martin", page=1)` and got the cover | `team` wins over `page` | `01a1ed5` |
+| `read_event` | The JSON path had to be found first | Llama invented `Data/Extracted/2025/Monaco/front-corner-update.json` in every batch | Takes `season`, `grand_prix`, `team`; `path` optional. Ambiguous or unknown Grand Prix get the list of events | `01a1ed5` |
+| Tool tests | `t-read-event` needed two calls | Follows the change above | `minSteps` 3 | `01a1ed5` |
 
 ## improvement-2 (2026-12-04)
 
