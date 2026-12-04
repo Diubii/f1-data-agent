@@ -1,10 +1,11 @@
 import { createEffect } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
 import { agentClient, type ModelInfo } from "./agent";
-import { PRESET_QUERIES } from "./data/queries";
+import { PRESET_QUERIES, TEST_QUERIES, type PresetQuery } from "./data/queries";
 import { dataSource, disabledTools, evaluate, judgeModelId, modelId, setJudgeModelId, setModelId, raceData, webSearch } from "./lib/settings";
 import { toolsFor } from "./agent";
 import { useRunner } from "./lib/runner";
+import { settingsForTool } from "./lib/toolTests";
 import type { RunRecord } from "./store/runs";
 import { AppHeader } from "./components/AppHeader";
 import { ConfigPanel } from "./components/ConfigPanel";
@@ -81,6 +82,36 @@ export default function App() {
     }
   };
 
+  /** Panel settings, overridden by what the tool under test needs. */
+  const testSettings = (q: PresetQuery) => ({
+    webSearch: webSearch(),
+    raceData: raceData(),
+    dataSource: dataSource(),
+    disabledTools: activeDisabled(),
+    ...settingsForTool(q.tool, tools.data ?? []),
+  });
+
+  const runTest = (q: PresetQuery) => {
+    const m = model();
+    if (m) void runner.runOne({ query: q.text, queryId: q.id, model: m, ...testSettings(q), judge: activeJudge() });
+  };
+
+  const runAllTests = () => {
+    const m = model();
+    if (m) {
+      void runner.runBatch(
+        TEST_QUERIES.map((q) => ({ query: q.text, queryId: q.id, settings: testSettings(q) })),
+        m,
+        webSearch(),
+        raceData(),
+        dataSource(),
+        activeDisabled(),
+        activeJudge(),
+        "test",
+      );
+    }
+  };
+
   const retry = (r: RunRecord) => {
     const m = models.data?.find((x) => x.id === r.modelId) ?? model();
     if (m) {
@@ -125,6 +156,8 @@ export default function App() {
             batch={runner.batch()}
             onRun={run}
             onRunAll={runAll}
+            onRunTest={runTest}
+            onRunAllTests={runAllTests}
             onCancel={runner.cancel}
           />
         }

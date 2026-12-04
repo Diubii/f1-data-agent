@@ -1,0 +1,280 @@
+{
+  "$schema": "./queries.schema.json",
+  "version": 1,
+  "queries": [
+    {
+      "id": "t-list-documents",
+      "tool": "list_documents",
+      "text": "How many FIA Car Presentation Submissions documents are available for the 2026 season?",
+      "category": "count",
+      "seasons": [2026],
+      "teams": [],
+      "notes": "Tests list_documents (PDF data source). One document per Grand Prix with submissions, Australian to Las Vegas.",
+      "expected": {
+        "answer": 21,
+        "minSteps": 3,
+        "sources": []
+      }
+    },
+    {
+      "id": "t-read-document",
+      "tool": "read_document",
+      "text": "Read the FIA document Data/UpdateData/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf and tell me what geometric difference Ferrari declared for its rear wing update. Quote it.",
+      "category": "traceability",
+      "seasons": [2024],
+      "teams": ["Ferrari"],
+      "notes": "Tests read_document (PDF data source). The path is in the question: one call with team=\"Ferrari\" returns Ferrari’s pages (4 and 5).",
+      "expected": {
+        "answer": "Addition of rear wing pylon side winglets",
+        "minSteps": 3,
+        "sources": [
+          "Data/UpdateData/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf"
+        ]
+      }
+    },
+    {
+      "id": "t-list-events",
+      "tool": "list_events",
+      "text": "How many Grand Prix events of the 2025 season are covered by the extracted data?",
+      "category": "count",
+      "seasons": [2025],
+      "teams": [],
+      "notes": "Tests list_events (JSON data source): it lists every event, also those where no team declared an update. 24 events; counting the Grand Prix with at least one update (query_updates) gives 22, because no team declared any at São Paulo and Abu Dhabi.",
+      "expected": {
+        "answer": 24,
+        "minSteps": 3,
+        "sources": []
+      }
+    },
+    {
+      "id": "t-query-updates",
+      "tool": "query_updates",
+      "text": "How many updates did Ferrari declare in the 2025 season?",
+      "category": "count",
+      "seasons": [2025],
+      "teams": ["Ferrari"],
+      "notes": "Tests query_updates (JSON data source). 33 updates: 21 for performance, 12 circuit specific.",
+      "expected": {
+        "answer": 33,
+        "minSteps": 3,
+        "sources": []
+      }
+    },
+    {
+      "id": "t-read-event",
+      "tool": "read_event",
+      "text": "At the 2025 Monaco Grand Prix, what geometric difference did Williams declare for its front corner update? Quote it.",
+      "category": "traceability",
+      "seasons": [2025],
+      "teams": ["Williams"],
+      "notes": "Tests read_event (JSON data source): the geometric differences are only in the full event record. One call with season 2025, grand_prix \"Monaco\", team \"Williams\" (pages 17 and 18).",
+      "expected": {
+        "answer": "There is a larger exit available for the front brake duct",
+        "minSteps": 3,
+        "sources": [
+          "Data/UpdateData/2025/2025-05-23-19 - Monaco Grand Prix - Doc 11 - Car Presentation Submissions Published on 23.05.25 11 30 CET.pdf"
+        ]
+      }
+    },
+    {
+      "id": "t-web-search",
+      "tool": "web_search",
+      "text": "Search the web for the FIA Car Presentation Submissions document of the 2024 Australian Grand Prix on fia.com and tell me which component Williams updated, citing the URL.",
+      "category": "traceability",
+      "seasons": [2024],
+      "teams": ["Williams"],
+      "notes": "Tests web_search (web search on). The answer is checked against the extracted JSON of the same document (Williams, pages 11 and 12).",
+      "expected": {
+        "answer": "Rear Corner",
+        "minSteps": 5,
+        "sources": [
+          "Data/UpdateData/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf"
+        ]
+      }
+    },
+    {
+      "id": "t-read-web-page",
+      "tool": "read_web_page",
+      "text": "Open https://www.fia.com/sites/default/files/decision-document/2024%20Australian%20Grand%20Prix%20-%20Car%20Presentation%20Submissions.pdf and tell me which component Aston Martin updated.",
+      "category": "traceability",
+      "seasons": [2024],
+      "teams": ["Aston Martin"],
+      "notes": "Tests read_web_page (web search on, PDF tools off) on the online copy of a local FIA PDF: one call with team=\"Aston Martin\" (page 7). The answer is checked against the extracted JSON of the same document.",
+      "expected": {
+        "answer": "Front Wing",
+        "minSteps": 3,
+        "sources": [
+          "Data/UpdateData/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf"
+        ]
+      }
+    },
+    {
+      "id": "t-find-sessions",
+      "tool": "find_sessions",
+      "text": "What is the OpenF1 session key of the 2024 Italian Grand Prix race?",
+      "category": "traceability",
+      "seasons": [2024],
+      "teams": [],
+      "notes": "Tests find_sessions (race data on). The race at Monza on 1 September 2024.",
+      "expected": {
+        "answer": 9590,
+        "minSteps": 3,
+        "sources": ["https://api.openf1.org/v1/sessions?year=2024"]
+      }
+    },
+    {
+      "id": "t-session-drivers",
+      "tool": "session_drivers",
+      "text": "Who drove car number 43 in the 2024 Italian Grand Prix race, and for which team?",
+      "category": "traceability",
+      "seasons": [2024],
+      "teams": ["Williams"],
+      "notes": "Tests session_drivers (race data on). Franco Colapinto, Williams, in his first race.",
+      "expected": {
+        "answer": "Franco Colapinto",
+        "minSteps": 3,
+        "sources": ["https://api.openf1.org/v1/drivers?session_key=9590"]
+      }
+    },
+    {
+      "id": "t-session-result",
+      "tool": "session_result",
+      "text": "By how many seconds did the winner of the 2024 Italian Grand Prix beat the driver in second place?",
+      "category": "comparison",
+      "seasons": [2024],
+      "teams": [],
+      "notes": "Tests session_result (race data on). Charles Leclerc won, Oscar Piastri was second at +2.664 s.",
+      "expected": {
+        "answer": "2.664",
+        "minSteps": 3,
+        "sources": ["https://api.openf1.org/v1/session_result?session_key=9590"]
+      }
+    },
+    {
+      "id": "t-starting-grid",
+      "tool": "starting_grid",
+      "text": "Who started the 2024 Italian Grand Prix race from pole position?",
+      "category": "traceability",
+      "seasons": [2024],
+      "teams": [],
+      "notes": "Tests starting_grid (race data on). OpenF1 files the grid under the qualifying session (9586), not the race: the tool finds it. Lando Norris, 1:19.327.",
+      "expected": {
+        "answer": "Lando Norris",
+        "minSteps": 3,
+        "sources": ["https://api.openf1.org/v1/starting_grid?session_key=9586"]
+      }
+    },
+    {
+      "id": "t-championship-standings",
+      "tool": "championship_standings",
+      "text": "How many points did McLaren have in the constructors’ championship after the 2025 Abu Dhabi Grand Prix?",
+      "category": "kpi",
+      "seasons": [2025],
+      "teams": ["McLaren"],
+      "notes": "Tests championship_standings (race data on). McLaren finished 2025 first with 833 points, 800 before Abu Dhabi.",
+      "expected": {
+        "answer": 833,
+        "minSteps": 3,
+        "sources": ["https://api.openf1.org/v1/championship_teams?session_key=9839"]
+      }
+    },
+    {
+      "id": "t-lap-times",
+      "tool": "lap_times",
+      "text": "What was the fastest lap time of the 2024 Italian Grand Prix race, and who set it?",
+      "category": "ranking",
+      "seasons": [2024],
+      "teams": [],
+      "notes": "Tests lap_times (race data on). Lando Norris, 1:21.432 (81.432 s) on lap 53.",
+      "expected": {
+        "answer": "1:21.432",
+        "minSteps": 3,
+        "sources": ["https://api.openf1.org/v1/laps?session_key=9590"]
+      }
+    },
+    {
+      "id": "t-position-changes",
+      "tool": "position_changes",
+      "text": "What was Lando Norris’s lowest running position during the 2024 Italian Grand Prix race?",
+      "category": "trend",
+      "seasons": [2024],
+      "teams": ["McLaren"],
+      "notes": "Tests position_changes (race data on). Norris started P1, dropped to P9 around his first pit stop and finished P3.",
+      "expected": {
+        "answer": "P9",
+        "minSteps": 3,
+        "sources": ["https://api.openf1.org/v1/position?session_key=9590&driver_number=4"]
+      }
+    },
+    {
+      "id": "t-overtakes",
+      "tool": "overtakes",
+      "text": "According to OpenF1, how many overtakes did Charles Leclerc make in the 2024 Italian Grand Prix race?",
+      "category": "count",
+      "seasons": [2024],
+      "teams": ["Ferrari"],
+      "notes": "Tests overtakes (race data on). 9 overtakes made, 3 suffered.",
+      "expected": {
+        "answer": 9,
+        "minSteps": 3,
+        "sources": ["https://api.openf1.org/v1/overtakes?session_key=9590"]
+      }
+    },
+    {
+      "id": "t-pit-stops",
+      "tool": "pit_stops",
+      "text": "On which lap did Charles Leclerc make his pit stop in the 2024 Italian Grand Prix race?",
+      "category": "traceability",
+      "seasons": [2024],
+      "teams": ["Ferrari"],
+      "notes": "Tests pit_stops (race data on). Lap 15, pit lane 24.5 s; his only stop.",
+      "expected": {
+        "answer": 15,
+        "minSteps": 3,
+        "sources": ["https://api.openf1.org/v1/pit?session_key=9590"]
+      }
+    },
+    {
+      "id": "t-tyre-stints",
+      "tool": "tyre_stints",
+      "text": "Which tyre compound did Charles Leclerc use in his final stint of the 2024 Italian Grand Prix race?",
+      "category": "traceability",
+      "seasons": [2024],
+      "teams": ["Ferrari"],
+      "notes": "Tests tyre_stints (race data on). Medium on laps 1 to 15, then hard on laps 16 to 53.",
+      "expected": {
+        "answer": "Hard",
+        "minSteps": 3,
+        "sources": ["https://api.openf1.org/v1/stints?session_key=9590"]
+      }
+    },
+    {
+      "id": "t-weather",
+      "tool": "weather",
+      "text": "What was the highest track temperature recorded during the 2024 Italian Grand Prix race session?",
+      "category": "kpi",
+      "seasons": [2024],
+      "teams": [],
+      "notes": "Tests weather (race data on). 54.6 °C over 133 readings; no rainfall.",
+      "expected": {
+        "answer": "54.6",
+        "minSteps": 3,
+        "sources": ["https://api.openf1.org/v1/weather?session_key=9590"]
+      }
+    },
+    {
+      "id": "t-race-control",
+      "tool": "race_control",
+      "text": "How many blue flag messages did race control issue during the 2024 Italian Grand Prix race?",
+      "category": "count",
+      "seasons": [2024],
+      "teams": [],
+      "notes": "Tests race_control (race data on). 26 blue flag messages out of 61 race control messages; no safety car.",
+      "expected": {
+        "answer": 26,
+        "minSteps": 3,
+        "sources": ["https://api.openf1.org/v1/race_control?session_key=9590"]
+      }
+    }
+  ]
+}

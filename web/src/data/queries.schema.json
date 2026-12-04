@@ -15,6 +15,7 @@
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Stable identifier that links every output to its query." },
           "text": { "type": "string", "minLength": 1, "description": "The natural-language question sent to the agent." },
+          "tool": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "Test queries only: the agent tool the query exercises (a name from GET /tools). The test batch turns on what the tool needs (data source, web search, race data)." },
           "category": { "type": "string", "description": "Question type: count, ranking, comparison, distribution, trend, kpi, ambiguous, traceability." },
           "seasons": { "type": "array", "items": { "enum": [2024, 2025, 2026] } },
           "teams": { "type": "array", "items": { "type": "string" } },

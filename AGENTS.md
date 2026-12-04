@@ -32,7 +32,8 @@ We compare several LLMs on **end-to-end latency, token usage, execution accuracy
 ├── CLAUDE.md                 # just "@AGENTS.md"
 ├── README.md                 # course README (template, to be completed)
 ├── Documents/
-│   └── AiUsageDiary.md       # AI-use diary, a course deliverable: keep it updated
+│   ├── AiUsageDiary.md       # AI-use diary, a course deliverable: keep it updated
+│   └── ToolImprovements.md   # log of tool improvements, grouped by git tag (improvement-N)
 ├── .env.example             # template of .env (API keys, backend URL); .env is git-ignored
 ├── agent/                    # Python backend: FastAPI + LangChain/LangGraph agent, see "The agent backend"
 ├── Scripts/
@@ -117,7 +118,9 @@ Before finishing any work in `web/`, run `bun run lint` and `bun run build`: bot
 | `src/agent/index.ts` | The single place that picks the implementation (the mock today) |
 | `src/agent/mockClient.ts` | Fake agent: simulated latency, placeholder steps, no invented F1 data. Put `[error]` in the query text to simulate an error |
 | `src/data/queries.json` | Preset queries (schema in `queries.schema.json`) |
-| `src/data/queries.ts` | Loads and validates `queries.json` |
+| `src/data/queries.test.json` | Tool tests: one verified query per agent tool, with its `tool` (same schema) |
+| `src/data/queries.ts` | Loads and validates `queries.json` and `queries.test.json` (`TEST_QUERIES`) |
+| `src/lib/toolTests.ts` | Settings a tool test needs (`settingsForTool`) and the outcome of its latest run (`toolTestResult`) |
 | `src/agent/httpClient.ts` | Real client: calls the Python backend at `VITE_AGENT_URL` |
 | `src/data/models.json` | Mock model list (the real list is `agent/models.json`) |
 | `src/metrics/definitions.ts` | **Metric registry** (`METRICS`) |
@@ -163,6 +166,18 @@ Before finishing any work in `web/`, run `bun run lint` and `bun run build`: bot
 **Never put an unverified value in `expected`.** Without `expected`, accuracy and step efficiency read `n/a`: that is the correct behaviour.
 
 The order in the file is the batch order. `queries.ts` checks on load that `version` is 1 and that every `id` is present and unique.
+
+### Tool tests (`web/src/data/queries.test.json`)
+
+Same schema, plus `tool`: the agent tool the query exercises (a name from `GET /tools`). One query per tool, ids prefixed `t-` and never shared with `queries.json`. The OpenF1 answers come from the API (mostly the 2024 Italian GP race, session 9590), the others from `Data/Extracted`. The **Tool tests** section of the configuration panel lists them with **Run all tool tests**: each run gets the settings its tool needs (`settingsForTool`: JSON data source, web search or race data) with every tool switched on, whatever the panel says, except the PDF tools in the web tests (the same document is on disk, and a model would read it there instead). A test **passes** when the run called the tool and the answer holds `expected.answer`; **partly** when only one of the two holds. When you add a tool, add its test query.
+
+### Tool improvements (`Documents/ToolImprovements.md`)
+
+**Design tools the way a person asks**: arguments are what a person would say (a team name, a season and a Grand Prix), not internal keys or page numbers the model must look up first. A tool that needs an id another tool returns forces a chain of calls, and small models do not chain. Keep ids as an optional alternative. The same goes for descriptions: open with the question the tool answers ("Who finished where", "The fastest lap of a session"), say what it does not hold when a neighbour could be mistaken for it, and compute in the tool what a question asks (totals, best and worst position, the final stint) instead of leaving it to the model.
+
+Every improvement to the tools, to how the agent uses them (system prompt, answer checks, model call settings) or to the tool tests gets a row in `Documents/ToolImprovements.md`: area, problem, how it was seen (which run or test), change, commit. New rows go under **Unreleased**.
+
+**After each tool improvement is committed, ask the user** whether to tag that commit now or to keep accumulating for a later tag. Tags are annotated, named `improvement-N` (next free number, see `git tag -l "improvement-*"`), on the last commit of the group, and pushed to `origin`. When tagging, move the Unreleased rows under a new `## improvement-N (date)` heading (the tag itself names the commit), commit that change, and tag that commit so the log is part of what the tag marks.
 
 ## The agent interface
 
@@ -228,12 +243,12 @@ Python, built like the course notebooks: LangChain chat models, `create_react_ag
 
 | File | Role |
 | --- | --- |
-| `agent/models.json` | **The model list**: `id`, `label`, `provider` (`google` or `ollama`), `location` (`remote` or `local`), `model` (the provider's model name), `description`, optional `num_ctx` (Ollama context window, default 32768: Ollama's own default of 4096 silently cuts the prompt). Add a model here and it appears in the picker |
+| `agent/models.json` | **The model list**: `id`, `label`, `provider` (`google` or `ollama`), `location` (`remote` or `local`), `model` (the provider's model name), `description`, optional `num_ctx` (Ollama context window, default 32768: Ollama's own default of 4096 silently cuts the prompt). and `num_predict` (Ollama output cap per model call, thinking included, default 4096: without it a small model stuck repeating itself can generate for many minutes; the cut reply is reported as incomplete). Add a model here and it appears in the picker |
 | `f1agent/config.py` | Paths, loads the root `.env`, reads `models.json` |
 | `f1agent/llms.py` | `ChatGoogleGenerativeAI` (remote) or `ChatOllama` (local); availability check for the picker. `show_thinking=True` (agent only, not the judge) returns the thinking separately: `include_thoughts` for Gemini, `reasoning=True` for Ollama models whose `/api/show` lists the `thinking` capability |
-| `f1agent/tools.py` | `get_tools(web_search, data_source, disabled)`. PDF tools: `list_documents(season, grand_prix)` and `read_document(path, page)` over `Data/UpdateData`; `web_search(query)` and `read_web_page(url, page)` only when the run has web search on |
-| `f1agent/json_tools.py` | JSON tools over `Data/Extracted` (schema in `Scripts/ExtractCarPresentationSubmissions/Documentation.md`): `list_events`, `query_updates(season, team, grand_prix, reason_category, component)` (rows plus totals and breakdowns computed in Python) and `read_event(path, team)`. Every row carries its PDF path and page, returned as `sources` |
-| `f1agent/openf1_tools.py` | Race data tools over the [OpenF1 API](https://openf1.org/docs/), grouped in `OPENF1_CATEGORIES`: Sessions (`find_sessions`, `session_drivers`), Results (`session_result`, `starting_grid`, `championship_standings`), Timing (`lap_times`, `position_changes`, `overtakes`), Strategy (`pit_stops`, `tyre_stints`), Conditions (`weather`, `race_control`). Each returns the API URL it read as its source. A shared throttle keeps to OpenF1’s free limits (3 requests/s, 30/min), retries when throttled and caches every response |
+| `f1agent/tools.py` | `get_tools(web_search, data_source, disabled)`. PDF tools: `list_documents(season, grand_prix)` and `read_document(path, team, page)` over `Data/UpdateData` (`team` returns that team's pages: each page is assigned to the last team heading before it, `_team_pages`); `web_search(query)` and `read_web_page(url, team, page)` only when the run has web search on |
+| `f1agent/json_tools.py` | JSON tools over `Data/Extracted` (schema in `Scripts/ExtractCarPresentationSubmissions/Documentation.md`): `list_events`, `query_updates(season, team, grand_prix, reason_category, component)` (rows plus totals and breakdowns computed in Python) and `read_event(season, grand_prix, team, path)` (`path` optional). Every row carries its PDF path and page, returned as `sources` |
+| `f1agent/openf1_tools.py` | Race data tools over the [OpenF1 API](https://openf1.org/docs/), grouped in `OPENF1_CATEGORIES`: Sessions (`find_sessions`, `session_drivers`), Results (`session_result`, `starting_grid`, `championship_standings`), Timing (`lap_times`, `position_changes`, `overtakes`), Strategy (`pit_stops`, `tyre_stints`), Conditions (`weather`, `race_control`). Every tool but `find_sessions` takes the session the way a person names it, `season`, `grand_prix` and `session_name` (default `Race`), or a `session_key` (`_resolve_session`: an ambiguous Grand Prix, a missing session or a season out of scope is answered with a message, a cancelled and rescheduled race resolves to the one that ran). Each returns the API URL it read as its source. A shared throttle keeps to OpenF1’s free limits (3 requests/s, 30/min), retries when throttled and caches every response |
 | `f1agent/graph.py` | The ReAct agent. Maps messages to `reasoning`, `sources`, `usage`, `stepCount`, `loop`, `contexts` |
 | `f1agent/evaluation.py` | Post-hoc evaluation: RAGAS metrics (`ragas.metrics.collections`) and the LLM judge rubric, with the judge model the user picked |
 | `f1agent/server.py` | FastAPI: `GET /models`, `GET /tools`, `POST /run`, `POST /run/stream` (NDJSON events), `POST /evaluate`; cancels the work when the browser aborts (Stop) |
@@ -255,7 +270,7 @@ To start backend and dashboard together, from the repo root: `./dev.sh` on macOS
 
 **Web search** is a toggle in the configuration panel, off by default. Off: the agent gets only the PDF tools. On: it also gets `web_search`, the system prompt allows it only for what the PDFs lack, web pages appear in `sources` with their `url`, and the judge accepts web figures only if the answer says so and cites the URL. Each run records `webSearch`, so runs with and without web can be compared.
 
-**Race data** is a toggle in the configuration panel, off by default (`?race=on`). On: the agent also gets the OpenF1 tools, for what happened on track in 2024–2026 (results, standings, lap times, overtakes, pit stops, tyres, weather, race control). The FIA documents stay the only source for upgrades. The system prompt gets one sentence per race data tool the run has (`_race_rule` in `graph.py`), each OpenF1 call is a source with its `url`, and each run records `raceData` (missing means off). OpenF1 needs no key; without an account it serves only historical data, which is all the agent needs. Some endpoints have no data for every session (`starting_grid`, `championship_*` for older races): the tool says so instead of failing.
+**Race data** is a toggle in the configuration panel, off by default (`?race=on`). On: the agent also gets the OpenF1 tools, for what happened on track in 2024–2026 (results, standings, lap times, overtakes, pit stops, tyres, weather, race control). The FIA documents stay the only source for upgrades. The system prompt gets one sentence per race data tool the run has (`_race_rule` in `graph.py`), each OpenF1 call is a source with its `url`, and each run records `raceData` (missing means off). OpenF1 needs no key; without an account it serves only historical data, which is all the agent needs. Some endpoints have no data for every session (`championship_*` for older races): the tool says so instead of failing. OpenF1 files the starting grid under the qualifying session, so `starting_grid` given a race or sprint falls back to the Qualifying or Sprint Qualifying of the same meeting.
 
 ### Streaming
 
@@ -273,7 +288,9 @@ The dashboard calls `POST /run/stream` (`stream_agent` in `graph.py`): one JSON 
 
 What you see depends on the model: local thinking models (Qwen3.5) stream their thinking; Gemini returns thought summaries only when it produces them (Flash Lite at its default thinking level usually does not), so for it you see tool calls and the reply.
 
-A reply the provider cut at the token limit (`done_reason`/`finish_reason` = `length`) gets a warning step in `reasoning` and is marked incomplete in the answer; an empty final reply is reported as "No answer", never shown blank.
+A reply the provider cut at the token limit (`done_reason`/`finish_reason` = `length`) gets a warning step in `reasoning` and is marked incomplete in the answer; an empty final reply is reported as "No answer", never shown blank. A final reply that is a tool call written as JSON text (`TEXT_TOOL_CALL` in `graph.py`, a habit of small local models) is reported as "No answer" too, with the reply quoted: that call never ran.
+
+`read_document` and `read_web_page` extract each PDF page in pypdf's layout mode, so the columns of the submission tables stay apart (plain extraction runs the cells of a row together and models quote the wrong column); when layout mode loses text (rotated text, most cover pages) the plain text is used. Help for small models in the tools: a page read with `read_document` or `read_web_page` ends with a short index of the document's other pages, and a path that does not exist (`read_document`, `read_event`) gets the closest existing paths (`did_you_mean` in `tools.py`). Every OpenF1 tool writes its API URL in its output (`Source: …`), so the model cites the real URL.
 
 `stepCount` counts LLM calls plus tool calls. Token usage is the sum reported by the provider over every call; if any call does not report it, both counts are `null`.
 

@@ -6,6 +6,8 @@ by `evaluation.py` (RAGAS + LLM judge), through the separate POST /evaluate call
 
 from __future__ import annotations
 
+import re
+
 import json
 from collections.abc import AsyncIterator
 from pathlib import PurePosixPath
@@ -27,6 +29,9 @@ from .openf1_tools import OPENF1_NAMES
 from .tools import DataSource, get_tools
 
 RECURSION_LIMIT = 40
+# A tool call written as text in the reply: {"name": "session_result", "parameters": {...}}
+TEXT_TOOL_CALL = re.compile(r'\{\s*"name"\s*:\s*"([A-Za-z_]\w*)"\s*,\s*"(?:parameters|arguments)"\s*:')
+
 # What create_react_agent writes when it runs out of steps: not a model call, not an answer.
 STEP_LIMIT_TEXT = "Sorry, need more steps to process this request."
 
@@ -56,12 +61,13 @@ Prefer fia.com, team sites, reliable news websites, cite every web page you use 
 web rather than from the local documents."""
 
 READ_WEB_PAGE_RULE = """When a result points to the document itself (a fia.com PDF), open it with \
-read_web_page instead of searching again."""
+read_web_page (with the team name, to read that team's submission) instead of searching again. A search snippet is not the document: never say the data is \
+unavailable before opening the most relevant result."""
 
 PDF_RULES = {
     "list_documents": "Start with list_documents.",
-    "read_document": "Open a document without a page to get its page index, then read only the pages you need "
-    "(each team has its own page).",
+    "read_document": "To read a team's submission, call read_document with the path and the team name (e.g. "
+    "\"Ferrari\"); without a team or a page it gives the page index.",
 }
 
 JSON_INTRO = "The documents are available as structured data extracted from the FIA PDFs."
@@ -70,7 +76,7 @@ JSON_RULES = {
     "grand_prix, reason_category, component) and use its TOTAL and breakdowns as they are: do not count rows "
     "yourself.",
     "list_events": "Use list_events to see which Grand Prix exist.",
-    "read_event": "Use read_event when you need the descriptions of the updates.",
+    "read_event": "Use read_event (season, Grand Prix, team) when you need the descriptions of the updates.",
 }
 JSON_OUTRO = "Cite the PDF path and page that each row carries."
 
@@ -78,22 +84,23 @@ JSON_OUTRO = "Cite the PDF path and page that each row carries."
 # Race data (OpenF1): what happened on track. Only the rules of the tools the run has are written.
 RACE_INTRO = """Race data from the OpenF1 API is enabled: use it for what happened on track in 2024-2026. \
 Upgrades still come only \
-from the FIA documents; to relate an upgrade to performance, take each side from its own source and say so."""
+from the FIA documents; to relate an upgrade to performance, take each side from its own source and say so. \
+Every race data tool takes the session as season, grand_prix and session_name (Race by default), e.g. 2024, \
+"Italian": there is no need to look up a session key first."""
 RACE_RULES = {
-    "find_sessions": "Call find_sessions (season, Grand Prix, session name) first: it gives the session_key every "
-    "other race data tool needs.",
-    "session_drivers": "session_drivers lists the car numbers, drivers and teams of a session.",
-    "session_result": "session_result gives finishing positions, race time, gaps to the winner, points and "
-    "retirements; on a qualifying session, the Q1/Q2/Q3 times.",
-    "starting_grid": "starting_grid gives the grid of a race or sprint.",
-    "championship_standings": "championship_standings gives the driver or team standings after a race.",
-    "lap_times": "lap_times gives fastest laps, sector times and lap-by-lap pace.",
-    "position_changes": "position_changes follows one driver's position through a session.",
-    "overtakes": "overtakes counts the passes made and suffered.",
-    "pit_stops": "pit_stops gives pit stop laps and pit lane times.",
-    "tyre_stints": "tyre_stints gives tyre compounds and stint lengths.",
-    "weather": "weather summarises air and track temperature, wind and rain.",
-    "race_control": "race_control lists flags, safety cars, penalties and investigations.",
+    "find_sessions": "find_sessions lists the sessions of a season with their dates.",
+    "session_drivers": "session_drivers tells who drove which car (car number, driver, team).",
+    "session_result": "session_result tells who finished where: positions, total race time, gaps to the winner, "
+    "points and retirements (on a qualifying session, the Q1/Q2/Q3 times); it has no lap times.",
+    "starting_grid": "starting_grid tells who started where, pole position included.",
+    "championship_standings": "championship_standings gives the drivers' or teams' standings after a race.",
+    "lap_times": "lap_times gives the fastest lap of a session, each driver's fastest lap and lap-by-lap pace.",
+    "position_changes": "position_changes gives one driver's start, finish, best and worst (lowest) running position.",
+    "overtakes": "overtakes counts the passes a driver made and suffered.",
+    "pit_stops": "pit_stops tells on which lap each driver pitted and the pit lane times.",
+    "tyre_stints": "tyre_stints tells which tyre compounds each driver used, stint by stint.",
+    "weather": "weather gives the highest, lowest and mean air and track temperature, wind and rain.",
+    "race_control": "race_control lists and counts flags, safety cars, penalties and investigations.",
 }
 RACE_OUTRO = "Cite the OpenF1 URL each race figure comes from; drivers are identified by car number, surname or code."
 
@@ -252,6 +259,13 @@ def _final_answer(messages: list[BaseMessage]) -> str:
     text = text_of(last.content)
     if truncated(last):
         return (text + "\n\n" if text else "") + "(Incomplete: the reply was cut by the token limit.)"
+    if call := TEXT_TOOL_CALL.search(text):
+        # Small local models sometimes write the call as JSON in their reply (often with invalid arguments,
+        # e.g. another function call as a value) instead of calling the tool: the call never ran.
+        return (
+            f"No answer: the model wrote a call to {call.group(1)} as text instead of calling the tool, so it "
+            f"never ran. Its reply was:\n\n{text}"
+        )
     if text:
         return text
     # Small local models sometimes end the loop with an empty turn, or put everything in their hidden

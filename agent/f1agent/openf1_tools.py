@@ -113,9 +113,12 @@ def _guard(fn):
     @functools.wraps(fn)
     def wrapper(*args: Any, **kwargs: Any) -> ToolOutput:
         try:
-            return fn(*args, **kwargs)
+            text, sources = fn(*args, **kwargs)
         except OpenF1Error as exc:
             return str(exc), []
+        # The URL goes in the text too: the model cites only what it reads, and invented URLs otherwise.
+        urls = [src["url"] for src in sources if src.get("url")]
+        return (text + "\n\nSource: " + ", ".join(urls) if urls else text), sources
 
     return wrapper
 
@@ -188,7 +191,10 @@ def _numbers(session_key: int, driver: str | None, team: str | None) -> set[int]
 
 def _no_match(driver: str | None, team: str | None) -> str:
     what = " and ".join(x for x in (f"driver {driver!r}" if driver else "", f"team {team!r}" if team else "") if x)
-    return f"No {what} in this session's entry list."
+    return (
+        f"No car matches {what} in this session's entry list. driver is a car number, surname or three-letter "
+        "code (e.g. 16, Leclerc, LEC), not a finishing position; leave driver and team out to get every car."
+    )
 
 
 def _time(seconds: Any) -> str:
@@ -205,10 +211,47 @@ def _gap(value: Any) -> str:
     return str(value) if value is not None else "-"
 
 
+def _gp_matches(session: dict[str, Any], meetings: dict[int, dict[str, Any]], grand_prix: str) -> bool:
+    """The session belongs to the Grand Prix named by its meeting name, circuit, city or country."""
+    g = _norm(grand_prix.lower().replace("grand prix", "").replace(" gp", ""))
+    fields = (
+        meetings.get(session["meeting_key"], {}).get("meeting_name"),
+        session.get("circuit_short_name"),
+        session.get("location"),
+        session.get("country_name"),
+    )
+    return bool(g) and any(g in _norm(v) for v in fields)
+
+
+def _resolve_session(
+    session_key: int | None, season: int | None, grand_prix: str | None, session_name: str | None
+) -> tuple[int, str | None]:
+    """The session a tool reads, given as season + Grand Prix + session name (how a person names it) or
+    as a session_key. Returns the key and, when it cannot be found, a message saying why."""
+    if session_key is None:
+        if season is None or not grand_prix:
+            return 0, 'Say which session: season, grand_prix and session_name (e.g. 2024, "Italian", "Race").'
+        if season not in SEASONS:
+            return 0, f"Out of scope: only the seasons {', '.join(map(str, SEASONS))} are available."
+        rows, _ = _get("sessions", year=season)
+        meetings = {m["meeting_key"]: m for m in _meetings(season)}
+        name = session_name or "Race"
+        found = [r for r in rows if _gp_matches(r, meetings, grand_prix) and _norm(r.get("session_name")) == _norm(name)]
+        live = [r for r in found if not r.get("is_cancelled")] or found  # a cancelled date may have been rescheduled
+        events = {meetings.get(r["meeting_key"], {}).get("meeting_name", r.get("location")) for r in live}
+        if not live:
+            names = sorted({m["meeting_name"] for m in meetings.values() if "Grand Prix" in m.get("meeting_name", "")})
+            return 0, f"No {season} {name} session for '{grand_prix}'. Grand Prix of {season}: {', '.join(names)}."
+        if len(events) > 1:
+            return 0, f"'{grand_prix}' matches several {season} Grand Prix: {', '.join(sorted(events))}. Name one."
+        session_key = live[0]["session_key"]
+    return session_key, _check_session(session_key)
+
+
 @tool(response_format="content_and_artifact")
 @_guard
 def find_sessions(season: int, grand_prix: str | None = None, session_name: str | None = None) -> ToolOutput:
-    """Find the sessions of a season (Grand Prix weekends) and their session_key, needed by every race data tool.
+    """List the sessions of a season (Grand Prix weekends), with their dates and session_key.
 
     Args:
         season: 2024, 2025 or 2026.
@@ -220,20 +263,7 @@ def find_sessions(season: int, grand_prix: str | None = None, session_name: str 
     rows, url = _get("sessions", year=season)
     meetings = {m["meeting_key"]: m for m in _meetings(season)}
     if grand_prix:
-        g = _norm(grand_prix)
-        rows = [
-            s
-            for s in rows
-            if any(
-                g in _norm(v)
-                for v in (
-                    meetings.get(s["meeting_key"], {}).get("meeting_name"),
-                    s.get("circuit_short_name"),
-                    s.get("location"),
-                    s.get("country_name"),
-                )
-            )
-        ]
+        rows = [r for r in rows if _gp_matches(r, meetings, grand_prix)]
     if session_name:
         rows = [s for s in rows if _norm(session_name) == _norm(s.get("session_name"))]
     if not rows:
@@ -250,14 +280,24 @@ def find_sessions(season: int, grand_prix: str | None = None, session_name: str 
 
 @tool(response_format="content_and_artifact")
 @_guard
-def session_drivers(session_key: int, team: str | None = None) -> ToolOutput:
-    """The entry list of a session: car number, driver and team.
+def session_drivers(
+    season: int | None = None,
+    grand_prix: str | None = None,
+    session_name: str = "Race",
+    team: str | None = None,
+    session_key: int | None = None,
+) -> ToolOutput:
+    """Who drove which car in a session: the entry list with car number, driver and team.
 
     Args:
-        session_key: the session, as found by its season and Grand Prix.
+        season: 2024, 2025 or 2026.
+        grand_prix: the Grand Prix, circuit, city or country, e.g. "Italian", "Monza", "Abu Dhabi".
+        session_name: Race (default), Qualifying, Sprint, Sprint Qualifying, Practice 1, Practice 2 or Practice 3.
+        session_key: instead of season, grand_prix and session_name, the session's numeric key if you have it.
         team: optional team filter, e.g. "Ferrari".
     """
-    if error := _check_session(session_key):
+    session_key, error = _resolve_session(session_key, season, grand_prix, session_name)
+    if error:
         return error, []
     rows, url = _get("drivers", session_key=session_key)
     if team:
@@ -272,17 +312,29 @@ def session_drivers(session_key: int, team: str | None = None) -> ToolOutput:
 
 @tool(response_format="content_and_artifact")
 @_guard
-def session_result(session_key: int, driver: str | None = None, team: str | None = None) -> ToolOutput:
-    """Final classification of a session: position, laps, time or gap to the leader, points, DNF/DNS/DSQ.
+def session_result(
+    season: int | None = None,
+    grand_prix: str | None = None,
+    session_name: str = "Race",
+    driver: str | None = None,
+    team: str | None = None,
+    session_key: int | None = None,
+) -> ToolOutput:
+    """Who finished where: the final classification of a session (position, laps, total race time or gap to the
+    winner, points, DNF/DNS/DSQ). It has no lap times.
 
     For qualifying, the times and gaps are given per part (Q1, Q2, Q3).
 
     Args:
-        session_key: the session, as found by its season and Grand Prix.
+        season: 2024, 2025 or 2026.
+        grand_prix: the Grand Prix, circuit, city or country, e.g. "Italian", "Monza", "Abu Dhabi".
+        session_name: Race (default), Qualifying, Sprint, Sprint Qualifying, Practice 1, Practice 2 or Practice 3.
+        session_key: instead of season, grand_prix and session_name, the session's numeric key if you have it.
         driver: optional driver filter: car number, surname or three-letter code, e.g. "16", "Leclerc", "LEC".
         team: optional team filter, e.g. "Ferrari".
     """
-    if error := _check_session(session_key):
+    session_key, error = _resolve_session(session_key, season, grand_prix, session_name)
+    if error:
         return error, []
     rows, url = _get("session_result", session_key=session_key)
     label = _session_label(session_key)
@@ -309,18 +361,43 @@ def session_result(session_key: int, driver: str | None = None, team: str | None
     return "\n".join(lines), sources
 
 
+def _qualifying_for(session_key: int) -> int | None:
+    """The qualifying session that set the grid of a race (Qualifying) or sprint (Sprint Qualifying)."""
+    s = _session(session_key)
+    if not s or s.get("session_name") not in ("Race", "Sprint"):
+        return None
+    wanted = "Qualifying" if s["session_name"] == "Race" else "Sprint Qualifying"
+    rows, _ = _get("sessions", meeting_key=s["meeting_key"], session_name=wanted)
+    return rows[0]["session_key"] if rows else None
+
+
 @tool(response_format="content_and_artifact")
 @_guard
-def starting_grid(session_key: int, team: str | None = None) -> ToolOutput:
-    """The starting grid of a race or sprint: grid position, driver and qualifying lap time.
+def starting_grid(
+    season: int | None = None,
+    grand_prix: str | None = None,
+    session_name: str = "Race",
+    team: str | None = None,
+    session_key: int | None = None,
+) -> ToolOutput:
+    """Who started where: the starting grid of a race or sprint (grid position, driver, qualifying lap time).
 
     Args:
-        session_key: the race or sprint session.
+        season: 2024, 2025 or 2026.
+        grand_prix: the Grand Prix, circuit, city or country, e.g. "Italian", "Monza", "Abu Dhabi".
+        session_name: Race (default) or Sprint.
+        session_key: instead of season, grand_prix and session_name, the session's numeric key if you have it.
         team: optional team filter, e.g. "McLaren".
     """
-    if error := _check_session(session_key):
+    session_key, error = _resolve_session(session_key, season, grand_prix, session_name)
+    if error:
         return error, []
     rows, url = _get("starting_grid", session_key=session_key)
+    if not rows:
+        # OpenF1 files the grid under the qualifying session that set it, not under the race or sprint.
+        qualifying = _qualifying_for(session_key)
+        if qualifying is not None:
+            rows, url = _get("starting_grid", session_key=qualifying)
     label = _session_label(session_key)
     sources = [_source(f"starting grid, {label}", url)]
     if not rows:
@@ -336,14 +413,24 @@ def starting_grid(session_key: int, team: str | None = None) -> ToolOutput:
 
 @tool(response_format="content_and_artifact")
 @_guard
-def championship_standings(session_key: int, kind: Literal["drivers", "teams"] = "drivers") -> ToolOutput:
-    """Championship standings after a race: position and points before and after it.
+def championship_standings(
+    season: int | None = None,
+    grand_prix: str | None = None,
+    session_name: str = "Race",
+    kind: Literal["drivers", "teams"] = "drivers",
+    session_key: int | None = None,
+) -> ToolOutput:
+    """The drivers' or teams' (constructors') championship standings after a race: position and points.
 
     Args:
-        session_key: a race session; use the season's last race for the final standings.
+        season: 2024, 2025 or 2026.
+        grand_prix: the Grand Prix, circuit, city or country, e.g. "Italian", "Monza", "Abu Dhabi".
+        session_name: Race (default): the standings after that race; the season's last Grand Prix gives the final standings.
+        session_key: instead of season, grand_prix and session_name, the session's numeric key if you have it.
         kind: "drivers" or "teams" (constructors).
     """
-    if error := _check_session(session_key):
+    session_key, error = _resolve_session(session_key, season, grand_prix, session_name)
+    if error:
         return error, []
     endpoint = "championship_teams" if kind == "teams" else "championship_drivers"
     rows, url = _get(endpoint, session_key=session_key)
@@ -367,17 +454,28 @@ def championship_standings(session_key: int, kind: Literal["drivers", "teams"] =
 
 @tool(response_format="content_and_artifact")
 @_guard
-def lap_times(session_key: int, driver: str | None = None, lap_number: int | None = None) -> ToolOutput:
-    """Lap times with sectors and speed trap. Without a driver: each driver's fastest lap, quickest first.
+def lap_times(
+    season: int | None = None,
+    grand_prix: str | None = None,
+    session_name: str = "Race",
+    driver: str | None = None,
+    lap_number: int | None = None,
+    session_key: int | None = None,
+) -> ToolOutput:
+    """The fastest lap of a session: each driver's fastest lap, quickest first, with sectors and speed trap.
 
     With a driver: every lap (or one lap), plus the fastest and the average of the green-flag laps.
 
     Args:
-        session_key: the session, as found by its season and Grand Prix.
+        season: 2024, 2025 or 2026.
+        grand_prix: the Grand Prix, circuit, city or country, e.g. "Italian", "Monza", "Abu Dhabi".
+        session_name: Race (default), Qualifying, Sprint, Sprint Qualifying, Practice 1, Practice 2 or Practice 3.
+        session_key: instead of season, grand_prix and session_name, the session's numeric key if you have it.
         driver: optional driver: car number, surname or three-letter code.
         lap_number: optional single lap.
     """
-    if error := _check_session(session_key):
+    session_key, error = _resolve_session(session_key, season, grand_prix, session_name)
+    if error:
         return error, []
     label = _session_label(session_key)
     number = None
@@ -423,14 +521,25 @@ def lap_times(session_key: int, driver: str | None = None, lap_number: int | Non
 
 @tool(response_format="content_and_artifact")
 @_guard
-def position_changes(session_key: int, driver: str) -> ToolOutput:
-    """How a driver's position changed during a session, with the time of each change.
+def position_changes(
+    driver: str,
+    season: int | None = None,
+    grand_prix: str | None = None,
+    session_name: str = "Race",
+    session_key: int | None = None,
+) -> ToolOutput:
+    """A driver's running position through a session: start, finish, best and worst (lowest) position, and
+    every change with its time.
 
     Args:
-        session_key: the session, as found by its season and Grand Prix.
+        season: 2024, 2025 or 2026.
+        grand_prix: the Grand Prix, circuit, city or country, e.g. "Italian", "Monza", "Abu Dhabi".
+        session_name: Race (default), Qualifying, Sprint, Sprint Qualifying, Practice 1, Practice 2 or Practice 3.
+        session_key: instead of season, grand_prix and session_name, the session's numeric key if you have it.
         driver: car number, surname or three-letter code.
     """
-    if error := _check_session(session_key):
+    session_key, error = _resolve_session(session_key, season, grand_prix, session_name)
+    if error:
         return error, []
     numbers = _numbers(session_key, driver, None) or set()
     if len(numbers) != 1:
@@ -442,21 +551,36 @@ def position_changes(session_key: int, driver: str) -> ToolOutput:
     if not rows:
         return f"OpenF1 has no position data for {_who(session_key, number)} in {label}.", sources
     rows.sort(key=lambda r: r["date"])
-    lines = [f"{label}, {_who(session_key, number)}: {len(rows)} position record(s), first P{rows[0]['position']}, last P{rows[-1]['position']}"]
+    positions = [r["position"] for r in rows if isinstance(r.get("position"), int)]
+    lines = [
+        f"{label}, {_who(session_key, number)}: {len(rows)} position record(s). Start P{rows[0]['position']}, "
+        f"finish P{rows[-1]['position']}, best (highest) P{min(positions)}, worst (lowest) P{max(positions)}.",
+        "Every change:",
+    ]
     lines += [f"{r['date'][11:19]} UTC: P{r['position']}" for r in rows[:MAX_ROWS]]
     return "\n".join(lines), sources
 
 
 @tool(response_format="content_and_artifact")
 @_guard
-def overtakes(session_key: int, driver: str | None = None) -> ToolOutput:
-    """Overtakes in a race: who passed whom, for which position. With a driver: the passes made and suffered.
+def overtakes(
+    season: int | None = None,
+    grand_prix: str | None = None,
+    session_name: str = "Race",
+    driver: str | None = None,
+    session_key: int | None = None,
+) -> ToolOutput:
+    """How many overtakes a driver made or suffered in a race, and who passed whom for which position.
 
     Args:
-        session_key: a race or sprint session.
+        season: 2024, 2025 or 2026.
+        grand_prix: the Grand Prix, circuit, city or country, e.g. "Italian", "Monza", "Abu Dhabi".
+        session_name: Race (default) or Sprint.
+        session_key: instead of season, grand_prix and session_name, the session's numeric key if you have it.
         driver: optional driver: car number, surname or three-letter code.
     """
-    if error := _check_session(session_key):
+    session_key, error = _resolve_session(session_key, season, grand_prix, session_name)
+    if error:
         return error, []
     label = _session_label(session_key)
     rows, url = _get("overtakes", session_key=session_key)
@@ -487,15 +611,26 @@ def overtakes(session_key: int, driver: str | None = None) -> ToolOutput:
 
 @tool(response_format="content_and_artifact")
 @_guard
-def pit_stops(session_key: int, driver: str | None = None, team: str | None = None) -> ToolOutput:
-    """Pit stops: lap, time in the pit lane and, when available, the stationary time.
+def pit_stops(
+    season: int | None = None,
+    grand_prix: str | None = None,
+    session_name: str = "Race",
+    driver: str | None = None,
+    team: str | None = None,
+    session_key: int | None = None,
+) -> ToolOutput:
+    """When drivers pitted: the lap of each pit stop, pit lane time and, when available, stationary time.
 
     Args:
-        session_key: the session, as found by its season and Grand Prix.
+        season: 2024, 2025 or 2026.
+        grand_prix: the Grand Prix, circuit, city or country, e.g. "Italian", "Monza", "Abu Dhabi".
+        session_name: Race (default), Qualifying, Sprint, Sprint Qualifying, Practice 1, Practice 2 or Practice 3.
+        session_key: instead of season, grand_prix and session_name, the session's numeric key if you have it.
         driver: optional driver: car number, surname or three-letter code.
         team: optional team filter.
     """
-    if error := _check_session(session_key):
+    session_key, error = _resolve_session(session_key, season, grand_prix, session_name)
+    if error:
         return error, []
     label = _session_label(session_key)
     rows, url = _get("pit", session_key=session_key)
@@ -518,15 +653,26 @@ def pit_stops(session_key: int, driver: str | None = None, team: str | None = No
 
 @tool(response_format="content_and_artifact")
 @_guard
-def tyre_stints(session_key: int, driver: str | None = None, team: str | None = None) -> ToolOutput:
-    """Tyre stints: compound, first and last lap, tyre age at the start of each stint.
+def tyre_stints(
+    season: int | None = None,
+    grand_prix: str | None = None,
+    session_name: str = "Race",
+    driver: str | None = None,
+    team: str | None = None,
+    session_key: int | None = None,
+) -> ToolOutput:
+    """Which tyres each driver used: compound of every stint (the last one marked final), its laps and tyre age.
 
     Args:
-        session_key: the session, as found by its season and Grand Prix.
+        season: 2024, 2025 or 2026.
+        grand_prix: the Grand Prix, circuit, city or country, e.g. "Italian", "Monza", "Abu Dhabi".
+        session_name: Race (default), Qualifying, Sprint, Sprint Qualifying, Practice 1, Practice 2 or Practice 3.
+        session_key: instead of season, grand_prix and session_name, the session's numeric key if you have it.
         driver: optional driver: car number, surname or three-letter code.
         team: optional team filter.
     """
-    if error := _check_session(session_key):
+    session_key, error = _resolve_session(session_key, season, grand_prix, session_name)
+    if error:
         return error, []
     label = _session_label(session_key)
     rows, url = _get("stints", session_key=session_key)
@@ -546,7 +692,8 @@ def tyre_stints(session_key: int, driver: str | None = None, team: str | None = 
         stints.sort(key=lambda r: r.get("stint_number") or 0)
         parts = [
             f"{(s.get('compound') or '?').lower()} laps {s.get('lap_start')}-{s.get('lap_end')} (age {s.get('tyre_age_at_start')})"
-            for s in stints
+            + (", final stint" if i == len(stints) - 1 and len(stints) > 1 else "")
+            for i, s in enumerate(stints)
         ]
         lines.append(f"{_who(session_key, n)}: {'; '.join(parts)}")
     return "\n".join(lines), sources
@@ -557,13 +704,23 @@ def tyre_stints(session_key: int, driver: str | None = None, team: str | None = 
 
 @tool(response_format="content_and_artifact")
 @_guard
-def weather(session_key: int) -> ToolOutput:
-    """Weather during a session: air and track temperature, humidity, wind, rain (summary of the readings).
+def weather(
+    season: int | None = None,
+    grand_prix: str | None = None,
+    session_name: str = "Race",
+    session_key: int | None = None,
+) -> ToolOutput:
+    """Weather during a session: highest, lowest and mean air and track temperature, humidity, wind, and
+    whether it rained.
 
     Args:
-        session_key: the session, as found by its season and Grand Prix.
+        season: 2024, 2025 or 2026.
+        grand_prix: the Grand Prix, circuit, city or country, e.g. "Italian", "Monza", "Abu Dhabi".
+        session_name: Race (default), Qualifying, Sprint, Sprint Qualifying, Practice 1, Practice 2 or Practice 3.
+        session_key: instead of season, grand_prix and session_name, the session's numeric key if you have it.
     """
-    if error := _check_session(session_key):
+    session_key, error = _resolve_session(session_key, season, grand_prix, session_name)
+    if error:
         return error, []
     label = _session_label(session_key)
     rows, url = _get("weather", session_key=session_key)
@@ -591,15 +748,26 @@ def weather(session_key: int) -> ToolOutput:
 
 @tool(response_format="content_and_artifact")
 @_guard
-def race_control(session_key: int, category: str | None = None, flag: str | None = None) -> ToolOutput:
-    """Race control messages: flags, safety car, penalties, investigations, track limits.
+def race_control(
+    season: int | None = None,
+    grand_prix: str | None = None,
+    session_name: str = "Race",
+    category: str | None = None,
+    flag: str | None = None,
+    session_key: int | None = None,
+) -> ToolOutput:
+    """Race control messages: flags (e.g. how many blue flags), safety car, penalties, investigations, track limits.
 
     Args:
-        session_key: the session, as found by its season and Grand Prix.
+        season: 2024, 2025 or 2026.
+        grand_prix: the Grand Prix, circuit, city or country, e.g. "Italian", "Monza", "Abu Dhabi".
+        session_name: Race (default), Qualifying, Sprint, Sprint Qualifying, Practice 1, Practice 2 or Practice 3.
+        session_key: instead of season, grand_prix and session_name, the session's numeric key if you have it.
         category: optional filter: Flag, SafetyCar, Drs, CarEvent, Other.
         flag: optional filter: GREEN, YELLOW, DOUBLE YELLOW, RED, BLUE, CHEQUERED, BLACK AND WHITE, CLEAR.
     """
-    if error := _check_session(session_key):
+    session_key, error = _resolve_session(session_key, season, grand_prix, session_name)
+    if error:
         return error, []
     label = _session_label(session_key)
     rows, url = _get("race_control", session_key=session_key)

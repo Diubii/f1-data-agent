@@ -1,0 +1,56 @@
+# Tool improvements
+
+This log records every improvement to the agent's tools (`agent/f1agent/tools.py`, `json_tools.py`, `openf1_tools.py`), to how the agent uses them (system prompt, answer checks in `graph.py`, model call settings in `llms.py`) and to the tool tests (`web/src/data/queries.test.json`). Each entry says what went wrong, how we saw it and what changed, so runs before and after can be compared.
+
+Improvements are grouped under the git tag that marks them (`improvement-N`, an annotated tag on the last commit of the group). New entries go under **Unreleased** until the next tag. To compare a model before and after a tag, run the tool tests (or the preset queries) on both commits.
+
+## Unreleased
+
+Found by the first batches on improvement-2: Qwen3.5 4B 18 of 19, Llama 3.2 3B 10 of 19 (4 on improvement-1).
+
+| Area | Problem | How we saw it | Change | Commit |
+| --- | --- | --- | --- | --- |
+| `position_changes` | The model had to find the worst position in 25 rows | Qwen on `t-position-changes` answered P3: the output listed P9, but it took "lowest" as the smallest number after the start | The first line gives start, finish, best (highest) and worst (lowest) position | `bb54ee1` |
+| OpenF1 tools | Cited URLs were invented | Qwen cited `openf1.com/race/2024/italian/...` pages: the API URL was only in the sources, never in the text the model reads | Every output ends with `Source: <API URL>` | `bb54ee1` |
+| OpenF1 descriptions | The wrong tool was picked | Llama answered "fastest lap" with `session_result` (it gives a time: the race time) and "lowest running position" with `session_result` | Descriptions and prompt sentences open with the question the tool answers ("Who finished where… It has no lap times", "The fastest lap of a session", "best and worst (lowest) position") | `bb54ee1` |
+| `tyre_stints` | The last stint had to be worked out | Llama answered "medium" for the final stint (hard, laps 16 to 53) | The last stint of each driver is marked "final stint" | `bb54ee1` |
+| OpenF1 driver filter | A finishing position was passed as a driver | Llama passed driver "2" for "second place", and driver 16 with team "Alpine" | The no-match message says what driver is (car number, surname or code, not a position) and to leave the filters out for every car | `bb54ee1` |
+| `read_document`, `read_web_page` | `team` was ignored when `page` came too | Llama called `read_web_page(team="Aston Martin", page=1)` and got the cover | `team` wins over `page` | `01a1ed5` |
+| `read_event` | The JSON path had to be found first | Llama invented `Data/Extracted/2025/Monaco/front-corner-update.json` in every batch | Takes `season`, `grand_prix`, `team`; `path` optional. Ambiguous or unknown Grand Prix get the list of events | `01a1ed5` |
+| Tool tests | `t-read-event` needed two calls | Follows the change above | `minSteps` 3 | `01a1ed5` |
+| Tool tests | `t-list-events` asked a question `query_updates` answers better | Llama answered "which team declared the most updates at the 2025 Australian GP" with `query_updates`, the right tool for a count, and the test marked it as not calling the tool | New question only `list_events` answers: how many 2025 events the extracted data covers (24; `query_updates` counts 22 Grand Prix with updates) | `003260f` |
+
+## improvement-2 (2026-12-04)
+
+Found by two more Llama 3.2 3B batches on improvement-1. From here on tools take what a person would say (a team name, a season and a Grand Prix) instead of ids to look up first, so step counts and latency are not comparable with improvement-1.
+
+| Area | Problem | How we saw it | Change | Commit |
+| --- | --- | --- | --- | --- |
+| `read_document`, `read_web_page` | The page index showed table header words, quoted as data | Llama 3.2 3B batch after improvement-1: it read page 1 and answered "Primary reason Geometric" from the index line of pages 4 and 7 (layout mode puts the header right after the team name) | Each index line is the page heading only (its first lines, stopping at the table header), e.g. "p.4: SCUDERIA FERRARI" | `8741c74` |
+| `read_document`, `read_web_page` | Reading a team's submission took two calls (index, then the page) | Llama 3.2 3B made one call in all 19 runs: it read the cover and invented the rest | New `team` argument returns all the pages of that team (each page belongs to the last team heading before it; checked on the 710 team entries of the extracted JSON: all found, on the right pages) | `d0eeaeb` |
+| OpenF1 tools | Every tool needed a `session_key` from `find_sessions` first | Llama 3.2 3B wrote `"session_key": find_sessions(…)` instead of chaining the calls (10 of 11 OpenF1 tests) | The 11 session tools take `season`, `grand_prix`, `session_name` (default Race); `session_key` stays optional. Ambiguous names, missing sessions and rescheduled races are handled | `e2ec787` |
+| Tool tests | `minSteps` assumed the two-call chains | Follows the two changes above | `minSteps` 3 for `t-read-document`, `t-read-web-page` and the OpenF1 tests, 5 for `t-web-search` | `ab08194` |
+
+Seen in the same batch, not a tool problem: Llama 3.2 3B made exactly one tool call in all 19 runs and answered from it, even when it was an error or a list of suggested paths. 4 of 19 answers held the verified value (none of the tests that need two calls).
+
+## improvement-1 (2026-12-04)
+
+Found by the first tool test batches (Llama 3.2 3B and Qwen3.5 4B on Ollama, 19 tool tests).
+
+| Area | Problem | How we saw it | Change | Commit |
+| --- | --- | --- | --- | --- |
+| `starting_grid` | Returned no grid for a race | OpenF1 files the grid under the qualifying session; checked on the API while writing `t-starting-grid` | Given a race or sprint, falls back to the Qualifying or Sprint Qualifying of the same meeting | `541fdb3` |
+| Ollama model calls | One call ran for over 12 minutes | Llama 3.2 3B on `t-read-document`: 8,600+ tokens in one turn, 121 tool calls (an invented path, pages 1 to 120) | `num_predict` defaults to 4096 (per model in `models.json`); a cut reply is reported as incomplete | `5b99d81` |
+| `read_document`, `read_web_page` | Models stopped at the cover page | Llama read page 1 only and said Ferrari declared nothing | Every page read ends with a short index of the document's other pages | `202d420` |
+| `read_document`, `read_event` | Invented paths ended the search | Llama asked for `Data/Extracted/2025/Monaco/front-corner-update.json` | A path that does not exist gets the 3 closest existing paths | `202d420` |
+| System prompt (web) | Search found the PDF, the model never opened it | Llama on `t-web-search` answered "not found" with the fia.com PDF in the results | Rule: a search snippet is not the document; open the most relevant result before saying the data is unavailable | `82b34dd` |
+| Final answer | A tool call written as JSON text was shown as the answer | Llama on 10 of 11 OpenF1 tests wrote `{"name": …, "parameters": …}` with another call as `session_key` | Such a reply is reported as "No answer", with the reply quoted | `82b34dd` |
+| `read_document`, `read_web_page` | The wrong table column was quoted | Qwen quoted the start of "Brief description" as the "Geometric differences" (plain extraction runs the cells together) | Pages are extracted in pypdf's layout mode, columns kept apart; plain text when layout mode loses text (69 of 819 pages, mostly covers) | `147c2fe` |
+| Tool tests | `t-read-document` needed `list_documents` too | Review of the Llama batch | The question gives the PDF path | `3143b32` |
+| Tool tests | `t-read-web-page` read the local copy | Qwen called `read_document` instead of `read_web_page` | Web tests run without the PDF tools | `74fd6c0` |
+
+Still open after improvement-1:
+
+- Small models struggle with the two-step OpenF1 chain (`find_sessions`, then the tool with its `session_key`). Letting the OpenF1 tools take a season and Grand Prix instead would remove it.
+- The provisional accuracy check (answer contains the expected value) scored the wrong Ferrari quote as correct: read the answers, or turn on the judge.
+- The extracted JSON of the 2024 Australian GP has no Red Bull entry, while page 2 of the PDF reads "No updates submitted".

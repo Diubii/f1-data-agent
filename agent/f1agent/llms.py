@@ -14,6 +14,11 @@ from .config import ModelConfig, google_api_key, ollama_base_url
 # longer prompts (system prompt and question included). A few PDF pages already exceed that.
 DEFAULT_NUM_CTX = 32768
 
+# Ollama sets no real output cap (with context shift a call can generate for ever): a small model stuck
+# repeating itself kept one call going for over ten minutes. Past this cap the reply ends with
+# done_reason "length", which the agent reports as an incomplete answer.
+DEFAULT_NUM_PREDICT = 4096
+
 
 class ModelUnavailable(RuntimeError):
     """The model cannot run right now (missing key, local server down, model not pulled)."""
@@ -58,6 +63,7 @@ def build_llm(cfg: ModelConfig, temperature: float = 0, show_thinking: bool = Fa
             temperature=temperature,
             base_url=base_url,
             num_ctx=cfg.num_ctx or DEFAULT_NUM_CTX,
+            num_predict=cfg.num_predict or DEFAULT_NUM_PREDICT,
             reasoning=reasoning,
         )
 

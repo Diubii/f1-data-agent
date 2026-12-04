@@ -32,6 +32,7 @@ class ModelConfig:
     model: str
     description: str = ""
     num_ctx: int | None = None  # Ollama only: context window in tokens; None means DEFAULT_NUM_CTX
+    num_predict: int | None = None  # Ollama only: output cap per model call, thinking included; None means DEFAULT_NUM_PREDICT
 
 
 def load_models() -> list[ModelConfig]:
