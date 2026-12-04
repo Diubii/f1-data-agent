@@ -4,7 +4,8 @@ import type { AgentStepKind, ModelInfo } from "../agent";
 import { METRIC_GROUPS, formatMetric, metricById, metricsInGroup, type MetricId } from "../metrics/definitions";
 import type { RunRecord } from "../store/runs";
 import { ChevronRight } from "./icons";
-import { LiveRun, RetryLine, StopButton } from "./LiveRun";
+import { BusyCountdown, LiveRun, RetryLine, StopButton } from "./LiveRun";
+import { liveEvaluation } from "../store/live";
 import { MetricInfo } from "./MetricInfo";
 import { Markdown } from "./Markdown";
 
@@ -240,6 +241,9 @@ function Evaluation(props: {
   const result = () => ev()?.result ?? null;
   const errors = () => Object.entries(result()?.errors ?? {});
   const label = (key: string) => (key === "judge" ? "LLM judge" : metricById(key as MetricId)?.label ?? key);
+  /** The latest retry among the scores still waiting on a busy provider. */
+  const busyRetry = () =>
+    Object.values(liveEvaluation[props.run.id] ?? {}).sort((a, b) => b.at - a.at)[0];
 
   const evaluateButton = (text: string) => (
     <button
@@ -270,11 +274,12 @@ function Evaluation(props: {
           <div class="flex flex-col gap-2" role="status">
             <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <span class="text-sm text-ink-2">
-                {ev()?.judgeModelLabel} is judging the answer… A busy provider is retried every 5 s until you stop.
+                <Show when={busyRetry()} fallback={<>{ev()?.judgeModelLabel} is judging the answer…</>}>
+                  {(retry) => <BusyCountdown retry={retry()} />}
+                </Show>
               </span>
               <StopButton onStop={props.onStop} />
             </div>
-            <div class="h-3 w-2/3 bg-paper-3" />
           </div>
         </Match>
 

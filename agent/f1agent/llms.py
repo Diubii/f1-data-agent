@@ -122,7 +122,7 @@ def _short_reason(exc: BaseException) -> str:
 def _announce_retry(notice: dict[str, Any]) -> None:
     listener = retry_listener.get()
     if listener is not None:
-        listener(notice)
+        listener({"type": "retry", **notice})
     try:
         from langgraph.config import get_stream_writer
 
@@ -152,13 +152,20 @@ async def retry_transient(make: Callable[[], Awaitable[T]]) -> T:
     task is cancelled). Other errors surface at once."""
     for attempt in itertools.count():
         try:
-            return await make()
+            result = await make()
         except Exception as exc:
             if is_quota_exhausted(exc):
                 raise _quota_error(exc) from exc
             if not is_transient(exc):
                 raise
             await _wait_before_retry(exc, attempt)
+            continue
+        if attempt > 0:
+            # The provider answered again: the dashboard stops showing "Provider is busy" for this call.
+            listener = retry_listener.get()
+            if listener is not None:
+                listener({"type": "recovered"})
+        return result
     raise AssertionError("unreachable")
 
 

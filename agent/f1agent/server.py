@@ -144,3 +144,34 @@ async def evaluate(body: EvaluateBody, request: Request) -> dict[str, Any]:
     cfg = _model(body.judgeModelId)
     work = evaluate_answer(cfg, body.question, body.answer, body.contexts, body.reference)
     return await _until_done(work, request, f"Judge {cfg.label}")
+
+
+@app.post("/evaluate/stream")
+async def evaluate_stream(body: EvaluateBody) -> StreamingResponse:
+    """Same evaluation as /evaluate, as NDJSON: `retry` and `recovered` events while a busy provider is
+    retried, then `done` with the EvaluationResponse (or `error`). Stop cancels the generator and the work."""
+    cfg = _model(body.judgeModelId)
+
+    async def events() -> AsyncIterator[str]:
+        queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
+        task = asyncio.ensure_future(
+            evaluate_answer(cfg, body.question, body.answer, body.contexts, body.reference, queue.put_nowait)
+        )
+        try:
+            while not task.done() or not queue.empty():
+                getter = asyncio.ensure_future(queue.get())
+                await asyncio.wait({task, getter}, return_when=asyncio.FIRST_COMPLETED)
+                if getter.done():
+                    yield json.dumps(getter.result(), ensure_ascii=False, default=str) + "\n"
+                else:
+                    getter.cancel()
+            try:
+                yield json.dumps({"type": "done", "response": task.result()}, ensure_ascii=False, default=str) + "\n"
+            except Exception as exc:  # the status is already 200: report the failure as the last event
+                logging.getLogger(__name__).exception("Streamed evaluation failed")
+                message = f"Judge {cfg.label} failed: {type(exc).__name__}: {exc}"
+                yield json.dumps({"type": "error", "message": message}, ensure_ascii=False) + "\n"
+        finally:
+            task.cancel()
+
+    return StreamingResponse(events(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})

@@ -19,7 +19,7 @@ import asyncio
 import json
 import time
 import warnings
-from typing import Any
+from typing import Any, Callable
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from pydantic import BaseModel, Field
@@ -242,9 +242,17 @@ def _reason(exc: BaseException) -> str:
 
 
 async def evaluate_answer(
-    cfg: ModelConfig, question: str, answer: str, contexts: list[str], reference: str | None
+    cfg: ModelConfig,
+    question: str,
+    answer: str,
+    contexts: list[str],
+    reference: str | None,
+    on_event: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
-    """Score one written answer. Returns the dashboard's EvaluationResponse shape."""
+    """Score one written answer. Returns the dashboard's EvaluationResponse shape.
+
+    `on_event` hears, as they happen, the `retry` (a score's model call refused by a busy provider, sent
+    again after a pause) and `recovered` (that call went through) events, each with the score's `metric`."""
     from ragas.metrics.collections import AnswerRelevancy, ContextUtilization, FactualCorrectness, Faithfulness
 
     started = time.perf_counter()
@@ -283,7 +291,13 @@ async def evaluate_answer(
 
     async def labelled(name: str, job):
         # gather runs each job in its own task (its own copy of the context): the listener knows the score.
-        retry_listener.set(lambda notice: retries.append({"metric": name, **notice}))
+        def listen(event: dict[str, Any]) -> None:
+            if event["type"] == "retry":
+                retries.append({"metric": name, **{k: v for k, v in event.items() if k != "type"}})
+            if on_event is not None:
+                on_event({**event, "metric": name})
+
+        retry_listener.set(listen)
         return await job
 
     jobs = {

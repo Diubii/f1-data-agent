@@ -146,7 +146,14 @@ export interface EvaluationRequest {
   reference?: string | null;
   judgeModelId: string;
   signal?: AbortSignal;
+  /** Live events while the judge works: a busy provider retried, and when it answers again. */
+  onEvent?: (event: EvaluationStreamEvent) => void;
 }
+
+/** Events of `POST /evaluate/stream`, each for one score (`metric`: a metric id or "judge"). */
+export type EvaluationStreamEvent =
+  | ({ type: "retry"; metric: string } & RetryNotice)
+  | { type: "recovered"; metric: string };
 
 export interface JudgeCriterion {
   id: string;

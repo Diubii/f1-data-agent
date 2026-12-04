@@ -1,7 +1,7 @@
 import { For, Show, createSignal, onCleanup } from "solid-js";
 import { Collapsible } from "@kobalte/core/collapsible";
 import type { RetryNotice } from "../agent";
-import { live, type LiveTurn } from "../store/live";
+import { live, type LiveRetry, type LiveTurn } from "../store/live";
 import { ChevronRight, Stop } from "./icons";
 import { Markdown } from "./Markdown";
 
@@ -13,10 +13,27 @@ function phase(turns: LiveTurn[]): string {
     const pending = turn.toolCalls.find((c) => c.output === undefined);
     return pending ? `Running ${pending.name}` : "Waiting for the model";
   }
-  if (turn.text) return "Writing";
-  const retry = turn.retries.at(-1);
-  if (retry && !turn.thinking) return `Provider busy, trying again (attempt ${retry.attempt + 1})`;
-  return "Thinking";
+  return turn.text ? "Writing" : "Thinking";
+}
+
+/** The retry the run is waiting on: the model call in progress was refused and has produced nothing since. */
+function pendingRetry(turns: LiveTurn[]): LiveRetry | undefined {
+  const turn = turns.at(-1);
+  if (!turn || turn.done || turn.text || turn.thinking) return undefined;
+  return turn.retries.at(-1);
+}
+
+/** "Provider is busy, retrying in 5", 4, 3, 2, 1, then "retrying…" while the new attempt runs. */
+export function BusyCountdown(props: { retry: LiveRetry }) {
+  const [now, setNow] = createSignal(Date.now());
+  const timer = setInterval(() => setNow(Date.now()), 250);
+  onCleanup(() => clearInterval(timer));
+  const left = () => Math.ceil(props.retry.delaySeconds - (now() - props.retry.at) / 1000);
+  return (
+    <span title={props.retry.reason}>
+      Provider is busy, {left() > 0 ? <>retrying in <span class="tabular-nums">{left()}</span></> : "retrying…"}
+    </span>
+  );
 }
 
 /**
@@ -64,9 +81,16 @@ export function LiveRun(props: { runId: string; startedAt: string; onStop: () =>
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p class="flex items-center gap-2 text-sm text-ink-2" role="status">
           <span class="live-dot size-2 shrink-0 bg-accent" aria-hidden="true" />
-          <span>
-            {phase(turns())}, <span class="tabular-nums">{elapsed()} s</span>
-          </span>
+          <Show
+            when={pendingRetry(turns())}
+            fallback={
+              <span>
+                {phase(turns())}, <span class="tabular-nums">{elapsed()} s</span>
+              </span>
+            }
+          >
+            {(retry) => <BusyCountdown retry={retry()} />}
+          </Show>
         </p>
         <StopButton onStop={props.onStop} />
       </div>
@@ -85,7 +109,6 @@ export function LiveRun(props: { runId: string; startedAt: string; onStop: () =>
           <For each={turns()}>
             {(turn) => (
               <li class="flex min-w-0 flex-col gap-3">
-                <RetryLine retries={turn.retries} />
                 <Show when={turn.thinking}>
                   <Show
                     when={turn.done}

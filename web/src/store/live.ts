@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js";
 import { createStore, produce } from "solid-js/store";
-import type { AgentStreamEvent, RetryNotice, StreamedToolCall } from "../agent";
+import type { AgentStreamEvent, EvaluationStreamEvent, RetryNotice, StreamedToolCall } from "../agent";
 
 /**
  * What a running run has streamed so far. Kept in memory only, never in localStorage: when the run
@@ -11,12 +11,17 @@ export interface LiveToolCall extends StreamedToolCall {
   output?: string;
 }
 
+/** A retry notice and when it arrived (ms), for the "retrying in N" countdown. */
+export interface LiveRetry extends RetryNotice {
+  at: number;
+}
+
 export interface LiveTurn {
   thinking: string;
   text: string;
   toolCalls: LiveToolCall[];
   /** The provider refused this model call and it was sent again, once per notice. */
-  retries: RetryNotice[];
+  retries: LiveRetry[];
   /** The model call is over: its text and tool calls are final. */
   done: boolean;
 }
@@ -53,6 +58,7 @@ export function applyEvent(runId: string, event: AgentStreamEvent) {
           attempt: event.attempt,
           delaySeconds: event.delaySeconds,
           reason: event.reason,
+          at: Date.now(),
         });
       } else if (event.type === "thinking") turn.thinking += event.text;
       else if (event.type === "text") turn.text += event.text;
@@ -70,4 +76,24 @@ export function applyEvent(runId: string, event: AgentStreamEvent) {
 
 export function clearLive(runId: string) {
   setLive(produce((all) => void delete all[runId]));
+}
+
+/** Scores of a running evaluation whose model call a busy provider refused, by metric: the latest retry. */
+const [liveEvaluation, setLiveEvaluation] = createStore<Record<string, Record<string, LiveRetry>>>({});
+
+export { liveEvaluation };
+
+export function applyEvaluationEvent(runId: string, event: EvaluationStreamEvent) {
+  setLiveEvaluation(
+    produce((all) => {
+      const busy = (all[runId] ??= {});
+      if (event.type === "retry") {
+        busy[event.metric] = { attempt: event.attempt, delaySeconds: event.delaySeconds, reason: event.reason, at: Date.now() };
+      } else delete busy[event.metric];
+    }),
+  );
+}
+
+export function clearLiveEvaluation(runId: string) {
+  setLiveEvaluation(produce((all) => void delete all[runId]));
 }
