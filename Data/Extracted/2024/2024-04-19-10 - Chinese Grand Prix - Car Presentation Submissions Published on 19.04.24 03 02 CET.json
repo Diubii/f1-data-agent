@@ -210,7 +210,8 @@
           "reasonDetail": "Flow Conditioning"
         },
         {
-          "item": 12,
+          "item": 5,
+          "itemAsPrinted": 12,
           "component": "Mirror",
           "reason": "Performance - Flow Conditioning",
           "geometricDifferences": "Slimmer Mirror housing",
@@ -218,7 +219,8 @@
           "reasonCategory": "Performance",
           "reasonDetail": "Flow Conditioning"
         }
-      ]
+      ],
+      "manualEntry": "Page 15: the table numbers its items 1, 2, 3, 4, 12. Items renumbered 1..5; the printed number is in itemAsPrinted."
     }
   ]
 }

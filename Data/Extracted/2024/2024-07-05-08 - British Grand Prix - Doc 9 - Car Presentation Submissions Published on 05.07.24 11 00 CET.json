@@ -53,14 +53,42 @@
       "updates": [
         {
           "item": 1,
-          "component": "Front Wing Rear Wing Front Corner Rear Corner",
-          "reason": "Circuit specific - Balance Range Circuit specific - Drag Range Circuit specific - Cooling Range Performance - Local Load",
-          "geometricDifferences": "Trimmed front wing flap Reprofiled flap Smaller front brake duct inlet and exit Upper lip realignment",
-          "description": "Trimmed/ smaller chord flap, reduces front wing load to achieve sensible car balance if low downforce rear wing is chosen to run. Reducing local flap curvature reduces local flap load and offloads the mainplane - results in a lower downforce and lower drag upper wing. Reducing the brake duct inlet and exit size reduces the mass flow feeding and cooling the brake disc and calliper. Better aligning the upper caketin lip to the local onset flow improves flow attachment through a range of conditions resulting in more local load.",
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "Trimmed front wing flap",
+          "description": "Trimmed/ smaller chord flap, reduces front wing load to achieve sensible car balance if low downforce rear wing is chosen to run.",
           "reasonCategory": "Circuit specific",
-          "reasonDetail": "Balance Range Circuit specific - Drag Range Circuit specific - Cooling Range Performance - Local Load"
+          "reasonDetail": "Balance Range"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Reprofiled flap",
+          "description": "Reducing local flap curvature reduces local flap load and offloads the mainplane - results in a lower downforce and lower drag upper wing.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 3,
+          "component": "Front Corner",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Smaller front brake duct inlet and exit",
+          "description": "Reducing the brake duct inlet and exit size reduces the mass flow feeding and cooling the brake disc and calliper.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 4,
+          "component": "Rear Corner",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Upper lip realignment",
+          "description": "Better aligning the upper caketin lip to the local onset flow improves flow attachment through a range of conditions resulting in more local load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
         }
-      ]
+      ],
+      "manualEntry": "Page 4: the numbers' font has wrong vertical metrics, so the script read them one row low and merged the four items into one. Transcribed as printed, items 1..4."
     },
     {
       "team": "ferrari",

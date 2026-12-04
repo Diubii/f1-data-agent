@@ -102,15 +102,26 @@
         },
         {
           "item": 3,
-          "component": "Floor Floor Board",
-          "reason": "Performance - Local Load Performance – flow conditioning",
-          "geometricDifferences": "Subtle revisions to the surfaces including forward floor as well as the junction line with the topbody Subtle profile changes to the louvres and supports between",
-          "description": "A further iteration of optimisation to compliment the new sidepod inlet, extending to the forward floor and then to the sidepod all to generate more local load and extract performance As part of the sidepod revision, a floor board change was also accomplished to offer another iteration of design to improve the downstream conditions for the sidepod and beyond.",
+          "component": "Floor",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Subtle revisions to the surfaces including forward floor as well as the junction line with the topbody",
+          "description": "A further iteration of optimisation to compliment the new sidepod inlet, extending to the forward floor and then to the sidepod all to generate more local load and extract performance",
           "reasonCategory": "Performance",
-          "reasonDetail": "Local Load Performance - flow conditioning"
+          "reasonDetail": "Local Load"
         },
         {
           "item": 4,
+          "itemAsPrinted": null,
+          "component": "Floor Board",
+          "reason": "Performance – flow conditioning",
+          "geometricDifferences": "Subtle profile changes to the louvres and supports between",
+          "description": "As part of the sidepod revision, a floor board change was also accomplished to offer another iteration of design to improve the downstream conditions for the sidepod and beyond.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "flow conditioning"
+        },
+        {
+          "item": 5,
+          "itemAsPrinted": 4,
           "component": "Rear Suspension",
           "reason": "Performance - Local Load",
           "geometricDifferences": "Reprofiled fairings and junctions to the tail/gearbox and into the rear wheel bodywork",
@@ -119,7 +130,8 @@
           "reasonDetail": "Local Load"
         },
         {
-          "item": 5,
+          "item": 6,
+          "itemAsPrinted": 5,
           "component": "Rear Corner",
           "reason": "Performance - Local Load",
           "geometricDifferences": "Revised for the rear suspension fairings and attendant winglets",
@@ -128,7 +140,8 @@
           "reasonDetail": "Local Load"
         },
         {
-          "item": 6,
+          "item": 7,
+          "itemAsPrinted": 6,
           "component": "Rear Wing",
           "reason": "Performance - Local Load",
           "geometricDifferences": "Revised pylon profiles",
@@ -137,7 +150,8 @@
           "reasonDetail": "Local Load"
         },
         {
-          "item": 7,
+          "item": 8,
+          "itemAsPrinted": 7,
           "component": "Exhaust Tailpipe",
           "reason": "Performance - Local Load",
           "geometricDifferences": "Revised overlap between the tailpipe exit profile and the supporting tailpipe bracket",
@@ -145,7 +159,8 @@
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         }
-      ]
+      ],
+      "manualEntry": "Page 6: the Floor Board row between items 3 and 4 has no number, so the script merged it into item 3. Read as its own item: items renumbered 1..8, the printed number is in itemAsPrinted (null for Floor Board)."
     },
     {
       "team": "ferrari",

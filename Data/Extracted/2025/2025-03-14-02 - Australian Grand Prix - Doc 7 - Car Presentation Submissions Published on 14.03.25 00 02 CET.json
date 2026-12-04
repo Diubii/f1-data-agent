@@ -137,7 +137,8 @@
           "reasonDetail": "Local Load"
         },
         {
-          "item": 6,
+          "item": 4,
+          "itemAsPrinted": 6,
           "component": "Floor Body",
           "reason": "Performance - Local Load",
           "geometricDifferences": "Re-profiled surfaces to supplement the changes to the fences and edge wing",
@@ -146,7 +147,8 @@
           "reasonDetail": "Local Load"
         },
         {
-          "item": 7,
+          "item": 5,
+          "itemAsPrinted": 7,
           "component": "Floor Fences",
           "reason": "Performance - Local Load",
           "geometricDifferences": "Repositioned laterally at the leading edges",
@@ -155,7 +157,8 @@
           "reasonDetail": "Local Load"
         },
         {
-          "item": 8,
+          "item": 6,
+          "itemAsPrinted": 8,
           "component": "Floor Edge",
           "reason": "Performance - Local Load",
           "geometricDifferences": "New surfaces with increased camber locally",
@@ -164,7 +167,8 @@
           "reasonDetail": "Local Load"
         },
         {
-          "item": 9,
+          "item": 7,
+          "itemAsPrinted": 9,
           "component": "Coke/Engine Cover",
           "reason": "Reliability",
           "geometricDifferences": "Mild revision to the sidepod shape to clear components.",
@@ -173,7 +177,8 @@
           "reasonDetail": null
         },
         {
-          "item": 10,
+          "item": 8,
+          "itemAsPrinted": 10,
           "component": "Cooling Louvres",
           "reason": "Cooling",
           "geometricDifferences": "Reduced span for the medium levels of cooling",
@@ -182,7 +187,8 @@
           "reasonDetail": null
         },
         {
-          "item": 13,
+          "item": 9,
+          "itemAsPrinted": 13,
           "component": "Rear Suspension",
           "reason": "Performance - Local Load",
           "geometricDifferences": "Revised fairings",
@@ -191,7 +197,8 @@
           "reasonDetail": "Local Load"
         },
         {
-          "item": 15,
+          "item": 10,
+          "itemAsPrinted": 15,
           "component": "Beam Wing",
           "reason": "Performance - Local Load",
           "geometricDifferences": "Revised camber distribution across the span",
@@ -200,7 +207,8 @@
           "reasonDetail": "Local Load"
         },
         {
-          "item": 16,
+          "item": 11,
+          "itemAsPrinted": 16,
           "component": "Rear Wing",
           "reason": "Performance - Local Load",
           "geometricDifferences": "Revised curl geometry for the mainplane",
@@ -209,7 +217,8 @@
           "reasonDetail": "Local Load"
         },
         {
-          "item": 17,
+          "item": 12,
+          "itemAsPrinted": 17,
           "component": "Rear Wing Endplate",
           "reason": "Performance - Local Load",
           "geometricDifferences": "Tip geometry as a result of changes to the mainplane",
@@ -217,7 +226,8 @@
           "reasonCategory": "Performance",
           "reasonDetail": "Local Load"
         }
-      ]
+      ],
+      "manualEntry": "Page 6: the table numbers its items 1, 2, 3, 6, 7, 8, 9, 10, 13, 15, 16, 17. Items renumbered 1..12; the printed number is in itemAsPrinted."
     },
     {
       "team": "mercedes",

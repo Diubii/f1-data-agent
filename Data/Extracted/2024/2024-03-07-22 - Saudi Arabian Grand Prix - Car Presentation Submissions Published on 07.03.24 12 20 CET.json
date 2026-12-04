@@ -239,7 +239,8 @@
           "reasonDetail": "Balance Range"
         },
         {
-          "item": 3,
+          "item": 4,
+          "itemAsPrinted": 3,
           "component": "Rear Wing",
           "reason": "Circuit specific - Drag Range",
           "geometricDifferences": "Reduced camber and incidence rear wing to adjust drag level. Optional.",
@@ -247,7 +248,8 @@
           "reasonCategory": "Circuit specific",
           "reasonDetail": "Drag Range"
         }
-      ]
+      ],
+      "manualEntry": "Page 15: the table numbers two items 3 (1, 2, 3, 3). Items renumbered 1..4; the printed number is in itemAsPrinted."
     },
     {
       "team": "sauber",
