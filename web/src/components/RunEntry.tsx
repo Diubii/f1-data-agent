@@ -4,7 +4,7 @@ import type { AgentStepKind, ModelInfo } from "../agent";
 import { METRIC_GROUPS, formatMetric, metricById, metricsInGroup, type MetricId } from "../metrics/definitions";
 import type { RunRecord } from "../store/runs";
 import { ChevronRight } from "./icons";
-import { LiveRun, RetryLine } from "./LiveRun";
+import { LiveRun, RetryLine, StopButton } from "./LiveRun";
 import { MetricInfo } from "./MetricInfo";
 import { Markdown } from "./Markdown";
 
@@ -23,6 +23,8 @@ interface Props {
   onRetry: (run: RunRecord) => void;
   retryDisabled: boolean;
   onEvaluate: (run: RunRecord) => void;
+  /** Stops the run or evaluation in progress (and the batch it belongs to). */
+  onStop: () => void;
   /** The judge an "Evaluate" click would use now. */
   judge: ModelInfo | null;
 }
@@ -76,7 +78,7 @@ export function RunEntry(props: Props) {
 
         <Switch>
           <Match when={r().status === "running"}>
-            <LiveRun runId={r().id} startedAt={r().startedAt} />
+            <LiveRun runId={r().id} startedAt={r().startedAt} onStop={props.onStop} />
           </Match>
 
           <Match when={r().status === "error"}>
@@ -196,6 +198,7 @@ export function RunEntry(props: Props) {
               judge={props.judge}
               disabled={props.retryDisabled}
               onEvaluate={() => props.onEvaluate(r())}
+              onStop={props.onStop}
             />
 
             <div class="flex flex-col gap-2 border-t border-rule pt-3 text-sm">
@@ -226,7 +229,13 @@ export function RunEntry(props: Props) {
 }
 
 /** Post-hoc evaluation of the answer: status, judge verdict and rubric, why some scores are missing. */
-function Evaluation(props: { run: RunRecord; judge: ModelInfo | null; disabled: boolean; onEvaluate: () => void }) {
+function Evaluation(props: {
+  run: RunRecord;
+  judge: ModelInfo | null;
+  disabled: boolean;
+  onEvaluate: () => void;
+  onStop: () => void;
+}) {
   const ev = () => props.run.evaluation;
   const result = () => ev()?.result ?? null;
   const errors = () => Object.entries(result()?.errors ?? {});
@@ -259,7 +268,12 @@ function Evaluation(props: { run: RunRecord; judge: ModelInfo | null; disabled: 
 
         <Match when={ev()?.status === "running"}>
           <div class="flex flex-col gap-2" role="status">
-            <span class="text-sm text-ink-2">{ev()?.judgeModelLabel} is judging the answer…</span>
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <span class="text-sm text-ink-2">
+                {ev()?.judgeModelLabel} is judging the answer… A busy provider is retried every 5 s until you stop.
+              </span>
+              <StopButton onStop={props.onStop} />
+            </div>
             <div class="h-3 w-2/3 bg-paper-3" />
           </div>
         </Match>

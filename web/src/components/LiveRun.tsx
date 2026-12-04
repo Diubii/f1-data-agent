@@ -2,7 +2,7 @@ import { For, Show, createSignal, onCleanup } from "solid-js";
 import { Collapsible } from "@kobalte/core/collapsible";
 import type { RetryNotice } from "../agent";
 import { live, type LiveTurn } from "../store/live";
-import { ChevronRight } from "./icons";
+import { ChevronRight, Stop } from "./icons";
 import { Markdown } from "./Markdown";
 
 /** What the agent is doing now, in a few words, from the last thing it streamed. */
@@ -15,16 +15,29 @@ function phase(turns: LiveTurn[]): string {
   }
   if (turn.text) return "Writing";
   const retry = turn.retries.at(-1);
-  if (retry && !turn.thinking) return `Provider busy, trying again (attempt ${retry.attempt + 1} of ${retry.attempts})`;
+  if (retry && !turn.thinking) return `Provider busy, trying again (attempt ${retry.attempt + 1})`;
   return "Thinking";
+}
+
+/**
+ * Stops the work in progress: the run (a busy provider is retried with no limit, so this is the way out),
+ * its evaluation, or the batch it belongs to.
+ */
+export function StopButton(props: { onStop: () => void }) {
+  return (
+    <button type="button" class="btn btn-quiet" onClick={() => props.onStop()}>
+      <Stop />
+      Stop
+    </button>
+  );
 }
 
 /** A model call the provider refused, sent again after a pause. Also used under a saved evaluation. */
 export function RetryLine(props: { retry: RetryNotice; subject?: string }) {
   return (
     <p class="border-l-2 border-rule pl-3 text-sm text-ink-2">
-      <span class="font-semibold text-ink">{props.subject ?? "Provider busy"}:</span> attempt {props.retry.attempt} of{" "}
-      {props.retry.attempts} failed ({props.retry.reason}), the same prompt was sent again after{" "}
+      <span class="font-semibold text-ink">{props.subject ?? "Provider busy"}:</span> attempt {props.retry.attempt} failed (
+      {props.retry.reason}), the same prompt was sent again after{" "}
       <span class="tabular-nums">{props.retry.delaySeconds} s</span>.
     </p>
   );
@@ -34,7 +47,7 @@ export function RetryLine(props: { retry: RetryNotice; subject?: string }) {
  * A run while it is still running: the model's thinking, the tools it calls with their output and the
  * reply, as they stream in. Once the run ends the saved record takes its place.
  */
-export function LiveRun(props: { runId: string; startedAt: string }) {
+export function LiveRun(props: { runId: string; startedAt: string; onStop: () => void }) {
   const turns = () => live[props.runId] ?? [];
   const [now, setNow] = createSignal(Date.now());
   const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -43,12 +56,15 @@ export function LiveRun(props: { runId: string; startedAt: string }) {
 
   return (
     <div class="flex flex-col gap-4">
-      <p class="flex items-center gap-2 text-sm text-ink-2" role="status">
-        <span class="live-dot size-2 shrink-0 bg-accent" aria-hidden="true" />
-        <span>
-          {phase(turns())}, <span class="tabular-nums">{elapsed()} s</span>
-        </span>
-      </p>
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p class="flex items-center gap-2 text-sm text-ink-2" role="status">
+          <span class="live-dot size-2 shrink-0 bg-accent" aria-hidden="true" />
+          <span>
+            {phase(turns())}, <span class="tabular-nums">{elapsed()} s</span>
+          </span>
+        </p>
+        <StopButton onStop={props.onStop} />
+      </div>
 
       <Show
         when={turns().length > 0}

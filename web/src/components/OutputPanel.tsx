@@ -11,6 +11,8 @@ interface Props {
   runAllDisabled: boolean;
   onRetry: (run: RunRecord) => void;
   onEvaluate: (run: RunRecord) => void;
+  /** Stops the run or evaluation in progress. */
+  onStop: () => void;
   judge: ModelInfo | null;
   busy: boolean;
   model: ModelInfo | null;
@@ -78,6 +80,7 @@ export function OutputPanel(props: Props) {
                 onRetry={props.onRetry}
                 retryDisabled={props.busy}
                 onEvaluate={props.onEvaluate}
+                onStop={props.onStop}
                 judge={props.judge}
               />
             )}
