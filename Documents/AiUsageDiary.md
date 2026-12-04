@@ -36,6 +36,9 @@ In accordance with academic integrity and reproducibility standards, this docume
    - 02/12/2026
       - Used Claude Code (Claude Opus 5.5) to add post-hoc evaluation: RAGAS 0.4 metrics (faithfulness, answer relevancy, context utilization, factual correctness) and an LLM judge with a 1 to 5 rubric and pass/fail, run by a judge model picked separately, only once the agent has written its answer (`POST /evaluate`). The in-loop Solver/Validator approach was removed by our choice; the agent now reports loop statistics (loop count, tool calls, repeated calls) shown as new metrics.
       - Verification: a real run on Gemini 3.5 Flash Lite ("Ferrari upgrades at Monaco 2024": 4 loops, 3 tool calls) evaluated end to end through the backend; a local judge (qwen3.5:2b on Ollama) ran too but is slow (about 3 minutes) and needs an embedding model pulled for answer relevancy. `bun run lint`, `bun run build` and sloplint pass. The judge's scores are themselves model output: they still need to be checked by hand against verified answers.
+   - 04/12/2026
+      - Used Claude Code (Claude Opus 5.5) to fix issue #18 (missing 2024 Bahrain GP data): the FIA published that document as "Car Display Procedure", a title the scraper excludes. Added a single exception for that exact URL, downloaded it and converted it to JSON (10 teams, 71 updates, no warnings).
+      - Verification: the JSON header (event, dates, document number 4) and the team list were checked against the PDF; the full sync also re-downloaded 2026 PDFs under new race numbers (the FIA dropdown changed order), which were byte-compared with the existing files and deleted. The new 2026 Qatar and Abu Dhabi documents were left out on purpose.
 
    - dasdas
 
