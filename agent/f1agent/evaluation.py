@@ -18,15 +18,20 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+import logging
 import warnings
-from typing import Any
+from typing import Any, Callable
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from pydantic import BaseModel, Field
 
 from .config import ModelConfig, env, google_api_key, ollama_base_url
 from .graph import text_of
-from .llms import DEFAULT_NUM_CTX, ModelUnavailable, build_llm
+from .llms import DEFAULT_NUM_CTX, ModelUnavailable, build_llm, retry_label, retry_listener, retry_transient
+
+# instructor logs every failed provider call at ERROR level ("API call failed on attempt 1", "Max retries
+# exceeded"), each time our retry sends it again; llms._Retries already logs the busy provider once.
+logging.getLogger("instructor").setLevel(logging.CRITICAL)
 
 # Ragas still warns about its legacy LangChain wrappers on import; we use the modern collections.
 warnings.filterwarnings("ignore", category=DeprecationWarning, module=r"ragas\..*")
@@ -227,21 +232,6 @@ def _number(value: Any) -> float | None:
     return None if v != v else v  # NaN: RAGAS could not score (e.g. no statements in the answer)
 
 
-_TRANSIENT = ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "overloaded")
-
-
-async def _retry(make, attempts: int = 3):
-    """Run make() again when the provider is briefly overloaded (503/429); other errors surface at once."""
-    for i in range(attempts):
-        try:
-            return await make()
-        except Exception as exc:
-            text = _reason(exc)
-            if i == attempts - 1 or not any(t in text for t in _TRANSIENT):
-                raise
-            await asyncio.sleep(2 * 2**i)
-
-
 # ---------------------------------------------------------------- entry point
 
 
@@ -257,9 +247,17 @@ def _reason(exc: BaseException) -> str:
 
 
 async def evaluate_answer(
-    cfg: ModelConfig, question: str, answer: str, contexts: list[str], reference: str | None
+    cfg: ModelConfig,
+    question: str,
+    answer: str,
+    contexts: list[str],
+    reference: str | None,
+    on_event: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
-    """Score one written answer. Returns the dashboard's EvaluationResponse shape."""
+    """Score one written answer. Returns the dashboard's EvaluationResponse shape.
+
+    `on_event` hears, as they happen, the `retry` (a score's model call refused by a busy provider, sent
+    again after a pause) and `recovered` (that call went through) events, each with the score's `metric`."""
     from ragas.metrics.collections import AnswerRelevancy, ContextUtilization, FactualCorrectness, Faithfulness
 
     started = time.perf_counter()
@@ -270,11 +268,11 @@ async def evaluate_answer(
     async def faithfulness():
         if not contexts:
             return None, "no tool observations to check the answer against"
-        return (await _retry(lambda: Faithfulness(llm=ragas_llm).ascore(user_input=question, response=answer, retrieved_contexts=contexts))).value, None
+        return (await retry_transient(lambda: Faithfulness(llm=ragas_llm).ascore(user_input=question, response=answer, retrieved_contexts=contexts))).value, None
 
     async def answer_relevancy():
         try:
-            return (await _retry(lambda: AnswerRelevancy(llm=ragas_llm, embeddings=embeddings).ascore(user_input=question, response=answer))).value, None
+            return (await retry_transient(lambda: AnswerRelevancy(llm=ragas_llm, embeddings=embeddings).ascore(user_input=question, response=answer))).value, None
         except Exception as exc:
             if cfg.provider == "ollama" and "not found" in str(exc):
                 model = getattr(embeddings, "model", "the embedding model")
@@ -285,13 +283,28 @@ async def evaluate_answer(
         if not contexts:
             return None, "the agent retrieved no context"
         return (
-            await _retry(lambda: ContextUtilization(llm=ragas_llm).ascore(user_input=question, response=answer, retrieved_contexts=contexts))
+            await retry_transient(lambda: ContextUtilization(llm=ragas_llm).ascore(user_input=question, response=answer, retrieved_contexts=contexts))
         ).value, None
 
     async def factual_correctness():
         if not reference:
             return None, "no verified answer (expected.answer) for this query"
-        return (await _retry(lambda: FactualCorrectness(llm=ragas_llm).ascore(response=answer, reference=reference))).value, None
+        return (await retry_transient(lambda: FactualCorrectness(llm=ragas_llm).ascore(response=answer, reference=reference))).value, None
+
+    # Model calls the provider refused (busy, rate limited) and that were sent again: shown on the row.
+    retries: list[dict[str, Any]] = []
+
+    async def labelled(name: str, job):
+        # gather runs each job in its own task (its own copy of the context): the listener knows the score.
+        def listen(event: dict[str, Any]) -> None:
+            if event["type"] == "retry":
+                retries.append({"metric": name, **{k: v for k, v in event.items() if k != "type"}})
+            if on_event is not None:
+                on_event({**event, "metric": name})
+
+        retry_listener.set(listen)
+        retry_label.set(f"judge {cfg.label}, {name}")
+        return await job
 
     jobs = {
         "faithfulness": faithfulness(),
@@ -300,7 +313,7 @@ async def evaluate_answer(
         "factualCorrectness": factual_correctness(),
         "judge": _judge(judge_llm, question, answer, contexts, reference),
     }
-    results = await asyncio.gather(*jobs.values(), return_exceptions=True)
+    results = await asyncio.gather(*(labelled(name, job) for name, job in jobs.items()), return_exceptions=True)
 
     metrics: dict[str, float | None] = {}
     errors: dict[str, str] = {}
@@ -333,5 +346,6 @@ async def evaluate_answer(
         "metrics": metrics,
         "judge": judge,
         "errors": errors,
+        "retries": retries,
         "latencyMs": round((time.perf_counter() - started) * 1000),
     }

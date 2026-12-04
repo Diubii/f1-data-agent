@@ -6,7 +6,8 @@ import type { AgentClient, AgentRequest, AgentResponse, AgentStep, EvaluationRes
  * it returns placeholder steps and a placeholder answer after a simulated delay,
  * so the UI, persistence and metrics can be exercised end to end.
  *
- * To try the error state, include `[error]` in the query text.
+ * To try the error state, include `[error]` in the query text; to see a busy provider retried, `[busy]`
+ * (two retries, then the answer; Stop works during the waits).
  */
 
 interface MockModel extends Omit<ModelInfo, "location"> {
@@ -121,6 +122,20 @@ export function createMockAgentClient(): AgentClient {
 
       const deliberate = model.id === "mock-deliberate";
       const reasoning = buildSteps(req, deliberate);
+      const busy = req.query.includes("[busy]");
+      const retries = busy ? 2 : 0;
+      for (let attempt = retries; attempt >= 1; attempt--) {
+        const notice = { attempt: retries - attempt + 1, delaySeconds: 5, reason: "503 UNAVAILABLE: simulated by the mock ([busy] in the query)" };
+        req.onEvent?.({ type: "retry", ...notice });
+        await wait(notice.delaySeconds * 1000, req.signal);
+      }
+      if (retries > 0) {
+        reasoning.unshift({
+          kind: "validation",
+          title: `Provider busy: retried ${retries} times`,
+          content: "503 UNAVAILABLE: simulated by the mock ([busy] in the query). The same prompt was sent again every 5 s.",
+        });
+      }
       const answer =
         `Simulated answer from the mock: no model is connected yet, so there is no real figure here. ` +
         `With the real model, the question “${req.query}” would be answered with the query shown in the reasoning.`;
@@ -156,6 +171,7 @@ export function createMockAgentClient(): AgentClient {
           toolCalls: reasoning.filter((s) => s.kind === "query").length,
           redundantToolCalls: 0,
           stepLimitHit: false,
+          retries,
         },
         contexts: [],
         raw: { mock: true, modelId: model.id },

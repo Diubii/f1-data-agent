@@ -4,7 +4,7 @@ import { agentClient, type DataSource, type ModelInfo } from "../agent";
 import { presetById } from "../data/queries";
 import { METRICS, type MetricValues } from "../metrics/definitions";
 import { computeMetrics, evaluationMetrics } from "../metrics/evaluate";
-import { applyEvent, clearLive } from "../store/live";
+import { applyEvaluationEvent, applyEvent, clearLive, clearLiveEvaluation } from "../store/live";
 import { addRun, runs, updateEvaluation, updateRun, type EvaluationRecord, type RunRecord } from "../store/runs";
 
 export interface RunInput {
@@ -161,6 +161,7 @@ export function useRunner() {
         reference: expected == null ? null : String(expected),
         judgeModelId: judge.id,
         signal,
+        onEvent: (event) => applyEvaluationEvent(runId, event),
       });
       updateEvaluation(runId, { ...base, status: "ok", finishedAt: new Date().toISOString(), result }, evaluationMetrics(result));
     } catch (error) {
@@ -171,6 +172,7 @@ export function useRunner() {
         error: errorText(error, "Evaluation aborted."),
       });
     } finally {
+      clearLiveEvaluation(runId);
       setEvaluating((n) => n - 1);
     }
   }

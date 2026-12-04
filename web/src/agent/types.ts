@@ -89,7 +89,17 @@ export interface StreamedToolCall {
  * full text (authoritative, also for providers that do not stream) and the tools it asked for.
  * A turn with no tool calls is the answer.
  */
+/** A model call the remote provider refused (busy, rate limited): the same prompt goes again after a pause. */
+export interface RetryNotice {
+  /** The attempt that failed, from 1. There is no limit: the backend retries until the user presses Stop. */
+  attempt: number;
+  delaySeconds: number;
+  /** The provider's error, e.g. "503 UNAVAILABLE: This model is currently experiencing high demand". */
+  reason: string;
+}
+
 export type AgentStreamEvent =
+  | ({ type: "retry" } & RetryNotice)
   | { type: "thinking"; text: string }
   | { type: "text"; text: string }
   | { type: "turn_end"; text: string; thinking: string; toolCalls: StreamedToolCall[] }
@@ -123,6 +133,8 @@ export interface LoopStats {
   redundantToolCalls: number;
   /** The loop ran out of steps before answering. */
   stepLimitHit: boolean;
+  /** Model calls sent again because the provider was busy (missing on runs saved before retries). */
+  retries?: number;
 }
 
 /** Post-hoc evaluation request: sent only once the answer is written. */
@@ -134,7 +146,14 @@ export interface EvaluationRequest {
   reference?: string | null;
   judgeModelId: string;
   signal?: AbortSignal;
+  /** Live events while the judge works: a busy provider retried, and when it answers again. */
+  onEvent?: (event: EvaluationStreamEvent) => void;
 }
+
+/** Events of `POST /evaluate/stream`, each for one score (`metric`: a metric id or "judge"). */
+export type EvaluationStreamEvent =
+  | ({ type: "retry"; metric: string } & RetryNotice)
+  | { type: "recovered"; metric: string };
 
 export interface JudgeCriterion {
   id: string;
@@ -164,6 +183,8 @@ export interface EvaluationResponse {
   } | null;
   /** Why a score is missing, by metric id (or "judge"). */
   errors: Record<string, string>;
+  /** Judge calls sent again because the provider was busy, with the score they were for (metric id or "judge"). */
+  retries?: (RetryNotice & { metric: string })[];
   /** Time the evaluation took on the backend. */
   latencyMs: number;
 }

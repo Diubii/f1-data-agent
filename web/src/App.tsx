@@ -167,6 +167,7 @@ export default function App() {
             runAllDisabled={runner.busy() || !model()}
             onRetry={retry}
             onEvaluate={evaluateRun}
+            onStop={runner.cancel}
             judge={judge()}
             busy={runner.busy()}
             model={model()}

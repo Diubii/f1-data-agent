@@ -2,8 +2,9 @@
 
 GET  /models    -> ModelInfo[] with location (remote/local) and availability
 POST /run       -> AgentResponse
-POST /run/stream -> NDJSON events (thinking, text, turn_end, tool_result), then done with the AgentResponse
-POST /evaluate  -> EvaluationResponse (RAGAS + LLM judge), called once the answer is written
+POST /run/stream -> NDJSON events (thinking, text, turn_end, tool_result, retry), then done with the AgentResponse
+POST /evaluate  -> NDJSON events (retry, recovered), then done with the EvaluationResponse (RAGAS + LLM judge),
+                   called once the answer is written
 """
 
 from __future__ import annotations
@@ -140,7 +141,31 @@ async def run_stream(body: RunBody) -> StreamingResponse:
 
 
 @app.post("/evaluate")
-async def evaluate(body: EvaluateBody, request: Request) -> dict[str, Any]:
+async def evaluate(body: EvaluateBody) -> StreamingResponse:
+    """Scores one written answer, as NDJSON: `retry` and `recovered` events while a busy provider is retried,
+    then `done` with the EvaluationResponse (or `error`). Stop cancels the generator and the work."""
     cfg = _model(body.judgeModelId)
-    work = evaluate_answer(cfg, body.question, body.answer, body.contexts, body.reference)
-    return await _until_done(work, request, f"Judge {cfg.label}")
+
+    async def events() -> AsyncIterator[str]:
+        queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
+        task = asyncio.ensure_future(
+            evaluate_answer(cfg, body.question, body.answer, body.contexts, body.reference, queue.put_nowait)
+        )
+        try:
+            while not task.done() or not queue.empty():
+                getter = asyncio.ensure_future(queue.get())
+                await asyncio.wait({task, getter}, return_when=asyncio.FIRST_COMPLETED)
+                if getter.done():
+                    yield json.dumps(getter.result(), ensure_ascii=False, default=str) + "\n"
+                else:
+                    getter.cancel()
+            try:
+                yield json.dumps({"type": "done", "response": task.result()}, ensure_ascii=False, default=str) + "\n"
+            except Exception as exc:  # the status is already 200: report the failure as the last event
+                logging.getLogger(__name__).exception("Streamed evaluation failed")
+                message = f"Judge {cfg.label} failed: {type(exc).__name__}: {exc}"
+                yield json.dumps({"type": "error", "message": message}, ensure_ascii=False) + "\n"
+        finally:
+            task.cancel()
+
+    return StreamingResponse(events(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})

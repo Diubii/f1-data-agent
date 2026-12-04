@@ -25,6 +25,7 @@ from langchain_core.messages import (
 from langchain_core.runnables import RunnableConfig
 from langgraph.prebuilt import create_react_agent
 
+from .llms import retry_label
 from .openf1_tools import OPENF1_NAMES
 from .tools import DataSource, get_tools
 
@@ -192,9 +193,29 @@ TRUNCATED_STEP = {
 }
 
 
-def _attempt_steps(messages: list[BaseMessage]) -> list[dict[str, str]]:
+def retry_step(notices: list[dict[str, Any]]) -> list[dict[str, str]]:
+    """One step for a model call the provider refused (busy, rate limited) one or more times: how many
+    times it was sent again and the last error, not one step per attempt."""
+    if not notices:
+        return []
+    last = notices[-1]
+    times = "once" if len(notices) == 1 else f"{len(notices)} times"
+    return [
+        {
+            "kind": "validation",
+            "title": f"Provider busy: retried {times}",
+            "content": f"{last['reason'].rstrip('.')}. The same prompt was sent again every {last['delaySeconds']} s "
+            "(the wait is included in the latency).",
+        }
+    ]
+
+
+def _attempt_steps(messages: list[BaseMessage], retries: list[dict[str, Any]] = ()) -> list[dict[str, str]]:
+    """`retries`: the retry notices of the run, each with `beforeMessage`, the index of the message the
+    retried model call produced, so it is shown where it happened."""
     steps: list[dict[str, str]] = []
-    for msg in messages:
+    for i, msg in enumerate(messages):
+        steps.extend(retry_step([r for r in retries if r["beforeMessage"] == i]))
         if isinstance(msg, AIMessage):
             text = text_of(msg.content)
             thinking = thinking_of(msg).strip()
@@ -222,6 +243,7 @@ def _attempt_steps(messages: list[BaseMessage]) -> list[dict[str, str]]:
                     "content": content if len(content) <= 2000 else content[:2000] + "\n[truncated]",
                 }
             )
+    steps.extend(retry_step([r for r in retries if r["beforeMessage"] >= len(messages)]))
     return steps
 
 
@@ -410,11 +432,13 @@ def _response(
     data_source: DataSource,
     disabled_tools: frozenset[str],
     race_data: bool = False,
+    retries: list[dict[str, Any]] = (),
 ) -> dict[str, Any]:
     """The dashboard's AgentResponse shape, built from the finished conversation."""
     loop = _loop_stats(messages)
+    loop["retries"] = len(retries)
     return {
-        "reasoning": _attempt_steps(messages),
+        "reasoning": _attempt_steps(messages, retries),
         "answer": _final_answer(messages),
         "sources": _sources(messages),
         "toolCalls": _tool_calls(messages),
@@ -449,12 +473,23 @@ async def stream_agent(
     - `turn_end`: one model call finished; its full text and thinking, and the tools it asked for
       (none means this was the answer);
     - `tool_result`: a tool's output (cut at 4,000 characters; the full one is in the final response);
+    - `retry`: the provider refused a model call (busy, rate limited); the same prompt goes again after
+      `delaySeconds` (llms.retry_transient);
     - `done`: the complete AgentResponse, the same `run_agent` returns.
     """
     config: RunnableConfig = {"recursion_limit": RECURSION_LIMIT}
+    retry_label.set(f"agent {getattr(llm, 'model', '')}".strip())  # names this run in the retry log
     agent = build_agent(llm, web_search, data_source, disabled_tools, race_data)
     messages: list[BaseMessage] = [HumanMessage(question)]
-    async for mode, data in agent.astream({"messages": list(messages)}, config, stream_mode=["messages", "updates"]):
+    retries: list[dict[str, Any]] = []
+    stream_mode = ["messages", "updates", "custom"]
+    async for mode, data in agent.astream({"messages": list(messages)}, config, stream_mode=stream_mode):
+        if mode == "custom":
+            if isinstance(data, dict) and data.get("type") == "retry":
+                notice = {k: data[k] for k in ("attempt", "delaySeconds", "reason")}
+                retries.append({**notice, "beforeMessage": len(messages)})
+                yield {"type": "retry", **notice}
+            continue
         if mode == "messages":
             chunk = data[0]
             if isinstance(chunk, AIMessageChunk):
@@ -482,7 +517,7 @@ async def stream_agent(
                     if len(output) > STREAMED_TOOL_OUTPUT:
                         output = output[:STREAMED_TOOL_OUTPUT] + "\n[cut here; the full output is in Tool output]"
                     yield {"type": "tool_result", "id": msg.tool_call_id, "name": msg.name or "tool", "output": output}
-    yield {"type": "done", "response": _response(messages, web_search, data_source, disabled_tools, race_data)}
+    yield {"type": "done", "response": _response(messages, web_search, data_source, disabled_tools, race_data, retries)}
 
 
 async def run_agent(

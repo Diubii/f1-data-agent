@@ -1,4 +1,4 @@
-import type { AgentClient, AgentResponse, AgentStreamEvent, EvaluationResponse, ModelInfo, ToolInfo } from "./types";
+import type { AgentClient, AgentResponse, AgentStreamEvent, EvaluationResponse, EvaluationStreamEvent, ModelInfo, ToolInfo } from "./types";
 
 /**
  * Talks to the Python backend in `agent/` (FastAPI + LangChain/LangGraph).
@@ -30,8 +30,8 @@ export function createHttpAgentClient(baseUrl: string): AgentClient {
     return (await (await send(path, init)).json()) as T;
   }
 
-  /** Reads the NDJSON stream of `POST /run/stream`, forwards each event, resolves with the final response. */
-  async function stream(res: Response, onEvent?: (event: AgentStreamEvent) => void): Promise<AgentResponse> {
+  /** Reads an NDJSON stream (`POST /run/stream`, `/evaluate/stream`), forwards each event, resolves with `done`. */
+  async function stream<TEvent, TDone>(res: Response, onEvent?: (event: TEvent) => void): Promise<TDone> {
     if (!res.body) throw new Error("The agent backend sent no stream.");
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = "";
@@ -42,10 +42,10 @@ export function createHttpAgentClient(baseUrl: string): AgentClient {
       buffer = done ? "" : (lines.pop() ?? "");
       for (const line of lines) {
         if (!line.trim()) continue;
-        const event = JSON.parse(line) as AgentStreamEvent | { type: "done"; response: AgentResponse } | { type: "error"; message: string };
-        if (event.type === "done") return event.response;
+        const event = JSON.parse(line) as { type: string; response?: TDone; message?: string };
+        if (event.type === "done") return event.response as TDone;
         if (event.type === "error") throw new Error(event.message);
-        onEvent?.(event);
+        onEvent?.(event as TEvent);
       }
       if (done) throw new Error("The agent stream ended without an answer.");
     }
@@ -70,15 +70,17 @@ export function createHttpAgentClient(baseUrl: string): AgentClient {
         }),
         signal: req.signal,
       });
-      return stream(res, req.onEvent);
+      return stream<AgentStreamEvent, AgentResponse>(res, req.onEvent);
     },
 
-    evaluate: ({ signal, ...body }) =>
-      request<EvaluationResponse>("/evaluate", {
+    evaluate: async ({ signal, onEvent, ...body }) => {
+      const res = await send("/evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
         signal,
-      }),
+      });
+      return stream<EvaluationStreamEvent, EvaluationResponse>(res, onEvent);
+    },
   };
 }

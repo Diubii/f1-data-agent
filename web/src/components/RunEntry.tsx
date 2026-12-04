@@ -4,7 +4,8 @@ import type { AgentStepKind, ModelInfo } from "../agent";
 import { METRIC_GROUPS, formatMetric, metricById, metricsInGroup, type MetricId } from "../metrics/definitions";
 import type { RunRecord } from "../store/runs";
 import { ChevronRight } from "./icons";
-import { LiveRun } from "./LiveRun";
+import { BusyCountdown, LiveRun, RetryLine, StopButton } from "./LiveRun";
+import { liveEvaluation } from "../store/live";
 import { MetricInfo } from "./MetricInfo";
 import { Markdown } from "./Markdown";
 
@@ -23,6 +24,8 @@ interface Props {
   onRetry: (run: RunRecord) => void;
   retryDisabled: boolean;
   onEvaluate: (run: RunRecord) => void;
+  /** Stops the run or evaluation in progress (and the batch it belongs to). */
+  onStop: () => void;
   /** The judge an "Evaluate" click would use now. */
   judge: ModelInfo | null;
 }
@@ -56,6 +59,13 @@ export function RunEntry(props: Props) {
             <Show when={r().dataSource === "json"}>
               <span>extracted JSON</span>
             </Show>
+            <Show when={r().loop?.retries}>
+              {(n) => (
+                <span>
+                  provider busy, retried {n()} {n() === 1 ? "time" : "times"}
+                </span>
+              )}
+            </Show>
             <Show when={r().disabledTools?.length}>
               <span>tools off: {r().disabledTools?.join(", ")}</span>
             </Show>
@@ -69,7 +79,7 @@ export function RunEntry(props: Props) {
 
         <Switch>
           <Match when={r().status === "running"}>
-            <LiveRun runId={r().id} startedAt={r().startedAt} />
+            <LiveRun runId={r().id} startedAt={r().startedAt} onStop={props.onStop} />
           </Match>
 
           <Match when={r().status === "error"}>
@@ -189,6 +199,7 @@ export function RunEntry(props: Props) {
               judge={props.judge}
               disabled={props.retryDisabled}
               onEvaluate={() => props.onEvaluate(r())}
+              onStop={props.onStop}
             />
 
             <div class="flex flex-col gap-2 border-t border-rule pt-3 text-sm">
@@ -219,11 +230,20 @@ export function RunEntry(props: Props) {
 }
 
 /** Post-hoc evaluation of the answer: status, judge verdict and rubric, why some scores are missing. */
-function Evaluation(props: { run: RunRecord; judge: ModelInfo | null; disabled: boolean; onEvaluate: () => void }) {
+function Evaluation(props: {
+  run: RunRecord;
+  judge: ModelInfo | null;
+  disabled: boolean;
+  onEvaluate: () => void;
+  onStop: () => void;
+}) {
   const ev = () => props.run.evaluation;
   const result = () => ev()?.result ?? null;
   const errors = () => Object.entries(result()?.errors ?? {});
   const label = (key: string) => (key === "judge" ? "LLM judge" : metricById(key as MetricId)?.label ?? key);
+  /** The latest retry among the scores still waiting on a busy provider. */
+  const busyRetry = () =>
+    Object.values(liveEvaluation[props.run.id] ?? {}).sort((a, b) => b.at - a.at)[0];
 
   const evaluateButton = (text: string) => (
     <button
@@ -252,8 +272,14 @@ function Evaluation(props: { run: RunRecord; judge: ModelInfo | null; disabled: 
 
         <Match when={ev()?.status === "running"}>
           <div class="flex flex-col gap-2" role="status">
-            <span class="text-sm text-ink-2">{ev()?.judgeModelLabel} is judging the answer…</span>
-            <div class="h-3 w-2/3 bg-paper-3" />
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <span class="text-sm text-ink-2">
+                <Show when={busyRetry()} fallback={<>{ev()?.judgeModelLabel} is judging the answer…</>}>
+                  {(retry) => <BusyCountdown retry={retry()} />}
+                </Show>
+              </span>
+              <StopButton onStop={props.onStop} />
+            </div>
           </div>
         </Match>
 
@@ -307,6 +333,13 @@ function Evaluation(props: { run: RunRecord; judge: ModelInfo | null; disabled: 
                   </Collapsible.Content>
                 </Collapsible>
               )}
+            </Show>
+
+            <Show when={result()?.retries?.length}>
+              <RetryLine
+                retries={result()?.retries ?? []}
+                detail={[...new Set((result()?.retries ?? []).map((r) => label(r.metric)))].join(", ")}
+              />
             </Show>
 
             <Show when={errors().length > 0}>
