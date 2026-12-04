@@ -19,11 +19,11 @@
     {
       "id": "t-read-document",
       "tool": "read_document",
-      "text": "In the FIA Car Presentation Submissions document of the 2024 Australian Grand Prix, what geometric difference did Ferrari declare for its rear wing update? Quote it.",
+      "text": "Read the FIA document Data/UpdateData/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf and tell me what geometric difference Ferrari declared for its rear wing update. Quote it.",
       "category": "traceability",
       "seasons": [2024],
       "teams": ["Ferrari"],
-      "notes": "Tests read_document (PDF data source). Ferrari’s submission is on page 4.",
+      "notes": "Tests read_document (PDF data source). The path is in the question, so no listing is needed: the page index, then page 4 (Ferrari).",
       "expected": {
         "answer": "Addition of rear wing pylon side winglets",
         "minSteps": 5,
