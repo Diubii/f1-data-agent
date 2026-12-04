@@ -309,6 +309,16 @@ def session_result(session_key: int, driver: str | None = None, team: str | None
     return "\n".join(lines), sources
 
 
+def _qualifying_for(session_key: int) -> int | None:
+    """The qualifying session that set the grid of a race (Qualifying) or sprint (Sprint Qualifying)."""
+    s = _session(session_key)
+    if not s or s.get("session_name") not in ("Race", "Sprint"):
+        return None
+    wanted = "Qualifying" if s["session_name"] == "Race" else "Sprint Qualifying"
+    rows, _ = _get("sessions", meeting_key=s["meeting_key"], session_name=wanted)
+    return rows[0]["session_key"] if rows else None
+
+
 @tool(response_format="content_and_artifact")
 @_guard
 def starting_grid(session_key: int, team: str | None = None) -> ToolOutput:
@@ -321,6 +331,11 @@ def starting_grid(session_key: int, team: str | None = None) -> ToolOutput:
     if error := _check_session(session_key):
         return error, []
     rows, url = _get("starting_grid", session_key=session_key)
+    if not rows:
+        # OpenF1 files the grid under the qualifying session that set it, not under the race or sprint.
+        qualifying = _qualifying_for(session_key)
+        if qualifying is not None:
+            rows, url = _get("starting_grid", session_key=qualifying)
     label = _session_label(session_key)
     sources = [_source(f"starting grid, {label}", url)]
     if not rows:
