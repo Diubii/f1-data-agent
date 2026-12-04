@@ -28,7 +28,6 @@
                 "additionalProperties": false,
                 "properties": {
                   "answer": { "type": ["string", "number", "null"], "description": "Expected value or text." },
-                  "sql": { "type": ["string", "null"], "description": "Verified query that produces the answer." },
                   "minSteps": { "type": ["integer", "null"], "minimum": 1, "description": "Reasonable minimum number of steps, for step efficiency." },
                   "sources": { "type": "array", "items": { "type": "string" }, "description": "FIA documents that contain the answer." }
                 }

@@ -8,7 +8,11 @@
       "category": "count",
       "seasons": [2024],
       "teams": ["Ferrari"],
-      "expected": null
+      "expected": {
+        "answer": 42,
+        "minSteps": 1,
+        "sources": []
+      }
     },
     {
       "id": "q02",
