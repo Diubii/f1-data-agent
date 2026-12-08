@@ -129,7 +129,7 @@ RACE_RULES = {
     "weather": "weather gives the highest, lowest and mean air and track temperature, wind and rain.",
     "race_control": "race_control lists and counts flags, safety cars, penalties and investigations.",
 }
-RACE_OUTRO = "Cite the OpenF1 URL each race figure comes from; drivers are identified by car number, surname or code."
+RACE_OUTRO = "Cite the OpenF1 URL each race figure comes from. Use a car number, driver name or code to filter drivers."
 
 
 def _race_rule(names: set[str]) -> str:

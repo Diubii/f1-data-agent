@@ -177,13 +177,18 @@ def _numbers(session_key: int, driver: str | None, team: str | None) -> set[int]
     """The car numbers a driver/team filter means in this session; None when there is no filter."""
     if not driver and not team:
         return None
+    wanted_driver = _norm(driver)
+    wanted_team = _norm(team)
     found = set()
     for number, d in _drivers(session_key).items():
         if driver:
-            w = _norm(driver)
-            if not (w == str(number) or w in (_norm(d.get("full_name")), _norm(d.get("last_name")), _norm(d.get("name_acronym")))):
+            first, last = _norm(d.get("first_name")), _norm(d.get("last_name"))
+            identifiers = (
+                str(number), _norm(d.get("full_name")), last, _norm(d.get("name_acronym")), first + last, last + first,
+            )
+            if not wanted_driver or wanted_driver not in identifiers:
                 continue
-        if team and _norm(team) not in _norm(d.get("team_name")):
+        if team and wanted_team not in _norm(d.get("team_name")):
             continue
         found.add(number)
     return found
@@ -192,8 +197,8 @@ def _numbers(session_key: int, driver: str | None, team: str | None) -> set[int]
 def _no_match(driver: str | None, team: str | None) -> str:
     what = " and ".join(x for x in (f"driver {driver!r}" if driver else "", f"team {team!r}" if team else "") if x)
     return (
-        f"No car matches {what} in this session's entry list. driver is a car number, surname or three-letter "
-        "code (e.g. 16, Leclerc, LEC), not a finishing position; leave driver and team out to get every car."
+        f"No car matches {what} in this session's entry list. Use the number on the car, a driver name or a three-letter code "
+        "(e.g. 16, Charles Leclerc, LEC). Leave driver and team out to get every car."
     )
 
 
@@ -626,7 +631,7 @@ def pit_stops(
         grand_prix: the Grand Prix, circuit, city or country, e.g. "Italian", "Monza", "Abu Dhabi".
         session_name: Race (default), Qualifying, Sprint, Sprint Qualifying, Practice 1, Practice 2 or Practice 3.
         session_key: instead of season, grand_prix and session_name, the session's numeric key if you have it.
-        driver: optional driver: car number, surname or three-letter code.
+        driver: optional driver: car number, full name, surname or three-letter code.
         team: optional team filter.
     """
     session_key, error = _resolve_session(session_key, season, grand_prix, session_name)
