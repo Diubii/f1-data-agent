@@ -20,6 +20,8 @@ Found by the first batches on improvement-2: Qwen3.5 4B 18 of 19, Llama 3.2 3B 1
 | Tool tests | `t-read-event` needed two calls | Follows the change above | `minSteps` 3 | `01a1ed5` |
 | Tool tests | `t-list-events` asked a question `query_updates` answers better | Llama answered "which team declared the most updates at the 2025 Australian GP" with `query_updates`, the right tool for a count, and the test marked it as not calling the tool | New question only `list_events` answers: how many 2025 events the extracted data covers (24; `query_updates` counts 22 Grand Prix with updates) | `003260f` |
 | `sum`, `avg` (new) | Models added and averaged figures by hand | Sums and means over the per Grand Prix breakdowns of `query_updates` | Two math tools, always on: `sum` and `avg` take a list of numbers and return the result with the working; the prompt says never to add or average by hand. Tool tests `t-sum`, `t-avg` | `70da581` |
+| `sum`, `avg` | A wrong `numbers` got LangChain's generic validation error, and the model wrote the call as text | Llama 3.2 3B on `t-avg` passed `numbers="query_updates"` (a tool name) with the filters of `query_updates`, then answered with the call as JSON text | `numbers` also accepts a string or strings ("4, 5, 5"); with no number in it the tool says to pass the figures and that it reads no data. Descriptions say to get the figures from the other tools first | `59cfc66` |
+| `query_updates` | `reason_category="all"` filtered out every row and returned TOTAL 0 | Llama 3.2 3B on `t-sum` answered 0 for McLaren at the 2025 Australian GP (4 updates) | `all`, `any`, `every`, `*` and empty filters mean no filter; an unknown reason category gets the list of valid ones | `59cfc66` |
 
 ## improvement-2 (2026-12-04)
 
