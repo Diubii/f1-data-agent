@@ -4,7 +4,7 @@ import type { RunSettings } from "./runner";
 import { runs, type RunRecord } from "../store/runs";
 
 /**
- * Settings that give the agent the tool a test query exercises: the JSON data source for the JSON tools,
+ * Settings that give the agent the tool a test query exercises: the JSON data source for the JSON and math tools,
  * web search for the web tools, race data for the OpenF1 tools. Every tool is on, except the PDF tools in a
  * web test: the same document is on disk, and a model would read it there instead of on the web.
  * Null when the tool is unknown (mock agent, or a tool the backend no longer has): the run then uses the panel's settings.
@@ -13,7 +13,7 @@ export function settingsForTool(tool: string | undefined, tools: readonly ToolIn
   const info = tools.find((t) => t.name === tool);
   if (!info) return null;
   return {
-    dataSource: info.group === "json" ? "json" : "pdf",
+    dataSource: info.group === "json" || info.group === "math" ? "json" : "pdf",
     webSearch: info.group === "web",
     raceData: info.group === "openf1",
     disabledTools: info.group === "web" ? tools.filter((t) => t.group === "pdf").map((t) => t.name) : [],
