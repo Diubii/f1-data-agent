@@ -19,11 +19,13 @@ from langchain_core.messages import (
     AIMessageChunk,
     BaseMessage,
     HumanMessage,
+    SystemMessage,
     ToolMessage,
     messages_to_dict,
 )
 from langchain_core.runnables import RunnableConfig
 from langgraph.prebuilt import create_react_agent
+from langgraph.prebuilt.chat_agent_executor import AgentState
 
 from .llms import retry_label
 from .openf1_tools import OPENF1_NAMES
@@ -49,6 +51,22 @@ with upgrades), always state the interpretation you chose before the answer and 
 5. Cite the documents (path and page) your figures come from.
 6. Answer in English, concisely, with the figures first.
 7. if the prompt does not explicitly refer to a season refer to the current one: 2026"""
+
+GOAL_REMINDER = """Before choosing the next tool or writing the final answer, check your progress
+against the original user request below.
+
+<original_request>
+{original_query}
+</original_request>
+
+- Check that the evidence covers the requested metric, entities, filters, and
+  timeframe. For upgrade claims, use evidence from the FIA Car Presentation
+  Submissions and cite the document and page.
+- Use an available tool if you still need evidence. If the requested metric or
+  data is unavailable, state what is missing. If the season is outside
+  2024–2026, say it is out of scope.
+- For an ambiguous request, state the interpretation you use. When you have
+  enough evidence, answer the original question and cite your sources."""
 
 NO_WEB_MISSING_RULE = "If the documents are missing or do not contain the answer, say so plainly."
 
@@ -418,11 +436,20 @@ def build_agent(
     data_source: DataSource = "pdf",
     disabled: frozenset[str] = frozenset(),
     race_data: bool = False,
+    *,
+    original_query: str,
 ):
+    system = SystemMessage(content=system_prompt(web_search, data_source, disabled, race_data))
+    reminder = HumanMessage(content=GOAL_REMINDER.format(original_query=original_query))
+
+    def model_prompt(state: AgentState) -> list[BaseMessage]:
+        # LangGraph calls this after the tool batch. Only the model sees the reminder.
+        return [system, *state["messages"], reminder]
+
     return create_react_agent(
         llm,
         get_tools(web_search, data_source, disabled, race_data),
-        prompt=system_prompt(web_search, data_source, disabled, race_data),
+        prompt=model_prompt,
     )
 
 
@@ -477,10 +504,11 @@ async def stream_agent(
       `delaySeconds` (llms.retry_transient);
     - `done`: the complete AgentResponse, the same `run_agent` returns.
     """
+    original_query = question
     config: RunnableConfig = {"recursion_limit": RECURSION_LIMIT}
     retry_label.set(f"agent {getattr(llm, 'model', '')}".strip())  # names this run in the retry log
-    agent = build_agent(llm, web_search, data_source, disabled_tools, race_data)
-    messages: list[BaseMessage] = [HumanMessage(question)]
+    agent = build_agent(llm, web_search, data_source, disabled_tools, race_data, original_query=original_query)
+    messages: list[BaseMessage] = [HumanMessage(original_query)]
     retries: list[dict[str, Any]] = []
     stream_mode = ["messages", "updates", "custom"]
     async for mode, data in agent.astream({"messages": list(messages)}, config, stream_mode=stream_mode):
