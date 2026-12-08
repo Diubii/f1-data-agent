@@ -6,6 +6,8 @@ Improvements are grouped under the git tag that marks them (`improvement-N`, an 
 
 ## Unreleased
 
+## improvement-3 (2026-12-08)
+
 Found by the first batches on improvement-2: Qwen3.5 4B 18 of 19, Llama 3.2 3B 10 of 19 (4 on improvement-1).
 
 | Area | Problem | How we saw it | Change | Commit |
