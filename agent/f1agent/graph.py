@@ -9,7 +9,8 @@ from __future__ import annotations
 import re
 
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
+from contextlib import aclosing
 from pathlib import PurePosixPath
 from typing import Any
 
@@ -493,7 +494,7 @@ async def stream_agent(
     data_source: DataSource = "pdf",
     disabled_tools: frozenset[str] = frozenset(),
     race_data: bool = False,
-) -> AsyncIterator[dict[str, Any]]:
+) -> AsyncGenerator[dict[str, Any], None]:
     """Run one question and yield what happens, as it happens (the events of POST /run/stream):
 
     - `thinking` / `text`: a piece of the model's thinking or reply, token by token;
@@ -511,40 +512,41 @@ async def stream_agent(
     messages: list[BaseMessage] = [HumanMessage(original_query)]
     retries: list[dict[str, Any]] = []
     stream_mode = ["messages", "updates", "custom"]
-    async for mode, data in agent.astream({"messages": list(messages)}, config, stream_mode=stream_mode):
-        if mode == "custom":
-            if isinstance(data, dict) and data.get("type") == "retry":
-                notice = {k: data[k] for k in ("attempt", "delaySeconds", "reason")}
-                retries.append({**notice, "beforeMessage": len(messages)})
-                yield {"type": "retry", **notice}
-            continue
-        if mode == "messages":
-            chunk = data[0]
-            if isinstance(chunk, AIMessageChunk):
-                thinking, text = _deltas(chunk)
-                if thinking:
-                    yield {"type": "thinking", "text": thinking}
-                if text:
-                    yield {"type": "text", "text": text}
-            continue
-        for update in data.values():
-            for msg in (update or {}).get("messages", []):
-                messages.append(msg)
-                if isinstance(msg, AIMessage):
-                    yield {
-                        "type": "turn_end",
-                        "text": text_of(msg.content) if _is_llm_call(msg) else "",
-                        "thinking": thinking_of(msg).strip(),
-                        "toolCalls": [
-                            {"id": c.get("id") or "", "name": c["name"], "args": c.get("args", {})}
-                            for c in msg.tool_calls
-                        ],
-                    }
-                elif isinstance(msg, ToolMessage):
-                    output = text_of(msg.content)
-                    if len(output) > STREAMED_TOOL_OUTPUT:
-                        output = output[:STREAMED_TOOL_OUTPUT] + "\n[cut here; the full output is in Tool output]"
-                    yield {"type": "tool_result", "id": msg.tool_call_id, "name": msg.name or "tool", "output": output}
+    async with aclosing(agent.astream({"messages": list(messages)}, config, stream_mode=stream_mode)) as stream:
+        async for mode, data in stream:
+            if mode == "custom":
+                if isinstance(data, dict) and data.get("type") == "retry":
+                    notice = {k: data[k] for k in ("attempt", "delaySeconds", "reason")}
+                    retries.append({**notice, "beforeMessage": len(messages)})
+                    yield {"type": "retry", **notice}
+                continue
+            if mode == "messages":
+                chunk = data[0]
+                if isinstance(chunk, AIMessageChunk):
+                    thinking, text = _deltas(chunk)
+                    if thinking:
+                        yield {"type": "thinking", "text": thinking}
+                    if text:
+                        yield {"type": "text", "text": text}
+                continue
+            for update in data.values():
+                for msg in (update or {}).get("messages", []):
+                    messages.append(msg)
+                    if isinstance(msg, AIMessage):
+                        yield {
+                            "type": "turn_end",
+                            "text": text_of(msg.content) if _is_llm_call(msg) else "",
+                            "thinking": thinking_of(msg).strip(),
+                            "toolCalls": [
+                                {"id": c.get("id") or "", "name": c["name"], "args": c.get("args", {})}
+                                for c in msg.tool_calls
+                            ],
+                        }
+                    elif isinstance(msg, ToolMessage):
+                        output = text_of(msg.content)
+                        if len(output) > STREAMED_TOOL_OUTPUT:
+                            output = output[:STREAMED_TOOL_OUTPUT] + "\n[cut here; the full output is in Tool output]"
+                        yield {"type": "tool_result", "id": msg.tool_call_id, "name": msg.name or "tool", "output": output}
     yield {"type": "done", "response": _response(messages, web_search, data_source, disabled_tools, race_data, retries)}
 
 

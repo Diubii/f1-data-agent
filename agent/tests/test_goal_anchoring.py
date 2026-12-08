@@ -1,10 +1,16 @@
+import asyncio
+import json
 import unittest
+from unittest.mock import patch
 
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from pydantic import Field
 
+from f1agent.config import ModelConfig
 from f1agent.graph import stream_agent, system_prompt
+from f1agent.llms import retry_transient
+from f1agent.server import RunBody, run_stream
 
 
 class RecordingModel(FakeMessagesListChatModel):
@@ -63,3 +69,37 @@ class GoalAnchoringTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([m["type"] for m in history], ["human", "ai", "tool", "tool", "ai", "tool", "ai"])
         self.assertEqual(history[0]["data"]["content"], query)
         self.assertEqual(response["stepCount"], 6)
+
+    async def test_disconnect_cancels_retry_while_sending_an_event(self):
+        retry_sent = asyncio.Event()
+        retry_cancelled = asyncio.Event()
+
+        async def provider_unavailable():
+            raise RuntimeError("UNAVAILABLE")
+
+        class RetryingModel(RecordingModel):
+            async def _agenerate(self, messages, *args, **kwargs):
+                try:
+                    return await retry_transient(provider_unavailable)
+                except asyncio.CancelledError:
+                    retry_cancelled.set()
+                    raise
+
+        async def send(message):
+            if message["type"] == "http.response.body":
+                self.assertEqual(json.loads(message["body"])["type"], "retry")
+                retry_sent.set()
+                await asyncio.Future()  # The client disconnects before the send completes.
+
+        async def receive():
+            await retry_sent.wait()
+            return {"type": "http.disconnect"}
+
+        config = ModelConfig("test", "Test model", "google", "remote", "test")
+        model = RetryingModel(responses=[])
+        with patch("f1agent.server._prepare", return_value=(config, model, frozenset())):
+            response = await run_stream(RunBody(query="How many upgrades?", modelId="test"))
+
+        scope = {"type": "http", "asgi": {"spec_version": "2.3"}}
+        await asyncio.wait_for(response(scope, receive, send), timeout=2)
+        await asyncio.wait_for(retry_cancelled.wait(), timeout=2)
