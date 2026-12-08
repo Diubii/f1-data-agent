@@ -53,6 +53,7 @@ In accordance with academic integrity and reproducibility standards, this docume
    - 08/12/2026
       - Used Codex to add a manual supervised score (0–10) to dashboard answers. The score is saved with each run and included in exported metrics. The output list can show answers at or below a threshold, at or above a threshold, or awaiting review.
       - Verification: lint and build pass. A store smoke test covered persistence, import/export, clearing, range validation and keeping the score through a judge update.
+      - Used Codex to add 10% trimmed metric means to the JSON export. Verified the calculation with 20 values, the rounding for smaller samples, missing scores, and compatibility with the JSON importer. Lint and build pass.
 
    - dasdas
 

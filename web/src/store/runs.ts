@@ -1,6 +1,7 @@
 import { createRoot, createEffect } from "solid-js";
 import { createStore, produce } from "solid-js/store";
 import type { AgentStep, DataSource, EvaluationResponse, LegacyApproach, LoopStats, SourceRef, ToolCall } from "../agent";
+import { trimmedMetricMeans } from "../metrics/aggregate";
 import { METRICS, type MetricValues } from "../metrics/definitions";
 import { isSupervisedScore } from "../metrics/supervisedScore";
 
@@ -127,6 +128,8 @@ export function lastFinishedRun(): RunRecord | null {
 }
 
 export function buildExport() {
+  const finished = runs.filter((r) => r.status !== "running");
+  const trimFractionPerTail = 0.05;
   return {
     schema: EXPORT_SCHEMA,
     exportedAt: new Date().toISOString(),
@@ -139,7 +142,12 @@ export function buildExport() {
       origin,
       description,
     })),
-    runs: runs.filter((r) => r.status !== "running"),
+    metricSummary: {
+      method: "trimmedMean",
+      trimFractionPerTail,
+      means: trimmedMetricMeans(finished, trimFractionPerTail),
+    },
+    runs: finished,
   };
 }
 
