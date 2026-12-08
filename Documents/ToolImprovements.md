@@ -6,6 +6,15 @@ Improvements are grouped under the git tag that marks them (`improvement-N`, an 
 
 ## Unreleased
 
+## improvement-4 (2026-12-08)
+
+| Area | Problem | How we saw it | Change | Commit |
+| --- | --- | --- | --- | --- |
+| ReAct prompt | The agent can drift from the requested metric, team, Grand Prix, season, or filters after tool calls | Tested a three-race Ferrari question on Gemini Flash Lite and Ollama Qwen3.5 4B, with a three-result batch on both and a simulated Gemini retry | LangGraph's per-call prompt ends with one reminder containing the verbatim query and an evidence check. The reminder stays out of saved messages and JSON exports. | `4796e3c` |
+| Stream cancellation | A provider could keep retrying after the client disconnected | Reproduced on `main` by closing a streaming HTTP connection after a simulated busy response | Cancel the streaming task once and explicitly close the event iterators so LangGraph can stop the provider call. | `926ace2` |
+
+## improvement-3 (2026-12-08)
+
 Found by the first batches on improvement-2: Qwen3.5 4B 18 of 19, Llama 3.2 3B 10 of 19 (4 on improvement-1).
 
 | Area | Problem | How we saw it | Change | Commit |
@@ -19,13 +28,6 @@ Found by the first batches on improvement-2: Qwen3.5 4B 18 of 19, Llama 3.2 3B 1
 | `read_event` | The JSON path had to be found first | Llama invented `Data/Extracted/2025/Monaco/front-corner-update.json` in every batch | Takes `season`, `grand_prix`, `team`; `path` optional. Ambiguous or unknown Grand Prix get the list of events | `01a1ed5` |
 | Tool tests | `t-read-event` needed two calls | Follows the change above | `minSteps` 3 | `01a1ed5` |
 | Tool tests | `t-list-events` asked a question `query_updates` answers better | Llama answered "which team declared the most updates at the 2025 Australian GP" with `query_updates`, the right tool for a count, and the test marked it as not calling the tool | New question only `list_events` answers: how many 2025 events the extracted data covers (24; `query_updates` counts 22 Grand Prix with updates) | `003260f` |
-
-## improvement-3 (2026-12-08)
-
-| Area | Problem | How we saw it | Change | Commit |
-| --- | --- | --- | --- | --- |
-| ReAct prompt | The agent can drift from the requested metric, team, Grand Prix, season, or filters after tool calls | Tested a three-race Ferrari question on Gemini Flash Lite and Ollama Qwen3.5 4B, with a three-result batch on both and a simulated Gemini retry | LangGraph's per-call prompt ends with one reminder containing the verbatim query and an evidence check. The reminder stays out of saved messages and JSON exports. | `4796e3c` |
-| Stream cancellation | A provider could keep retrying after the client disconnected | Reproduced on `main` by closing a streaming HTTP connection after a simulated busy response | Cancel the streaming task once and explicitly close the event iterators so LangGraph can stop the provider call. | `926ace2` |
 
 ## improvement-2 (2026-12-04)
 
