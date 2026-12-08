@@ -34,6 +34,8 @@ interface Props {
   modelsLoading: boolean;
   modelsError: Error | null;
   onRetryModels: () => void;
+  toolsError: Error | null;
+  onRetryTools: () => void;
   model: ModelInfo | null;
   onModelChange: (model: ModelInfo) => void;
   judge: ModelInfo | null;
@@ -42,6 +44,7 @@ interface Props {
   batch: BatchProgress | null;
   onRun: (query: string, queryId: string | null) => void;
   onRunAll: () => void;
+  canRunTest: (query: PresetQuery) => boolean;
   onRunTest: (query: PresetQuery) => void;
   onRunAllTests: () => void;
   onCancel: () => void;
@@ -230,17 +233,24 @@ export function ConfigPanel(props: Props) {
           <span class="text-sm text-muted tabular-nums">{TEST_QUERIES.length} in queries.test.json</span>
         </div>
         <p class="text-sm text-muted">
-          One verified question per tool. Each run switches on what its tool needs (data source, web search, race data)
-          and every tool, whatever the settings above. A test passes when the agent calls the tool and the answer holds the
-          verified value.
+          Each test enables its target tool. The web search test also enables the page reader to open the result.
+          A test passes when the agent calls the target tool and returns the verified value.
         </p>
+        <Show when={props.model && props.model.location !== "simulated" && !props.tools}>
+          <Show when={props.toolsError} fallback={<p role="status" class="text-sm text-muted">Loading the tool list…</p>}>
+            <div class="flex flex-col items-start gap-2" role="alert">
+              <p class="text-sm text-error">Could not load the tool list.</p>
+              <button type="button" class="btn btn-secondary" onClick={() => props.onRetryTools()}>Retry tool list</button>
+            </div>
+          </Show>
+        </Show>
 
         <Show
           when={batchOf("test")}
           fallback={
-            <button type="button" class="btn btn-secondary" disabled={blocked()} onClick={() => props.onRunAllTests()}>
+            <button type="button" class="btn btn-secondary" disabled={blocked() || !TEST_QUERIES.some(props.canRunTest)} onClick={() => props.onRunAllTests()}>
               <Play />
-              Run all tool tests
+              {props.tools && !TEST_QUERIES.every(props.canRunTest) ? "Run available tool tests" : "Run all tool tests"}
             </button>
           }
         >
@@ -258,9 +268,9 @@ export function ConfigPanel(props: Props) {
                 <button
                   type="button"
                   class="group grid w-full cursor-pointer grid-cols-[2.25rem_minmax(0,1fr)] gap-x-2 px-1 py-3 text-left outline-offset-[-2px] transition-colors duration-(--dur-micro) hover:bg-paper-3 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-transparent"
-                  disabled={blocked()}
+                  disabled={blocked() || !props.canRunTest(q)}
                   onClick={() => props.onRunTest(q)}
-                  title={q.notes}
+                  title={props.tools && !props.canRunTest(q) ? "Required tool unavailable" : q.notes}
                 >
                   <span class="font-display text-lg leading-none text-muted tabular-nums">
                     {String(i() + 1).padStart(2, "0")}

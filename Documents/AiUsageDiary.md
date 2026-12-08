@@ -54,6 +54,8 @@ In accordance with academic integrity and reproducibility standards, this docume
       - Used Codex to add a manual supervised score (0–10) to dashboard answers. The score is saved with each run and included in exported metrics. The output list can show answers at or below a threshold, at or above a threshold, or awaiting review.
       - Verification: lint and build pass. A store smoke test covered persistence, import/export, clearing, range validation and keeping the score through a judge update.
       - Used Codex to add both arithmetic and 10% trimmed metric means to the JSON export. Verified both calculations with 20 values, the rounding for smaller samples, missing scores, and compatibility with the JSON importer. Lint and build pass.
+      - Used Codex to isolate the tools in the dashboard's tool tests after Llama chose `read_document` for `t-pit-stops`. Each test enables its target tool. The web search test also enables the page reader because its question needs the PDF it finds. The isolated test exposed a second problem with `Leclerc, Charles`, so the OpenF1 driver filter now accepts the full name in both orders.
+      - Verification covered all 19 test settings against the backend catalogue. The live Llama 3.2 rerun called only `pit_stops` and answered lap 15. The dashboard tests, driver filter test, lint, and build passed.
 
    - dasdas
 
