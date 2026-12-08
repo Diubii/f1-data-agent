@@ -54,6 +54,9 @@ In accordance with academic integrity and reproducibility standards, this docume
       - Used Codex to add a manual supervised score (0–10) to dashboard answers. The score is saved with each run and included in exported metrics. The output list can show answers at or below a threshold, at or above a threshold, or awaiting review.
       - Verification: lint and build pass. A store smoke test covered persistence, import/export, clearing, range validation and keeping the score through a judge update.
       - Used Codex to add both arithmetic and 10% trimmed metric means to the JSON export. Verified both calculations with 20 values, the rounding for smaller samples, missing scores, and compatibility with the JSON importer. Lint and build pass.
+      - Used Codex to anchor each ReAct turn to the original question. LangGraph adds the verbatim request and an evidence checklist to the end of the model prompt after each tool batch.
+      - Verification covered live Gemini 3.5 Flash Lite on the streaming endpoint and live Ollama Qwen3.5 4B on the JSON endpoint. Both received one reminder after a three-result batch and counted Ferrari's 2024 upgrades correctly at Monaco (1), Belgium (2), and Italy (9). The FIA PDFs confirmed all three counts. Both answers cited page 6 for Italy, where the ninth row continues on page 7. A simulated Gemini retry resent the same prompt. A regression test checked the saved history, and a dashboard export check confirmed the reminder was absent from the file.
+      - The disconnect check found that the streaming endpoint could leave a retry running on `main`. Codex updated cancellation so LangGraph closes its event iterators and stops the provider call. Verified disconnects on both run endpoints, including a streaming disconnect during an unfinished event send and a closed HTTP connection.
 
    - dasdas
 
