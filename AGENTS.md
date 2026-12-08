@@ -108,6 +108,7 @@ Before finishing any work in `web/`, run `bun run lint` and `bun run build`: bot
 
 - **Divider** (`ResizableSplit`): drag it with mouse or touch; with the keyboard use the arrows (Shift for big steps), Home and End; double-click resets to 400px. Minimums: 300px left, 420px right. The width is kept in `localStorage` (`f1-agent.split.left`). Below 60rem the panels stack and the divider goes away.
 - **Output panel, chat style**: the metrics strip sits at the top of the output panel and never scrolls; the run record scrolls under it and follows new answers while you are at the bottom; the free query box (`ChatComposer`) is pinned at the bottom. Enter sends, Shift+Enter adds a new line. Each output row repeats its own metrics in small type, so no value is lost during a batch.
+- **Supervised score**: assign or clear a manual score from 0 to 10 on any completed answer. The Output filter shows unscored answers or applies an inclusive score threshold. The score is kept in `metrics.supervisedScore` in browser storage and JSON exports, including when a run is evaluated again.
 - Every region that loads data has its states: **loading** (skeleton), **empty** (what will appear and the button that fills it), **error** (message + Retry), **full**.
 
 ### File map
