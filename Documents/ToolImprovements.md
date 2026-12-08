@@ -6,6 +6,11 @@ Improvements are grouped under the git tag that marks them (`improvement-N`, an 
 
 ## Unreleased
 
+| Area | Problem | How we saw it | Change | Commit |
+| --- | --- | --- | --- | --- |
+| ReAct prompt and tool dispatch | Llama treated the reminder as a new user turn and repeated lookups until the step limit | `f1-agent-runs-2026-12-08-17-20.json` has 18 repeated calls in `t-list-documents` and 16 in `t-read-document`; replaying the tool observations reproduced the effect | Append the reminder to a copy of the last tool result. Skip duplicate tool requests and make one tool-free answer call after a batch of duplicates. Both queries completed with one tool call. | `1554696` |
+| `list_events` | Llama recounted the event list and answered 23 despite the tool reporting 24 | First completed replay of `t-list-events` from the attached export | The prompt tells the model to use the event total at the start of the result. The replay answered 24 in three steps. | `1554696` |
+
 ## improvement-4 (2026-12-08)
 
 | Area | Problem | How we saw it | Change | Commit |
