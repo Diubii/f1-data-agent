@@ -24,19 +24,21 @@ export interface MetricSeries {
 
 const mean = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null);
 
-/** Pool completed runs and trim each metric independently, using only its finite values. */
-export function trimmedMetricMeans(runs: readonly RunRecord[], trimFractionPerTail: number): MetricValues {
+/** Compute both means from the same finite values across successful runs. */
+export function metricMeans(runs: readonly RunRecord[], trimFractionPerTail: number) {
   const completed = runs.filter((run) => run.status === "ok");
-  const means: MetricValues = {};
+  const trimmedMeans: MetricValues = {};
+  const untrimmedMeans: MetricValues = {};
   for (const metric of METRIC_IDS) {
     const values = completed
       .map((run) => run.metrics[metric])
       .filter((value): value is number => typeof value === "number" && Number.isFinite(value))
       .sort((a, b) => a - b);
     const trimCount = Math.floor(values.length * trimFractionPerTail);
-    means[metric] = mean(values.slice(trimCount, values.length - trimCount));
+    untrimmedMeans[metric] = mean(values);
+    trimmedMeans[metric] = mean(values.slice(trimCount, values.length - trimCount));
   }
-  return means;
+  return { trimmedMeans, untrimmedMeans };
 }
 
 export function seriesByMetric(runs: readonly RunRecord[], metric: MetricId): MetricSeries[] {
