@@ -1,4 +1,4 @@
-"""The agent: a ReAct loop (`create_react_agent`, notebook 02) over the FIA documents.
+"""The agent: a ReAct loop over the FIA documents.
 
 There is no validator inside the loop any more: the answer is judged only once it is written,
 by `evaluation.py` (RAGAS + LLM judge), through the separate POST /evaluate call.
@@ -12,7 +12,7 @@ import json
 from collections.abc import AsyncGenerator
 from contextlib import aclosing
 from pathlib import PurePosixPath
-from typing import Any
+from typing import Any, Literal
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import (
@@ -21,12 +21,17 @@ from langchain_core.messages import (
     BaseMessage,
     HumanMessage,
     SystemMessage,
+    ToolCall,
     ToolMessage,
     messages_to_dict,
 )
 from langchain_core.runnables import RunnableConfig
-from langgraph.prebuilt import create_react_agent
-from langgraph.prebuilt.chat_agent_executor import AgentState
+from langchain_core.tools import BaseTool
+from langgraph.graph import END, START, MessagesState, StateGraph
+from langgraph.managed import RemainingSteps
+from langgraph.prebuilt import ToolNode
+from langgraph.types import Command
+from pydantic import ValidationError
 
 from .llms import retry_label
 from .openf1_tools import OPENF1_NAMES
@@ -36,8 +41,9 @@ RECURSION_LIMIT = 40
 # A tool call written as text in the reply: {"name": "session_result", "parameters": {...}}
 TEXT_TOOL_CALL = re.compile(r'\{\s*"name"\s*:\s*"([A-Za-z_]\w*)"\s*,\s*"(?:parameters|arguments)"\s*:')
 
-# What create_react_agent writes when it runs out of steps: not a model call, not an answer.
+# Internal marker for an exhausted graph budget.
 STEP_LIMIT_TEXT = "Sorry, need more steps to process this request."
+DUPLICATE_TOOL_RESULT = "This call was already attempted with the same arguments. Use its earlier result."
 
 SYSTEM_PROMPT = """You are a data agent for Formula 1 teams. You answer questions about the technical \
 upgrades each team brought to each race and data about race results timings and contitions of the track .
@@ -85,7 +91,7 @@ read_web_page (with the team name, to read that team's submission) instead of se
 unavailable before opening the most relevant result."""
 
 PDF_RULES = {
-    "list_documents": "Start with list_documents.",
+    "list_documents": "Use list_documents to count available documents or to find a document path you do not already have.",
     "read_document": "To read a team's submission, call read_document with the path and the team name (e.g. "
     "\"Ferrari\"); without a team or a page it gives the page index.",
 }
@@ -95,7 +101,8 @@ JSON_RULES = {
     "query_updates": "For any count, ranking or comparison call query_updates with filters (season, team, "
     "grand_prix, reason_category, component) and use its TOTAL and breakdowns as they are: do not count rows "
     "yourself.",
-    "list_events": "Use list_events to see which Grand Prix exist.",
+    "list_events": "Use list_events to list or count the Grand Prix covered by the dataset. "
+    "For a count, use the total on the first line of the result.",
     "read_event": "Use read_event (season, Grand Prix, team) when you need the descriptions of the updates.",
 }
 JSON_OUTRO = "Cite the PDF path and page that each row carries."
@@ -286,7 +293,7 @@ def _tool_calls(messages: list[BaseMessage]) -> list[dict[str, Any]]:
 
 
 def _is_llm_call(msg: BaseMessage) -> bool:
-    """A real model call: excludes the placeholder create_react_agent writes when it runs out of steps."""
+    """A real model call, excluding the placeholder for a run that hit its step limit."""
     return isinstance(msg, AIMessage) and not (not msg.tool_calls and text_of(msg.content) == STEP_LIMIT_TEXT)
 
 
@@ -318,7 +325,9 @@ def _final_answer(messages: list[BaseMessage]) -> str:
 
 
 def _sources(messages: list[BaseMessage]) -> list[dict[str, Any]]:
-    observations = {m.tool_call_id: text_of(m.content) for m in messages if isinstance(m, ToolMessage)}
+    observations = {
+        m.tool_call_id: text_of(m.content) for m in messages if isinstance(m, ToolMessage) and not _duplicate_result(m)
+    }
     seen: set[tuple[str, int | None]] = set()
     sources: list[dict[str, Any]] = []
     for msg in messages:
@@ -329,8 +338,8 @@ def _sources(messages: list[BaseMessage]) -> list[dict[str, Any]]:
                 continue
             path = str(call["args"].get("path", ""))
             page = call["args"].get("page")
-            observation = observations.get(call.get("id") or "", "")
-            if page is None or not path or (path, page) in seen or observation.startswith(("Not an FIA", "Document not found")):
+            observation = observations.get(call.get("id") or "")
+            if not observation or page is None or not path or (path, page) in seen or observation.startswith(("Not an FIA", "Document not found")):
                 continue
             seen.add((path, page))
             body = observation.split("\n", 1)[1] if "\n" in observation else observation
@@ -367,7 +376,7 @@ def _sources(messages: list[BaseMessage]) -> list[dict[str, Any]]:
             page = call["args"].get("page")
             observation = observations.get(call.get("id") or "", "")
             index_only = "index of" in observation.split("\n", 1)[0]
-            if not url or index_only or (url, page) in seen or observation.startswith(("Could not open", "Only http")):
+            if not observation or not url or index_only or (url, page) in seen or observation.startswith(("Could not open", "Only http")):
                 continue
             seen.add((url, page))
             opened = True
@@ -404,11 +413,15 @@ def _usage(messages: list[BaseMessage]) -> dict[str, int | None]:
 CONTEXT_CHARS = 6000
 
 
+def _duplicate_result(message: ToolMessage) -> bool:
+    return message.response_metadata.get("duplicate_tool_call") is True
+
+
 def _contexts(messages: list[BaseMessage]) -> list[str]:
     """Full tool observations, in order: the retrieved contexts RAGAS checks the answer against."""
     out = []
     for m in messages:
-        if isinstance(m, ToolMessage):
+        if isinstance(m, ToolMessage) and not _duplicate_result(m):
             text = text_of(m.content)
             if text:
                 out.append(f"[{m.name}] " + (text if len(text) <= CONTEXT_CHARS else text[:CONTEXT_CHARS] + "\n[truncated]"))
@@ -416,19 +429,35 @@ def _contexts(messages: list[BaseMessage]) -> list[str]:
 
 
 def _loop_stats(messages: list[BaseMessage]) -> dict[str, Any]:
-    """How the ReAct loop went: one LLM call per iteration, the tool calls it made, the repeats."""
-    llm_calls = [m for m in messages if _is_llm_call(m)]
-    calls = [(c["name"], json.dumps(c.get("args", {}), sort_keys=True)) for m in llm_calls for c in m.tool_calls]
+    """Count model calls, executed tool requests and suppressed duplicates separately."""
+    results = [m for m in messages if isinstance(m, ToolMessage)]
+    duplicates = sum(_duplicate_result(m) for m in results)
     last = messages[-1] if messages else None
     return {
-        "llmCalls": len(llm_calls),
-        "toolCalls": len(calls),
-        "redundantToolCalls": len(calls) - len(set(calls)),
+        "llmCalls": sum(_is_llm_call(m) for m in messages),
+        "toolCalls": len(results) - duplicates,
+        "redundantToolCalls": duplicates,
         "stepLimitHit": isinstance(last, AIMessage) and not _is_llm_call(last),
     }
 
 
 # ---------------------------------------------------------------- entry point
+
+
+class AgentState(MessagesState):
+    remaining_steps: RemainingSteps
+    answer_only: bool
+
+
+def _tool_key(call: ToolCall, tools: dict[str, BaseTool]) -> tuple[str, str]:
+    """Use the values the tool accepts, including defaults and coerced numbers."""
+    name, args = call["name"], call["args"]
+    if tool := tools.get(name):
+        try:
+            args = tool.get_input_schema().model_validate(args).model_dump(mode="json")
+        except ValidationError:
+            pass  # The first invalid call still gets ToolNode's normal error message.
+    return name, json.dumps(args, sort_keys=True)
 
 
 def build_agent(
@@ -441,17 +470,66 @@ def build_agent(
     original_query: str,
 ):
     system = SystemMessage(content=system_prompt(web_search, data_source, disabled, race_data))
-    reminder = HumanMessage(content=GOAL_REMINDER.format(original_query=original_query))
+    final_system = SystemMessage(content=(
+        system.content + "\nThe last batch repeated earlier calls and tools are now unavailable. "
+        "Give the final answer now using the tool results already available. Say what evidence is missing."
+    ))
+    reminder = GOAL_REMINDER.format(original_query=original_query)
+    tools = get_tools(web_search, data_source, disabled, race_data)
+    tool_node = ToolNode(tools)
+    model_with_tools = llm.bind_tools(tools) if tools else llm
 
-    def model_prompt(state: AgentState) -> list[BaseMessage]:
-        # LangGraph calls this after the tool batch. Only the model sees the reminder.
-        return [system, *state["messages"], reminder]
+    async def call_model(state: AgentState, config: RunnableConfig) -> Command[Literal["tools", "__end__"]]:
+        answer_only = state.get("answer_only", False)
+        history = list(state["messages"])
+        if isinstance(last := history[-1], ToolMessage):
+            # A second user message made Llama restart the request. Keep the tool role
+            # and call ID, and append the reminder only to the copy sent to the model.
+            history[-1] = last.model_copy(update={"content": f"{last.content}\n\n{reminder}"})
+        model = llm if answer_only else model_with_tools
+        response = await model.ainvoke([final_system if answer_only else system, *history], config)
+        if answer_only and (response.tool_calls or response.invalid_tool_calls):
+            response = response.model_copy(update={
+                "content": "No answer: the model kept requesting tools after repeating earlier calls.",
+                "tool_calls": [],
+                "invalid_tool_calls": [],
+            })
+        elif response.tool_calls and state["remaining_steps"] <= 2:
+            # A tool batch needs another graph step for the model to answer afterwards.
+            response = AIMessage(id=response.id, content=STEP_LIMIT_TEXT)
+        return Command(update={"messages": [response]}, goto="tools" if response.tool_calls else END)
 
-    return create_react_agent(
-        llm,
-        get_tools(web_search, data_source, disabled, race_data),
-        prompt=model_prompt,
-    )
+    async def call_tools(state: AgentState, config: RunnableConfig):
+        history = state["messages"]
+        seen = {
+            _tool_key(call, tool_node.tools_by_name)
+            for message in history[:-1] if isinstance(message, AIMessage)
+            for call in message.tool_calls
+        }
+        calls = history[-1].tool_calls
+        pending: list[ToolCall] = []
+        results: dict[str, ToolMessage] = {}
+        for call in calls:
+            key = _tool_key(call, tool_node.tools_by_name)
+            if key in seen:
+                results[call["id"]] = ToolMessage(
+                    content=DUPLICATE_TOOL_RESULT, name=call["name"], tool_call_id=call["id"],
+                    response_metadata={"duplicate_tool_call": True},
+                )
+            else:
+                seen.add(key)
+                pending.append({**call, "type": "tool_call"})
+        if pending:
+            output = await tool_node.ainvoke(pending, config)
+            results.update((message.tool_call_id, message) for message in output["messages"])
+        return {"messages": [results[call["id"]] for call in calls], "answer_only": not pending}
+
+    graph = StateGraph(AgentState)
+    graph.add_node("agent", call_model)
+    graph.add_node("tools", call_tools)
+    graph.add_edge(START, "agent")
+    graph.add_edge("tools", "agent")
+    return graph.compile()
 
 
 def _response(

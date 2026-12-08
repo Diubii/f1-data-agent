@@ -55,7 +55,7 @@ export type DataSource = "pdf" | "json";
 export interface ToolCall {
   name: string;
   args: Record<string, unknown>;
-  /** The tool's text output, as the model saw it (the backend cuts it at 20,000 characters). */
+  /** The tool observation or the notice that a duplicate was skipped, cut at 20,000 characters. */
   output: string;
 }
 
@@ -128,8 +128,9 @@ export interface AgentResponse {
 export interface LoopStats {
   /** Iterations of the ReAct loop: one model call each. */
   llmCalls: number;
+  /** Tool requests sent for execution. */
   toolCalls: number;
-  /** Tool calls that repeat an earlier call with the same arguments. */
+  /** Duplicate tool requests skipped within the run. */
   redundantToolCalls: number;
   /** The loop ran out of steps before answering. */
   stepLimitHit: boolean;

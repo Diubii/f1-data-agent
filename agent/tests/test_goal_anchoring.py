@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.tools import tool
 from pydantic import Field
 
 from f1agent.config import ModelConfig
@@ -15,12 +16,14 @@ from f1agent.server import RunBody, run_stream
 
 class RecordingModel(FakeMessagesListChatModel):
     requests: list[list[BaseMessage]] = Field(default_factory=list)
+    tools_enabled: list[bool] = Field(default_factory=list)
 
     def bind_tools(self, tools, **kwargs):
         return self.bind(tools=tools, **kwargs)
 
     def _generate(self, messages, *args, **kwargs):
         self.requests.append(messages)
+        self.tools_enabled.append(bool(kwargs.get("tools")))
         return super()._generate(messages, *args, **kwargs)
 
 
@@ -49,17 +52,18 @@ class GoalAnchoringTest(unittest.IsolatedAsyncioTestCase):
             with self.subTest(tool_ids=tool_ids):
                 self.assertIsInstance(messages[0], SystemMessage)
                 self.assertEqual(messages[0].content, system_prompt(False, "json", disabled))
-                self.assertEqual([m for m in messages if isinstance(m, HumanMessage)], [messages[1], messages[-1]])
+                self.assertEqual([m for m in messages if isinstance(m, HumanMessage)], [messages[1]])
                 self.assertEqual(messages[1].content, query)
-                self.assertIn(f"\n<original_request>\n{query}\n</original_request>\n", messages[-1].content)
                 if tool_ids:
-                    batch = messages[-len(tool_ids) - 1:-1]
+                    batch = messages[-len(tool_ids):]
                     self.assertTrue(all(isinstance(m, ToolMessage) for m in batch))
                     self.assertEqual({m.tool_call_id for m in batch}, tool_ids)
-                    previous_call = messages[-len(tool_ids) - 2]
+                    previous_call = messages[-len(tool_ids) - 1]
                     self.assertEqual({call["id"] for call in previous_call.tool_calls}, tool_ids)
+                    self.assertIn(f"\n<original_request>\n{query}\n</original_request>\n", batch[-1].content)
+                    self.assertTrue(all("<original_request>" not in str(m.content) for m in messages[:-1]))
                 else:
-                    self.assertEqual(len(messages), 3)
+                    self.assertEqual(len(messages), 2)
 
         tool_results = [e["id"] for e in events if e["type"] == "tool_result"]
         self.assertCountEqual(tool_results[:2], ["Monaco", "Belgian"])
@@ -68,7 +72,61 @@ class GoalAnchoringTest(unittest.IsolatedAsyncioTestCase):
         history = response["raw"]["messages"]
         self.assertEqual([m["type"] for m in history], ["human", "ai", "tool", "tool", "ai", "tool", "ai"])
         self.assertEqual(history[0]["data"]["content"], query)
+        self.assertNotIn("<original_request>", json.dumps(history))
         self.assertEqual(response["stepCount"], 6)
+
+    async def test_duplicate_requests_are_skipped_and_force_one_final_answer(self):
+        executed = []
+
+        @tool
+        def list_documents(season: int, grand_prix: str | None = None) -> str:
+            """List available documents."""
+            executed.append((season, grand_prix))
+            return f"Season {season}: 21 documents"
+
+        model = RecordingModel(responses=[
+            AIMessage(content="", tool_calls=[
+                {"name": "list_documents", "args": {"season": "2026"}, "id": "first"},
+                {"name": "list_documents", "args": {"season": 2026}, "id": "same-batch"},
+            ]),
+            AIMessage(content="", tool_calls=[
+                {"name": "list_documents", "args": {"season": 2026, "grand_prix": None}, "id": "repeated"},
+                {"name": "list_documents", "args": {"season": 2025}, "id": "new"},
+            ]),
+            AIMessage(content="", tool_calls=[
+                {"name": "list_documents", "args": {"season": 2025}, "id": "only-duplicate"},
+            ]),
+            AIMessage(content="2026: 21 documents."),
+        ])
+
+        with patch("f1agent.graph.get_tools", return_value=[list_documents]):
+            events = [event async for event in stream_agent(model, "How many documents are available for 2026?")]
+
+        self.assertCountEqual(executed, [(2026, None), (2025, None)])
+        self.assertEqual(model.tools_enabled, [True, True, True, False])
+        self.assertIn("Give the final answer now", model.requests[-1][0].content)
+        results = [e for e in events if e["type"] == "tool_result"]
+        self.assertEqual([e["id"] for e in results], ["first", "same-batch", "repeated", "new", "only-duplicate"])
+        self.assertTrue(all("already attempted" in results[i]["output"] for i in [1, 2, 4]))
+        response = events[-1]["response"]
+        self.assertEqual(response["answer"], "2026: 21 documents.")
+        self.assertEqual(response["stepCount"], 6)
+        self.assertFalse(response["loop"]["stepLimitHit"])
+        self.assertEqual(response["loop"]["toolCalls"], 2)
+        self.assertEqual(response["loop"]["redundantToolCalls"], 3)
+        self.assertEqual(response["contexts"], [
+            "[list_documents] Season 2026: 21 documents", "[list_documents] Season 2025: 21 documents",
+        ])
+
+    async def test_distinct_requests_still_report_the_step_limit(self):
+        model = RecordingModel(responses=[
+            AIMessage(content="", tool_calls=[lookup(name)]) for name in ("Monaco", "Belgian", "Italian")
+        ])
+        with patch("f1agent.graph.RECURSION_LIMIT", 5):
+            events = [event async for event in stream_agent(model, "Keep looking up races", data_source="json")]
+
+        self.assertEqual(events[-1]["type"], "done")
+        self.assertTrue(events[-1]["response"]["loop"]["stepLimitHit"])
 
     async def test_disconnect_cancels_retry_while_sending_an_event(self):
         retry_sent = asyncio.Event()
