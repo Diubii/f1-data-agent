@@ -1,5 +1,5 @@
 import type { RunRecord } from "../store/runs";
-import type { MetricId } from "./definitions";
+import { METRIC_IDS, type MetricId, type MetricValues } from "./definitions";
 
 /**
  * Pure functions that turn the run history into per-metric series.
@@ -23,6 +23,23 @@ export interface MetricSeries {
 }
 
 const mean = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null);
+
+/** Compute both means from the same finite values across successful runs. */
+export function metricMeans(runs: readonly RunRecord[], trimFractionPerTail: number) {
+  const completed = runs.filter((run) => run.status === "ok");
+  const trimmedMeans: MetricValues = {};
+  const untrimmedMeans: MetricValues = {};
+  for (const metric of METRIC_IDS) {
+    const values = completed
+      .map((run) => run.metrics[metric])
+      .filter((value): value is number => typeof value === "number" && Number.isFinite(value))
+      .sort((a, b) => a - b);
+    const trimCount = Math.floor(values.length * trimFractionPerTail);
+    untrimmedMeans[metric] = mean(values);
+    trimmedMeans[metric] = mean(values.slice(trimCount, values.length - trimCount));
+  }
+  return { trimmedMeans, untrimmedMeans };
+}
 
 export function seriesByMetric(runs: readonly RunRecord[], metric: MetricId): MetricSeries[] {
   const byModel = new Map<string, MetricSeries>();
