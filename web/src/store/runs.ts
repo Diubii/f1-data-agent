@@ -2,6 +2,7 @@ import { createRoot, createEffect } from "solid-js";
 import { createStore, produce } from "solid-js/store";
 import type { AgentStep, DataSource, EvaluationResponse, LegacyApproach, LoopStats, SourceRef, ToolCall } from "../agent";
 import { METRICS, type MetricValues } from "../metrics/definitions";
+import { isSupervisedScore } from "../metrics/supervisedScore";
 
 /** One agent run: the unit that is saved and exported (STEP 0). */
 export interface RunRecord {
@@ -106,6 +107,11 @@ export function updateEvaluation(id: string, evaluation: EvaluationRecord, metri
   }));
 }
 
+export function updateSupervisedScore(id: string, score: number | null) {
+  if (score !== null && !isSupervisedScore(score)) return;
+  store.setRuns((r) => r.id === id && r.status === "ok", "metrics", "supervisedScore", score);
+}
+
 export function clearRuns() {
   store.setRuns([]);
 }
@@ -182,6 +188,9 @@ export function parseExport(text: string): RunRecord[] {
     }
     if (!Array.isArray(r.reasoning) || !Array.isArray(r.sources) || !isObject(r.metrics)) {
       throw new Error(`${where} lacks its reasoning, sources or metrics.`);
+    }
+    if (r.metrics.supervisedScore != null && !isSupervisedScore(r.metrics.supervisedScore)) {
+      throw new Error(`${where} has an invalid supervised score. Use a whole number from 0 to 10 or null.`);
     }
     if (ids.has(r.id as string)) throw new Error(`${where} repeats the id “${r.id as string}”.`);
     ids.add(r.id as string);

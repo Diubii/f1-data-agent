@@ -1,5 +1,6 @@
-import { For, Show, createEffect, on } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, on } from "solid-js";
 import type { ModelInfo } from "../agent";
+import { isSupervisedScore, SUPERVISED_SCORES } from "../metrics/supervisedScore";
 import { liveVersion } from "../store/live";
 import { runs, type RunRecord } from "../store/runs";
 import { ChatComposer } from "./ChatComposer";
@@ -20,6 +21,23 @@ interface Props {
 }
 
 export function OutputPanel(props: Props) {
+  const [scoreFilter, setScoreFilter] = createSignal("all");
+  const visibleRuns = createMemo(() => {
+    const filter = scoreFilter();
+    const threshold = Number(filter.slice(4));
+    return runs.flatMap((run, index) => {
+      if (filter === "all" || run.status === "running" || run.evaluation?.status === "running") {
+        return [{ run, index }];
+      }
+      if (run.status !== "ok") return [];
+      const score = run.metrics.supervisedScore;
+      const matches = isSupervisedScore(score)
+        ? (filter.startsWith("max:") && score <= threshold) || (filter.startsWith("min:") && score >= threshold)
+        : filter === "unscored";
+      return matches ? [{ run, index }] : [];
+    });
+  });
+  const visibleIndexes = createMemo(() => new Map(visibleRuns().map(({ run, index }) => [run.id, index])));
   let scroller!: HTMLDivElement;
   // true while the user stays at the bottom: if they scroll up to read, leave them there.
   let stick = true;
@@ -37,13 +55,38 @@ export function OutputPanel(props: Props) {
   return (
     <section class="flex min-h-0 flex-col bg-paper" aria-labelledby="output-head">
       <MetricsStrip />
-      <div class="flex items-baseline justify-between gap-4 border-b border-rule px-8 py-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-rule px-8 py-4">
         <h2 id="output-head" class="panel-head">
           Output
         </h2>
-        <span class="text-sm text-muted tabular-nums">
-          {runs.length === 1 ? "1 run" : `${runs.length} runs`}, saved in the browser
-        </span>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+          <label class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            Filter by supervised score
+            <select
+              class="field w-auto px-2 py-1 text-sm"
+              onChange={(event) => setScoreFilter(event.currentTarget.value)}
+              value={scoreFilter()}
+            >
+              <option value="all">All runs</option>
+              <option value="unscored">Unscored answers</option>
+              <optgroup label="Find low scores">
+                <For each={SUPERVISED_SCORES}>
+                  {(score) => <option value={`max:${score}`}>At most {score} / 10</option>}
+                </For>
+              </optgroup>
+              <optgroup label="Keep high scores">
+                <For each={SUPERVISED_SCORES}>
+                  {(score) => <option value={`min:${score}`}>At least {score} / 10</option>}
+                </For>
+              </optgroup>
+            </select>
+          </label>
+          <span class="tabular-nums" role="status">
+            {scoreFilter() === "all"
+              ? `${runs.length} ${runs.length === 1 ? "run" : "runs"}, saved in the browser`
+              : `${visibleRuns().length} of ${runs.length} runs shown`}
+          </span>
+        </div>
       </div>
 
       <div
@@ -72,11 +115,14 @@ export function OutputPanel(props: Props) {
             </div>
           }
         >
-          <For each={runs}>
-            {(run, i) => (
+          <For
+            each={visibleRuns().map(({ run }) => run)}
+            fallback={<p class="py-8 text-sm text-muted">No answers match this score filter.</p>}
+          >
+            {(run) => (
               <RunEntry
                 run={run}
-                index={i()}
+                index={visibleIndexes().get(run.id) ?? 0}
                 onRetry={props.onRetry}
                 retryDisabled={props.busy}
                 onEvaluate={props.onEvaluate}

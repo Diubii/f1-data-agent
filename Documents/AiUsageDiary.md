@@ -50,6 +50,10 @@ In accordance with academic integrity and reproducibility standards, this docume
       - First batches on improvement-2: Llama 3.2 3B went from 4 to 10 of 19, Qwen3.5 4B 18 of 19. We asked Claude Code (Claude Opus 5.5) whether the tool descriptions were unclear, since Llama picked the wrong tool on two tests. Its view: clear enough for Qwen, not for Llama, because they said what a tool returns rather than which question it answers, and the model had to compute things (the worst position among 25 rows, the final stint) that the tool can compute. Qwen's P3 instead of P9 was such a computation, and its invented openf1.com URLs came from the API URL never appearing in the text it read. Changes: question-first descriptions, best and worst position and the final stint computed in the tools, the API URL in every output, a clearer driver filter message, team over page, and read_event by season and Grand Prix. Verification: the 19 tools called directly, all returned the verified value.
       - Used Claude Code (Claude Opus 5.5) to add an "Import JSON" button to the dashboard header: it loads a file written by "Export JSON" and replaces the run history, after a dialog that warns the current runs will be deleted and offers to export them first. Verification: the parser was run on a valid export and on broken files (not JSON, no or wrong schema, no runs, a run missing a field, a repeated id), each refused with its own message; `bun run lint` and `bun run build` pass.
 
+   - 08/12/2026
+      - Used Codex to add a manual supervised score (0–10) to dashboard answers. The score is saved with each run and included in exported metrics. The output list can show answers at or below a threshold, at or above a threshold, or awaiting review.
+      - Verification: lint and build pass. A store smoke test covered persistence, import/export, clearing, range validation and keeping the score through a judge update.
+
    - dasdas
 
 

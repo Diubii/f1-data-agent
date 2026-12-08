@@ -2,7 +2,8 @@ import { For, Match, Show, Switch } from "solid-js";
 import { Collapsible } from "@kobalte/core/collapsible";
 import type { AgentStepKind, ModelInfo } from "../agent";
 import { METRIC_GROUPS, formatMetric, metricById, metricsInGroup, type MetricId } from "../metrics/definitions";
-import type { RunRecord } from "../store/runs";
+import { SUPERVISED_SCORES } from "../metrics/supervisedScore";
+import { updateSupervisedScore, type RunRecord } from "../store/runs";
 import { ChevronRight } from "./icons";
 import { BusyCountdown, LiveRun, RetryLine, StopButton } from "./LiveRun";
 import { liveEvaluation } from "../store/live";
@@ -127,6 +128,20 @@ export function RunEntry(props: Props) {
             <section class="flex flex-col gap-2" aria-label="Answer">
               <span class="text-sm text-muted">Answer</span>
               <Markdown text={r().answer ?? ""} class="max-w-[72ch] text-base leading-relaxed text-ink" />
+              <label class="flex w-fit flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+                Supervised score
+                <select
+                  class="field w-auto px-2 py-1 text-sm"
+                  value={r().metrics.supervisedScore ?? ""}
+                  onChange={(event) => {
+                    const value = event.currentTarget.value;
+                    updateSupervisedScore(r().id, value === "" ? null : Number(value));
+                  }}
+                >
+                  <option value="">Unscored</option>
+                  <For each={SUPERVISED_SCORES}>{(score) => <option value={score}>{score} / 10</option>}</For>
+                </select>
+              </label>
             </section>
 
             <Show when={r().sources.length > 0}>

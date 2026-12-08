@@ -2,7 +2,7 @@
  * Registry of evaluation metrics. To add one:
  * 1. add its id to `METRIC_IDS`;
  * 2. add its definition to `METRICS`;
- * 3. compute it in `computeMetrics` or `evaluationMetrics` (src/metrics/evaluate.ts).
+ * 3. write it to the run's metrics when its value is available.
  * The top strip, the output rows and the export pick it up on their own.
  */
 
@@ -13,6 +13,7 @@ export const METRIC_IDS = [
   "steps",
   "stepEfficiency",
   "executionAccuracy",
+  "supervisedScore",
   "loops",
   "toolCalls",
   "redundantToolCalls",
@@ -44,23 +45,34 @@ export interface MetricDefinition {
   group: MetricGroup;
   label: string;
   description: string;
-  unit: "ms" | "tokens" | "count" | "ratio";
+  unit: "ms" | "tokens" | "count" | "ratio" | "points";
   /** Which direction is "better"; the comparison charts will need it. */
   better: "lower" | "higher";
   /**
    * Who produces the value: measured by the UI, reported by the agent, evaluated against the gold answer,
-   * or judged by the judge model after the answer is written (RAGAS, LLM judge).
+   * judged by the judge model after the answer is written (RAGAS, LLM judge), or assigned by a reviewer.
    */
-  origin: "measured" | "reported" | "evaluated" | "judged";
+  origin: "measured" | "reported" | "evaluated" | "judged" | "manual";
   format: (value: number) => string;
 }
 
 const int = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const points = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const pct = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 0 });
 const score = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const sec = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export const METRICS: readonly MetricDefinition[] = [
+  {
+    id: "supervisedScore",
+    group: "run",
+    label: "Supervised score",
+    description: "Manual review of the answer, from 0 to 10. Unscored answers have no value.",
+    unit: "points",
+    better: "higher",
+    origin: "manual",
+    format: (v) => `${points.format(v)}/10`,
+  },
   {
     id: "e2eLatencyMs",
     group: "run",
