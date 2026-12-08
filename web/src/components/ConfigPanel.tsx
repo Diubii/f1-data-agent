@@ -4,7 +4,7 @@ import { RadioGroup } from "@kobalte/core/radio-group";
 import { Switch as Toggle } from "@kobalte/core/switch";
 import { Checkbox } from "@kobalte/core/checkbox";
 import { toolsFor, type DataSource, type ModelInfo, type ToolInfo } from "../agent";
-import { PRESET_QUERIES, TEST_QUERIES, type PresetQuery } from "../data/queries";
+import { PRESET_QUERY_SETS, presetQuerySetById, TEST_QUERIES, type PresetQuery, type PresetQuerySet } from "../data/queries";
 import type { BatchKind, BatchProgress } from "../lib/runner";
 import { toolTestResult, type ToolTestResult } from "../lib/toolTests";
 import {
@@ -12,9 +12,11 @@ import {
   dataSource,
   evaluate,
   disabledTools,
+  querySetId,
   setToolEnabled,
   setDataSource,
   setEvaluate,
+  setQuerySetId,
   setRaceData,
   setToolsEnabled,
   setWebSearch,
@@ -50,6 +52,7 @@ export function ConfigPanel(props: Props) {
   const batchOf = (kind: BatchKind) => (props.batch?.kind === kind ? props.batch : null);
   const activeTools = () => toolsFor(props.tools ?? [], dataSource(), webSearch(), raceData());
   const toolsDisabled = () => props.busy || props.model?.location === "simulated";
+  const activeQuerySet = () => presetQuerySetById(querySetId());
 
   return (
     <aside class="flex min-h-0 flex-col overflow-y-auto bg-paper-2" aria-label="Configuration">
@@ -169,8 +172,17 @@ export function ConfigPanel(props: Props) {
       <section class="flex flex-col gap-4 p-6">
         <div class="flex items-baseline justify-between gap-3">
           <h2 class="panel-head">Preset queries</h2>
-          <span class="text-sm text-muted tabular-nums">{PRESET_QUERIES.length} in queries.json</span>
+          <span class="text-sm text-muted tabular-nums">
+            {activeQuerySet().queries.length} in {activeQuerySet().id}
+          </span>
         </div>
+
+        <QuerySetSelect
+          sets={PRESET_QUERY_SETS}
+          value={activeQuerySet()}
+          onChange={(s) => setQuerySetId(s.id)}
+          disabled={props.busy}
+        />
 
         <Show
           when={batchOf("preset")}
@@ -185,7 +197,7 @@ export function ConfigPanel(props: Props) {
         </Show>
 
         <ol class="flex flex-col border-t border-rule">
-          <For each={PRESET_QUERIES}>
+          <For each={activeQuerySet().queries}>
             {(q, i) => (
               <li class="border-b border-rule">
                 <button
@@ -338,6 +350,55 @@ function ModelSelect(props: {
           )}
         </Show>
       </Select.Description>
+      <Select.Portal>
+        <Select.Content class="z-(--z-dropdown) border border-ink-2 bg-paper-2">
+          <Select.Listbox class="max-h-80 overflow-y-auto py-1" />
+        </Select.Content>
+      </Select.Portal>
+    </Select>
+  );
+}
+
+function QuerySetSelect(props: {
+  sets: readonly PresetQuerySet[];
+  value: PresetQuerySet;
+  onChange: (set: PresetQuerySet) => void;
+  disabled: boolean;
+}) {
+  return (
+    <Select<PresetQuerySet>
+      class="flex flex-col gap-2"
+      options={[...props.sets]}
+      optionValue="id"
+      optionTextValue="label"
+      value={props.value}
+      onChange={(s) => s && props.onChange(s)}
+      disallowEmptySelection
+      disabled={props.disabled}
+      itemComponent={(item) => (
+        <Select.Item
+          item={item.item}
+          class="flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-ink-2 outline-none data-highlighted:bg-paper-3 data-highlighted:text-ink data-disabled:cursor-not-allowed data-disabled:opacity-55"
+        >
+          <div class="flex min-w-0 items-baseline gap-2">
+            <Select.ItemLabel class="truncate font-semibold text-ink">{item.item.rawValue.label}</Select.ItemLabel>
+            <span class="shrink-0 text-sm text-muted tabular-nums">
+              {item.item.rawValue.queries.length} {item.item.rawValue.queries.length === 1 ? "query" : "queries"}
+            </span>
+          </div>
+          <Select.ItemIndicator class="text-accent-text">
+            <Check />
+          </Select.ItemIndicator>
+        </Select.Item>
+      )}
+    >
+      <Select.Label class="label">Prompt set</Select.Label>
+      <Select.Trigger class="field flex h-10 items-center justify-between gap-2 px-3 text-left">
+        <Select.Value<PresetQuerySet> class="min-w-0 truncate">{(s) => s.selectedOption()?.label}</Select.Value>
+        <Select.Icon class="text-muted">
+          <ChevronDown />
+        </Select.Icon>
+      </Select.Trigger>
       <Select.Portal>
         <Select.Content class="z-(--z-dropdown) border border-ink-2 bg-paper-2">
           <Select.Listbox class="max-h-80 overflow-y-auto py-1" />

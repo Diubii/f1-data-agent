@@ -29,15 +29,16 @@ from .llms import retry_label
 from .openf1_tools import OPENF1_NAMES
 from .tools import DataSource, get_tools
 
-RECURSION_LIMIT = 40
+RECURSION_LIMIT = 50
 # A tool call written as text in the reply: {"name": "session_result", "parameters": {...}}
 TEXT_TOOL_CALL = re.compile(r'\{\s*"name"\s*:\s*"([A-Za-z_]\w*)"\s*,\s*"(?:parameters|arguments)"\s*:')
 
 # What create_react_agent writes when it runs out of steps: not a model call, not an answer.
 STEP_LIMIT_TEXT = "Sorry, need more steps to process this request."
 
-SYSTEM_PROMPT = """You are a data agent for Formula 1 teams. You answer questions about the technical \
-upgrades each team brought to each race and data about race results timings and contitions of the track .
+SYSTEM_PROMPT = """You are a data agent for Formula 1 teams, commentators and fans. You answer questions about the technical \
+upgrades each team brought to each race and on data about race results, timings and conditions of the track. 
+You can combine performance data if tools are available with upgrades data to answer more complex analysis queries.
 
 Rules:
 1. Data about technical upgrades exists only for the 2024, 2025 and 2026 seasons. If the question is about any other season and targets upgrades, \
@@ -48,7 +49,15 @@ say it is out of scope and give no figure.
 with upgrades), always state the interpretation you chose before the answer and justify it.
 5. Cite the documents (path and page) your figures come from.
 6. Answer in English, concisely, with the figures first.
-7. if the prompt does not explicitly refer to a season refer to the current one: 2026"""
+7. Keep in mind what season/year is the prompt about, if the prompt does not explicitly refer to any season focus on 2026
+
+Team facts:
+- Before 2026 season team Cadillac and team Audi do not exist
+- In 2026 Audi substitutes Sauber 
+- In 2026 Cadillac joins as a new team
+- In 2024 and 2025 the teams are 10
+- In 2026 the teams are 11.
+"""
 
 NO_WEB_MISSING_RULE = "If the documents are missing or do not contain the answer, say so plainly."
 

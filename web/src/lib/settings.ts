@@ -1,5 +1,6 @@
 import { createSignal } from "solid-js";
 import type { DataSource } from "../agent";
+import { DEFAULT_QUERY_SET_ID, PRESET_QUERY_SETS } from "../data/queries";
 
 /**
  * Model, judge and toggles live in the query string (?model=…&judge=…&web=on&race=on&eval=off),
@@ -32,7 +33,14 @@ const [disabledTools, setDisabledToolsSignal] = createSignal<string[]>(
   (params.get("off") ?? "").split(",").filter(Boolean),
 );
 
-export { modelId, judgeModelId, webSearch, raceData, evaluate, dataSource, disabledTools };
+const requestedQuerySet = params.get("queries");
+const [querySetId, setQuerySetIdSignal] = createSignal<string>(
+  requestedQuerySet && PRESET_QUERY_SETS.some((s) => s.id === requestedQuerySet)
+    ? requestedQuerySet
+    : DEFAULT_QUERY_SET_ID,
+);
+
+export { modelId, judgeModelId, webSearch, raceData, evaluate, dataSource, disabledTools, querySetId };
 
 /** Switches one tool on or off; kept in the query string as `?off=name,name`. */
 export function setToolEnabled(name: string, enabled: boolean) {
@@ -76,6 +84,11 @@ export function setJudgeModelId(id: string) {
 export function setEvaluate(value: boolean) {
   setEvaluateSignal(value);
   writeParam("eval", value ? null : "off");
+}
+
+export function setQuerySetId(id: string) {
+  setQuerySetIdSignal(id);
+  writeParam("queries", id === DEFAULT_QUERY_SET_ID ? null : id);
 }
 
 export const DATA_SOURCE_LABELS: Record<DataSource, string> = {
