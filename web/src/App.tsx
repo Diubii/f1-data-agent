@@ -1,8 +1,8 @@
 import { createEffect } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
 import { agentClient, type ModelInfo } from "./agent";
-import { PRESET_QUERIES, TEST_QUERIES, presetById, type PresetQuery } from "./data/queries";
-import { dataSource, disabledTools, evaluate, judgeModelId, modelId, setJudgeModelId, setModelId, raceData, webSearch } from "./lib/settings";
+import { presetQuerySetById, TEST_QUERIES, type PresetQuery } from "./data/queries";
+import { dataSource, disabledTools, evaluate, judgeModelId, modelId, querySetId, setJudgeModelId, setModelId, raceData, webSearch } from "./lib/settings";
 import { toolsFor } from "./agent";
 import { useRunner } from "./lib/runner";
 import { settingsForTool } from "./lib/toolTests";
@@ -67,11 +67,13 @@ export default function App() {
     if (m) void runner.runOne({ query, queryId, model: m, webSearch: webSearch(), raceData: raceData(), dataSource: dataSource(), disabledTools: activeDisabled(), judge: activeJudge() });
   };
 
+  const activeQuerySet = () => presetQuerySetById(querySetId());
+
   const runAll = () => {
     const m = model();
     if (m) {
       void runner.runBatch(
-        PRESET_QUERIES.map((q) => ({ query: q.text, queryId: q.id })),
+        activeQuerySet().queries.map((q) => ({ query: q.text, queryId: q.id })),
         m,
         webSearch(),
         raceData(),

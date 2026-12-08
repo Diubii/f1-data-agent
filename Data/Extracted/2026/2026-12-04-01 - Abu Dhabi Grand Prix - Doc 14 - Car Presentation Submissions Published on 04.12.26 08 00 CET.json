@@ -1,0 +1,158 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2026-12-04-01 - Abu Dhabi Grand Prix - Doc 14 - Car Presentation Submissions Published on 04.12.26 08 00 CET.pdf",
+    "path": "Data\\UpdateData\\2026\\2026-12-04-01 - Abu Dhabi Grand Prix - Doc 14 - Car Presentation Submissions Published on 04.12.26 08 00 CET.pdf"
+  },
+  "season": 2026,
+  "event": "2026 ABU DHABI GRAND PRIX",
+  "eventDates": "04 - 06 December 2026",
+  "documentNumber": 14,
+  "publishedDate": "2026-12-04",
+  "publishedTime": "10:50",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Mastercard F1 Team",
+      "pages": [
+        2
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        3,
+        4
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Reprofiled endplate, and flap tip winglets removed.",
+          "description": "Reprofiled endplate and removal of the tip winglets allows an inverted flap under SM – this results in an increased drag and downforce delta going from CM to SM.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Oracle Red Bull Racing",
+      "pages": [
+        5,
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing Endplate",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Raised Front Wing Endplate Dive-plane",
+          "description": "Taking the result from Las Vegas, a further iteration of dive-plane position higher up the endplate will be tested trying to improve flow stability of the front wing outboard region as well as surfaces downstream.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        7
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "Williams",
+      "pages": [
+        8
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        9
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "TGR HAAS F1 TEAM",
+      "pages": [
+        11
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "audi",
+      "teamLabel": "Audi",
+      "teamNameAsPrinted": "Audi Revolut F1 Team",
+      "pages": [
+        12,
+        13
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Performance – Flow Conditioning",
+          "geometricDifferences": "Updated front brake duct deflector",
+          "description": "The revised front brake duct lower deflector is an evolution of the geometry introduced last event and goes one more step in the direction of better flow for the rest of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        14
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "cadillac",
+      "teamLabel": "Cadillac",
+      "teamNameAsPrinted": "Cadillac",
+      "pages": [
+        15
+      ],
+      "noUpdates": true,
+      "updates": []
+    }
+  ]
+}
