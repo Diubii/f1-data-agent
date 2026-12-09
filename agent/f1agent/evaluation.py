@@ -65,7 +65,11 @@ class JudgeVerdict(BaseModel):
         description="If the question is ambiguous, the answer states the interpretation it chose. "
         "null if the question is not ambiguous."
     )
-    citation: Criterion = Field(description="The answer cites the documents (path and page) or URLs its figures come from.")
+    citation: Criterion = Field(
+        description="The answer cites the sources given in the tool observations. Accept the FIA collection label "
+        "shown for aggregate counts. Use document paths and pages where supplied for detailed claims, and URLs for "
+        "web or race data."
+    )
     correctness: Criterion = Field(
         description="The answer agrees with the verified answer. null when no verified answer is given."
     )

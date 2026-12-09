@@ -61,6 +61,8 @@ In accordance with academic integrity and reproducibility standards, this docume
       - Verification covered all three questions in the export on live Ollama. Llama returned 21 documents, Ferrari's rear wing pylon side winglets, and 24 events, each in two model calls and one tool call. Scripted checks covered duplicate and mixed batches, the step limit for distinct calls, streaming cancellation, and Gemini's serialization of the reminder. Dashboard lint and build passed.
       - Used Codex to isolate the tools in the dashboard's tool tests after Llama chose `read_document` for `t-pit-stops`. Each test enables its target tool. The web search test also enables the page reader because its question needs the PDF it finds. The isolated test exposed a second problem with `Leclerc, Charles`, so the OpenF1 driver filter now accepts the full name in both orders.
       - Verification covered all 19 test settings against the backend catalogue. The live Llama 3.2 rerun called only `pit_stops` and answered lap 15. The dashboard tests, driver filter test, lint, and build passed.
+      - Used Codex to shorten the output of `query_updates` after the McLaren 2024 count returned 55 raw rows with repeated PDF paths. The tool now reports a total and an optional breakdown. Aggregates use the FIA collection label and keep PDF paths and pages in their structured sources. The judge accepts the collection label for aggregates.
+      - The McLaren result went from 14,619 characters to 93. Llama 3.2 answered 55 upgrades and the run kept 24 PDF references. Five Python tests passed, including the breakdowns and access to individual declarations.
 
    - dasdas
 

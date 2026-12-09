@@ -56,7 +56,7 @@ say it is out of scope and give no figure.
 3. {tools_rule}{race_rule}
 4. If the question is ambiguous (e.g. "most active" could mean number of upgrades or number of Grand Prix \
 with upgrades), always state the interpretation you chose before the answer and justify it.
-5. Cite the documents (path and page) your figures come from.
+5. Cite the sources of your figures. Include a document path and page when the tool result supplies them.
 6. Answer in English, concisely, with the figures first.
 7. Keep in mind what season/year is the prompt about, if the prompt does not explicitly refer to any season focus on 2026
 
@@ -107,14 +107,13 @@ PDF_RULES = {
 
 JSON_INTRO = "The documents are available as structured data extracted from the FIA PDFs."
 JSON_RULES = {
-    "query_updates": "For any count, ranking or comparison call query_updates with filters (season, team, "
-    "grand_prix, reason_category, component) and use its TOTAL and breakdowns as they are: do not count rows "
-    "yourself.",
+    "query_updates": "Use query_updates for counts, rankings and comparisons. Set group_by to the requested "
+    "dimension (grand_prix, team, season, reason, component) when the answer needs a breakdown. Omit it for a "
+    "total. Use the reported counts and cite the source label in the result.",
     "list_events": "Use list_events to list or count the Grand Prix covered by the dataset. "
     "For a count, use the total on the first line of the result.",
     "read_event": "Use read_event (season, Grand Prix, team) when you need the descriptions of the updates.",
 }
-JSON_OUTRO = "Cite the PDF path and page that each row carries."
 
 
 # Race data (OpenF1): what happened on track. Only the rules of the tools the run has are written.
@@ -149,7 +148,7 @@ def _race_rule(names: set[str]) -> str:
 def _tools_rule(data_source: DataSource, names: set[str]) -> str:
     if data_source == "json":
         parts = [JSON_RULES[n] for n in JSON_RULES if n in names]
-        return " ".join([JSON_INTRO, *parts, JSON_OUTRO]) if parts else "No extra tool is available."
+        return " ".join([JSON_INTRO, *parts]) if parts else "No extra tool is available."
     parts = [PDF_RULES[n] for n in PDF_RULES if n in names]
     return " ".join(parts) or "No extra tool is available."
 

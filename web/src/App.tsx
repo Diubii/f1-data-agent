@@ -1,7 +1,7 @@
 import { createEffect } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
 import { agentClient, type ModelInfo } from "./agent";
-import { presetQuerySetById, TEST_QUERIES, type PresetQuery } from "./data/queries";
+import { presetById, presetQuerySetById, TEST_QUERIES, type PresetQuery } from "./data/queries";
 import { dataSource, disabledTools, evaluate, judgeModelId, modelId, querySetId, setJudgeModelId, setModelId, raceData, webSearch } from "./lib/settings";
 import { toolsFor } from "./agent";
 import { useRunner } from "./lib/runner";
@@ -125,7 +125,7 @@ export default function App() {
   const retry = (r: RunRecord) => {
     const m = models.data?.find((x) => x.id === r.modelId) ?? model();
     if (m) {
-      const test = presetById(r.queryId);
+      const test = presetById(r.queryId, querySetId());
       const settings = test?.tool && m.location !== "simulated" ? testSettings(test, m) : {
         webSearch: r.webSearch ?? false,
         raceData: r.raceData ?? false,
