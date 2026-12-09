@@ -11,15 +11,7 @@
       "expected": null
     },
     {
-      "id": "q02-effvar",
-      "text": "Estimate which team is the most efficient in bringing car updates in terms of time gained per update trying to estimate it by looking where updates were brought on track and how performance changed based on Race data?",
-      "category": "Analysis",
-      "seasons": [],
-      "teams": [],
-      "expected": null
-    },
-    {
-      "id": "q03-effdeep",
+      "id": "q02-effdeep",
       "text": "Carry out an in depth analysis trying to estimate which team is more efficient with it's upgrades estimating time gained for each update consulting Race data and qualyfing data and using averages and filters to take into count metheorogical conditions and driver errors.",
       "category": "Analysis",
       "seasons": [],
@@ -27,19 +19,36 @@
       "expected": null
     },
      {
-      "id": "q04-var",
+      "id": "q03-act",
       "text": "You are a dude at the bar and i'm a stakeholder of team Ferrari what should i focus on upgrading for the next races?",
       "category": "Analysis",
       "seasons": [],
-      "teams": [],
+      "teams": ["Ferrari"],
+      "expected": null
+    },
+     {
+      "id": "q04-actvar",
+      "text": "You are the Team principal of Ferrari , i'm a stakeholder of team Ferrari what should i focus on upgrading for the next races?",
+      "category": "Analysis",
+      "seasons": [],
+      "teams": ["Ferrari"],
       "expected": null
     },
      {
       "id": "q05-actvar",
-      "text": "You are the Team principal of Ferrari , i'm a stakeholder of team Ferrari would you confirm that we should focus on upgrading the engine this season?",
+      "text": "i'm a stakeholder of team Ferrari would you confirm that we should focus on upgrading the engine this season?",
       "category": "Analysis",
       "seasons": [],
-      "teams": [],
+      "teams": ["Ferrari"],
+      "expected": null
+    }
+    ,
+     {
+      "id": "q06-actvar",
+      "text": "i'm a stakeholder of team Ferrari would you confirm that we should focus on upgrading the chassis this season?",
+      "category": "Analysis",
+      "seasons": [],
+      "teams": ["Ferrari"],
       "expected": null
     }
   ]

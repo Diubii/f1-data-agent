@@ -9,8 +9,8 @@
       "seasons": [2024],
       "teams": ["Ferrari"],
       "expected": {
-        "answer": 42,
-        "minSteps": 1,
+        "answer": "42",
+        "minSteps": 3,
         "sources": []
       }
     },
@@ -20,7 +20,11 @@
       "category": "ranking",
       "seasons": [2025],
       "teams": [],
-      "expected": null
+      "expected": {
+        "answer": "Red Bull: 51",
+        "minSteps": 3,
+        "sources": []
+      }
     },
     {
       "id": "q03",
@@ -28,7 +32,11 @@
       "category": "comparison",
       "seasons": [2024, 2025],
       "teams": ["McLaren", "Red Bull Racing"],
-      "expected": null
+      "expected": {
+        "answer": "2024 Season: - McLaren: 55 updates - Red Bull: 51 updates 2025 Season: -McLaren: 33 updates -Red Bull: 51 updates",
+        "minSteps": 9,
+        "sources": []
+      }
     },
     {
       "id": "q04",
@@ -36,7 +44,11 @@
       "category": "ranking",
       "seasons": [2024],
       "teams": [],
-      "expected": null
+      "expected": {
+        "answer": "Bahrain Grand Prix: 71",
+        "minSteps": 3,
+        "sources": []
+      }
     },
     {
       "id": "q05",
@@ -44,7 +56,11 @@
       "category": "distribution",
       "seasons": [2025],
       "teams": [],
-      "expected": null
+       "expected": {
+        "answer": "Front Wing",
+        "minSteps": 3,
+        "sources": []
+      }
     },
     {
       "id": "q06",
@@ -52,7 +68,11 @@
       "category": "distribution",
       "seasons": [2026],
       "teams": [],
-      "expected": null
+        "expected": {
+        "answer": "Performance: 401 or 398, Circuit specific: 60 or 59",
+        "minSteps": 4,
+        "sources": []
+      }
     },
     {
       "id": "q07",
@@ -60,7 +80,11 @@
       "category": "trend",
       "seasons": [2025],
       "teams": ["Aston Martin"],
-      "expected": null
+      "expected": {
+        "answer": "First Half of 2025 (Rounds 1–12): 32 upgrades (Average: ~2.67 upgrades per race). Second Half of 2025 (Rounds 13–24): 7 upgrades (Average: ~0.58 upgrades per race).",
+        "minSteps": 4,
+        "sources": []
+      }
     },
     {
       "id": "q08",
@@ -73,7 +97,7 @@
     },
     {
       "id": "q09",
-      "text": "List the 2026 floor upgrades and name the FIA document each one comes from.",
+      "text": "List the 2026 floor upgrades for the first 5 races and name the FIA document each one comes from.",
       "category": "traceability",
       "seasons": [2026],
       "teams": [],
@@ -85,7 +109,11 @@
       "category": "kpi",
       "seasons": [2024],
       "teams": [],
-      "expected": null
+      "expected": {
+        "answer": "Racing Bulls: 2.46 upgrades per GP (59 total upgrades),Aston Martin: 2.38 upgrades per GP (57 total upgrades),McLaren: 2.29 upgrades per GP (55 total upgrades),Haas: 2.17 upgrades per GP (52 total upgrades),Red Bull: 2.13 upgrades per GP (51 total upgrades),Sauber: 2.13 upgrades per GP (51 total upgrades),Mercedes: 1.79 upgrades per GP (43 total upgrades),Ferrari: 1.75 upgrades per GP (42 total upgrades),Williams: 1.67 upgrades per GP (40 total upgrades),Alpine: 1.42 upgrades per GP (34 total upgrades)",
+        "minSteps": 4,
+        "sources": []
+      }
     }
   ]
 }
