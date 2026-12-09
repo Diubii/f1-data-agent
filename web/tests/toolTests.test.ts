@@ -16,7 +16,15 @@ const catalogue = [
   tool("read_web_page", "web"),
   tool("pit_stops", "openf1"),
   tool("tyre_stints", "openf1"),
+  tool("sum", "math"),
+  tool("avg", "math"),
 ];
+
+function expectedTools(name: string): string[] {
+  if (name === "web_search") return ["web_search", "read_web_page"];
+  if (name === "sum" || name === "avg") return ["query_updates", "read_event", name];
+  return [name];
+}
 
 test("each tool test keeps its tool and any required helper", () => {
   for (const { name } of catalogue) {
@@ -25,7 +33,7 @@ test("each tool test keeps its tool and any required helper", () => {
     const active = toolsFor(catalogue, settings.dataSource, settings.webSearch, settings.raceData)
       .filter((entry) => !settings.disabledTools.includes(entry.name))
       .map((entry) => entry.name);
-    expect(active).toEqual(name === "web_search" ? ["web_search", "read_web_page"] : [name]);
+    expect(active).toEqual(expectedTools(name));
   }
 });
 

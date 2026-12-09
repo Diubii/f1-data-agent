@@ -24,6 +24,7 @@ Found by the first batches on improvement-2: Qwen3.5 4B 18 of 19, Llama 3.2 3B 1
 | `sum`, `avg` (new) | Models added and averaged figures by hand | Sums and means over the per Grand Prix breakdowns of `query_updates` | Two math tools, always on: `sum` and `avg` take a list of numbers and return the result with the working; the prompt says never to add or average by hand. Tool tests `t-sum`, `t-avg` | `70da581` |
 | `sum`, `avg` | A wrong `numbers` got LangChain's generic validation error, and the model wrote the call as text | Llama 3.2 3B on `t-avg` passed `numbers="query_updates"` (a tool name) with the filters of `query_updates`, then answered with the call as JSON text | `numbers` also accepts a string or strings ("4, 5, 5"); with no number in it the tool says to pass the figures and that it reads no data. Descriptions say to get the figures from the other tools first | `59cfc66` |
 | `query_updates` | `reason_category="all"` filtered out every row and returned TOTAL 0 | Llama 3.2 3B on `t-sum` answered 0 for McLaren at the 2025 Australian GP (4 updates) | `all`, `any`, `every`, `*` and empty filters mean no filter; an unknown reason category gets the list of valid ones | `59cfc66` |
+| Tool tests | Isolating the tool under test left `sum` and `avg` with no figures | Merging main into the math tools branch: the isolated settings ran math tests on the PDF source with only the math tool on | `t-sum` and `t-avg` run on the JSON data source with its tools on beside the math tool | `a7b5913` |
 
 ## improvement-6 (2026-12-08)
 
