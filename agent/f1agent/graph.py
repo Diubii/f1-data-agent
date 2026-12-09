@@ -129,6 +129,8 @@ RACE_RULES = {
     "points and retirements (on a qualifying session, the Q1/Q2/Q3 times); it has no lap times.",
     "starting_grid": "starting_grid tells who started where, pole position included.",
     "championship_standings": "championship_standings gives the drivers' or teams' standings after a race.",
+    "supertimes": "supertimes compares the teams' one-lap pace over a whole race weekend: each team's best lap as a "
+    "percentage of the weekend's fastest lap (100% = fastest).",
     "lap_times": "lap_times gives the fastest lap of a session, each driver's fastest lap and lap-by-lap pace.",
     "position_changes": "position_changes gives one driver's start, finish, best and worst (lowest) running position.",
     "overtakes": "overtakes counts the passes a driver made and suffered.",
@@ -140,6 +142,8 @@ RACE_RULES = {
 MATH_RULES = {
     "sum": "Never add numbers by hand: pass them all to sum.",
     "avg": "Never compute an average by hand: pass the figures to avg.",
+    "mul": "Never multiply by hand: pass the figures to mul.",
+    "div": "Never divide by hand (ratios, shares, percentages): pass the two figures to div.",
 }
 RACE_OUTRO = "Cite the OpenF1 URL each race figure comes from. Use a car number, driver name or code to filter drivers."
 

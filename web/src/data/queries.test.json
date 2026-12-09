@@ -193,6 +193,20 @@
       }
     },
     {
+      "id": "t-supertimes",
+      "tool": "supertimes",
+      "text": "What was Williams’s supertime at the 2024 Italian Grand Prix weekend?",
+      "category": "kpi",
+      "seasons": [2024],
+      "teams": ["Williams"],
+      "notes": "Tests supertimes (race data on). Every session of the weekend: fastest lap Lando Norris 1:19.327 (Qualifying); Williams best Alexander Albon 1:20.299 (Qualifying), 80.299 / 79.327 x 100 = 101.225%.",
+      "expected": {
+        "answer": "101.2",
+        "minSteps": 3,
+        "sources": ["https://api.openf1.org/v1/laps?session_key=9586"]
+      }
+    },
+    {
       "id": "t-position-changes",
       "tool": "position_changes",
       "text": "What was Lando Norris’s lowest running position during the 2024 Italian Grand Prix race?",
@@ -300,6 +314,34 @@
       "notes": "Tests avg (JSON data source). query_updates for McLaren in 2025: 33 updates over 12 Grand Prix (4, 1, 1, 2, 4, 5, 3, 3, 2, 1, 5, 2), mean 2.75.",
       "expected": {
         "answer": "2.75",
+        "minSteps": 5,
+        "sources": []
+      }
+    },
+    {
+      "id": "t-mul",
+      "tool": "mul",
+      "text": "What percentage of the updates declared in 2026 gave performance as the reason?",
+      "category": "kpi",
+      "seasons": [2026],
+      "teams": [],
+      "notes": "Tests mul (JSON data source, div on beside it). query_updates for 2026 grouped by reason: Performance 397 of 487 updates; 397 / 487 = 0.8152, x 100 = 81.52%.",
+      "expected": {
+        "answer": "81.5",
+        "minSteps": 5,
+        "sources": []
+      }
+    },
+    {
+      "id": "t-div",
+      "tool": "div",
+      "text": "In 2026, how many times as many updates did Red Bull declare as Williams?",
+      "category": "comparison",
+      "seasons": [2026],
+      "teams": ["Red Bull", "Williams"],
+      "notes": "Tests div (JSON data source). query_updates for 2026 grouped by team: Red Bull 58, Williams 32; 58 / 32 = 1.8125.",
+      "expected": {
+        "answer": "1.81",
         "minSteps": 5,
         "sources": []
       }
