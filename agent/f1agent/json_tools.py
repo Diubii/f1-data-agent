@@ -125,6 +125,14 @@ def list_events(season: int | None = None, grand_prix: str | None = None) -> tup
     return f"{len(events)} event(s):\n" + "\n".join(lines), sources
 
 
+REASON_CATEGORIES = ("Performance", "Circuit specific", "Reliability", "Other")
+NO_FILTER = {"", "all", "any", "every", "*"}
+
+
+def _no_filter(value: str | None) -> str | None:
+    return None if value is None or str(value).strip().lower() in NO_FILTER else value
+
+
 @tool(response_format="content_and_artifact")
 def query_updates(
     season: int | None = None,
@@ -142,13 +150,21 @@ def query_updates(
         team: team id or name, one of: red-bull, ferrari, mercedes, mclaren, aston-martin, alpine, williams,
             racing-bulls, haas, sauber, audi, cadillac.
         grand_prix: case-insensitive part of the Grand Prix name, e.g. "Monaco" or "Saudi".
-        reason_category: "Performance", "Circuit specific", "Reliability" or "Other" (case-insensitive).
+        reason_category: "Performance", "Circuit specific", "Reliability" or "Other" (case-insensitive). Omit
+            for every reason.
         component: case-insensitive part of the component name, e.g. "floor" or "rear wing".
         group_by: optional breakdown by grand_prix, team, season, reason (reason category), or component.
             Omit for a total only.
     """
     if msg := _out_of_scope(season):
         return msg, []
+    # Small models write "all" or "" for "no filter": that is no filter, not a value nothing matches.
+    team, grand_prix, reason_category, component = (_no_filter(v) for v in (team, grand_prix, reason_category, component))
+    if reason_category and not any(_norm(reason_category) in _norm(c) for c in REASON_CATEGORIES):
+        return (
+            f"No reason category matches '{reason_category}'. Use one of: {', '.join(REASON_CATEGORIES)}, "
+            "or leave reason_category out for every reason."
+        ), []
     rows: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]] = []
     # A "no updates" declaration is evidence too: a count of 0 must still point to the page that says so.
     no_update_teams: list[tuple[dict[str, Any], dict[str, Any]]] = []

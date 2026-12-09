@@ -1,7 +1,7 @@
 import { createEffect } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
 import { agentClient, type ModelInfo } from "./agent";
-import { presetQuerySetById, TEST_QUERIES, type PresetQuery } from "./data/queries";
+import { presetById, presetQuerySetById, TEST_QUERIES, type PresetQuery } from "./data/queries";
 import { dataSource, disabledTools, evaluate, judgeModelId, modelId, querySetId, setJudgeModelId, setModelId, raceData, webSearch } from "./lib/settings";
 import { toolsFor } from "./agent";
 import { useRunner } from "./lib/runner";

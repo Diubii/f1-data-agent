@@ -8,6 +8,6 @@ export function toolsFor(
   raceData: boolean,
 ): ToolInfo[] {
   return tools.filter(
-    (t) => t.group === dataSource || (webSearch && t.group === "web") || (raceData && t.group === "openf1"),
+    (t) => t.group === dataSource || t.group === "math" || (webSearch && t.group === "web") || (raceData && t.group === "openf1"),
   );
 }

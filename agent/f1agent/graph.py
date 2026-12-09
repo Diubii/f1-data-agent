@@ -44,7 +44,7 @@ Rules:
 1. Data about technical upgrades exists only for the 2024, 2025 and 2026 seasons. If the question is about any other season and targets upgrades, \
 say it is out of scope and give no figure.
 2. Use only what the tools return. Never answer from memory and never invent a value. {missing_rule}
-3. {tools_rule}{race_rule}
+3. {tools_rule}{race_rule}{math_rule}
 4. If the question is ambiguous (e.g. "most active" could mean number of upgrades or number of Grand Prix \
 with upgrades), always state the interpretation you chose before the answer and justify it.
 5. Cite the sources of your figures. Include a document path and page when the tool result supplies them.
@@ -111,12 +111,21 @@ RACE_RULES = {
     "weather": "weather gives the highest, lowest and mean air and track temperature, wind and rain.",
     "race_control": "race_control lists and counts flags, safety cars, penalties and investigations.",
 }
+MATH_RULES = {
+    "sum": "Never add numbers by hand: pass them all to sum.",
+    "avg": "Never compute an average by hand: pass the figures to avg.",
+}
 RACE_OUTRO = "Cite the OpenF1 URL each race figure comes from. Use a car number, driver name or code to filter drivers."
 
 
 def _race_rule(names: set[str]) -> str:
     parts = [RACE_RULES[n] for n in RACE_RULES if n in names]
     return " " + " ".join([RACE_INTRO, *parts, RACE_OUTRO]) if parts else ""
+
+
+def _math_rule(names: set[str]) -> str:
+    parts = [MATH_RULES[n] for n in MATH_RULES if n in names]
+    return " " + " ".join(parts) if parts else ""
 
 
 def _tools_rule(data_source: DataSource, names: set[str]) -> str:
@@ -138,7 +147,8 @@ def system_prompt(
 ) -> str:
     names = {t.name for t in get_tools(web_search, data_source, disabled, race_data)}
     return SYSTEM_PROMPT.format(
-        missing_rule=_missing_rule(names), tools_rule=_tools_rule(data_source, names), race_rule=_race_rule(names)
+        missing_rule=_missing_rule(names), tools_rule=_tools_rule(data_source, names), race_rule=_race_rule(names),
+        math_rule=_math_rule(names),
     )
 
 

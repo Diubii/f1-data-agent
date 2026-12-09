@@ -275,6 +275,34 @@
         "minSteps": 3,
         "sources": ["https://api.openf1.org/v1/race_control?session_key=9590"]
       }
+    },
+    {
+      "id": "t-sum",
+      "tool": "sum",
+      "text": "How many updates did McLaren declare in total at the 2025 Australian, Monaco and Italian Grand Prix combined?",
+      "category": "count",
+      "seasons": [2025],
+      "teams": ["McLaren"],
+      "notes": "Tests sum (JSON data source). query_updates for McLaren in 2025 gives 4, 5 and 5 updates at the three Grand Prix: 4 + 5 + 5 = 14.",
+      "expected": {
+        "answer": 14,
+        "minSteps": 5,
+        "sources": []
+      }
+    },
+    {
+      "id": "t-avg",
+      "tool": "avg",
+      "text": "In the 2025 season, what was the average number of updates per Grand Prix declared by McLaren, counting only the Grand Prix where it declared at least one?",
+      "category": "kpi",
+      "seasons": [2025],
+      "teams": ["McLaren"],
+      "notes": "Tests avg (JSON data source). query_updates for McLaren in 2025: 33 updates over 12 Grand Prix (4, 1, 1, 2, 4, 5, 3, 3, 2, 1, 5, 2), mean 2.75.",
+      "expected": {
+        "answer": "2.75",
+        "minSteps": 5,
+        "sources": []
+      }
     }
   ]
 }
