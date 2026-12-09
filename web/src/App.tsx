@@ -1,8 +1,8 @@
 import { createEffect } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
 import { agentClient, type ModelInfo } from "./agent";
-import { PRESET_QUERIES, TEST_QUERIES, type PresetQuery } from "./data/queries";
-import { dataSource, disabledTools, evaluate, judgeModelId, modelId, setJudgeModelId, setModelId, raceData, webSearch } from "./lib/settings";
+import { presetById, presetQuerySetById, TEST_QUERIES, type PresetQuery } from "./data/queries";
+import { dataSource, disabledTools, evaluate, judgeModelId, modelId, querySetId, setJudgeModelId, setModelId, raceData, webSearch } from "./lib/settings";
 import { toolsFor } from "./agent";
 import { useRunner } from "./lib/runner";
 import { settingsForTool } from "./lib/toolTests";
@@ -67,11 +67,13 @@ export default function App() {
     if (m) void runner.runOne({ query, queryId, model: m, webSearch: webSearch(), raceData: raceData(), dataSource: dataSource(), disabledTools: activeDisabled(), judge: activeJudge() });
   };
 
+  const activeQuerySet = () => presetQuerySetById(querySetId());
+
   const runAll = () => {
     const m = model();
     if (m) {
       void runner.runBatch(
-        PRESET_QUERIES.map((q) => ({ query: q.text, queryId: q.id })),
+        activeQuerySet().queries.map((q) => ({ query: q.text, queryId: q.id })),
         m,
         webSearch(),
         raceData(),
@@ -82,25 +84,33 @@ export default function App() {
     }
   };
 
-  /** Panel settings, overridden by what the tool under test needs. */
-  const testSettings = (q: PresetQuery) => ({
-    webSearch: webSearch(),
-    raceData: raceData(),
-    dataSource: dataSource(),
-    disabledTools: activeDisabled(),
-    ...settingsForTool(q.tool, tools.data ?? []),
-  });
+  const testSettings = (q: PresetQuery, m: ModelInfo) => (
+    m.location === "simulated"
+      ? { webSearch: webSearch(), raceData: raceData(), dataSource: dataSource(), disabledTools: activeDisabled() }
+      : settingsForTool(q.tool, tools.data ?? [])
+  );
+
+  const canRunTest = (q: PresetQuery) => {
+    const m = model();
+    return !!m && testSettings(q, m) !== null;
+  };
 
   const runTest = (q: PresetQuery) => {
     const m = model();
-    if (m) void runner.runOne({ query: q.text, queryId: q.id, model: m, ...testSettings(q), judge: activeJudge() });
+    const settings = m && testSettings(q, m);
+    if (m && settings) void runner.runOne({ query: q.text, queryId: q.id, model: m, ...settings, judge: activeJudge() });
   };
 
   const runAllTests = () => {
     const m = model();
     if (m) {
+      const items = TEST_QUERIES.flatMap((q) => {
+        const settings = testSettings(q, m);
+        return settings ? [{ query: q.text, queryId: q.id, settings }] : [];
+      });
+      if (!items.length) return;
       void runner.runBatch(
-        TEST_QUERIES.map((q) => ({ query: q.text, queryId: q.id, settings: testSettings(q) })),
+        items,
         m,
         webSearch(),
         raceData(),
@@ -115,14 +125,19 @@ export default function App() {
   const retry = (r: RunRecord) => {
     const m = models.data?.find((x) => x.id === r.modelId) ?? model();
     if (m) {
-      void runner.runOne({
-        query: r.query,
-        queryId: r.queryId,
-        model: m,
+      const test = presetById(r.queryId);
+      const settings = test?.tool && m.location !== "simulated" ? testSettings(test, m) : {
         webSearch: r.webSearch ?? false,
         raceData: r.raceData ?? false,
         dataSource: r.dataSource ?? "pdf",
         disabledTools: r.disabledTools ?? [],
+      };
+      if (!settings) return;
+      void runner.runOne({
+        query: r.query,
+        queryId: r.queryId,
+        model: m,
+        ...settings,
         judge: activeJudge(),
       });
     }
@@ -148,6 +163,8 @@ export default function App() {
             modelsLoading={models.isPending}
             modelsError={models.error}
             onRetryModels={() => void models.refetch()}
+            toolsError={tools.error}
+            onRetryTools={() => void tools.refetch()}
             model={model()}
             onModelChange={(m) => setModelId(m.id)}
             judge={judge()}
@@ -156,6 +173,7 @@ export default function App() {
             batch={runner.batch()}
             onRun={run}
             onRunAll={runAll}
+            canRunTest={canRunTest}
             onRunTest={runTest}
             onRunAllTests={runAllTests}
             onCancel={runner.cancel}

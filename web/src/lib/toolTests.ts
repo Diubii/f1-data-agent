@@ -1,22 +1,28 @@
 import type { ToolInfo } from "../agent";
+import { toolsFor } from "../agent/tools";
 import type { PresetQuery } from "../data/queries";
 import type { RunSettings } from "./runner";
 import { runs, type RunRecord } from "../store/runs";
 
 /**
- * Settings that give the agent the tool a test query exercises: the JSON data source for the JSON and math tools,
- * web search for the web tools, race data for the OpenF1 tools. Every tool is on, except the PDF tools in a
- * web test: the same document is on disk, and a model would read it there instead of on the web.
- * Null when the tool is unknown (mock agent, or a tool the backend no longer has): the run then uses the panel's settings.
+ * Enable the tool under test and the settings it needs. The web search test also reads the PDF it finds.
+ * A math test runs on the JSON data source with its tools on, since sum and avg need figures to work on.
+ * Null when the backend catalogue does not contain a required tool.
  */
 export function settingsForTool(tool: string | undefined, tools: readonly ToolInfo[]): RunSettings | null {
   const info = tools.find((t) => t.name === tool);
-  if (!info) return null;
+  if (!info || (info.name === "web_search" && !tools.some((t) => t.name === "read_web_page"))) return null;
+  const dataSource = info.group === "json" || info.group === "math" ? "json" : "pdf";
+  const webSearch = info.group === "web";
+  const raceData = info.group === "openf1";
+  const allowed = new Set([info.name]);
+  if (info.name === "web_search") allowed.add("read_web_page");
+  if (info.group === "math") for (const t of tools) if (t.group === "json") allowed.add(t.name);
   return {
-    dataSource: info.group === "json" || info.group === "math" ? "json" : "pdf",
-    webSearch: info.group === "web",
-    raceData: info.group === "openf1",
-    disabledTools: info.group === "web" ? tools.filter((t) => t.group === "pdf").map((t) => t.name) : [],
+    dataSource,
+    webSearch,
+    raceData,
+    disabledTools: toolsFor(tools, dataSource, webSearch, raceData).filter((t) => !allowed.has(t.name)).map((t) => t.name),
   };
 }
 

@@ -2,6 +2,7 @@ import { createSignal } from "solid-js";
 import { useMutation } from "@tanstack/solid-query";
 import { agentClient, type DataSource, type ModelInfo } from "../agent";
 import { presetById } from "../data/queries";
+import { querySetId } from "./settings";
 import { METRICS, type MetricValues } from "../metrics/definitions";
 import { computeMetrics, evaluationMetrics } from "../metrics/evaluate";
 import { applyEvaluationEvent, applyEvent, clearLive, clearLiveEvaluation } from "../store/live";
@@ -117,7 +118,7 @@ export function useRunner() {
         answer: response.answer,
         sources: response.sources,
         toolCalls: response.toolCalls,
-        metrics: computeMetrics(response, latencyMs, presetById(input.queryId)?.expected ?? null),
+        metrics: computeMetrics(response, latencyMs, presetById(input.queryId, querySetId())?.expected ?? null),
         loop: response.loop,
         contexts: response.contexts,
         raw: response.raw,
@@ -141,7 +142,7 @@ export function useRunner() {
   async function evaluateRun(runId: string, judge: ModelInfo, signal: AbortSignal) {
     const run = runs.find((r) => r.id === runId);
     if (!run || run.status !== "ok" || !run.answer) return;
-    const expected = presetById(run.queryId)?.expected?.answer;
+    const expected = presetById(run.queryId, querySetId())?.expected?.answer;
     const base: EvaluationRecord = {
       status: "running",
       judgeModelId: judge.id,

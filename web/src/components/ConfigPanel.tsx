@@ -4,7 +4,7 @@ import { RadioGroup } from "@kobalte/core/radio-group";
 import { Switch as Toggle } from "@kobalte/core/switch";
 import { Checkbox } from "@kobalte/core/checkbox";
 import { toolsFor, type DataSource, type ModelInfo, type ToolInfo } from "../agent";
-import { PRESET_QUERIES, TEST_QUERIES, type PresetQuery } from "../data/queries";
+import { PRESET_QUERY_SETS, presetQuerySetById, TEST_QUERIES, type PresetQuery, type PresetQuerySet } from "../data/queries";
 import type { BatchKind, BatchProgress } from "../lib/runner";
 import { toolTestResult, type ToolTestResult } from "../lib/toolTests";
 import {
@@ -12,9 +12,11 @@ import {
   dataSource,
   evaluate,
   disabledTools,
+  querySetId,
   setToolEnabled,
   setDataSource,
   setEvaluate,
+  setQuerySetId,
   setRaceData,
   setToolsEnabled,
   setWebSearch,
@@ -32,6 +34,8 @@ interface Props {
   modelsLoading: boolean;
   modelsError: Error | null;
   onRetryModels: () => void;
+  toolsError: Error | null;
+  onRetryTools: () => void;
   model: ModelInfo | null;
   onModelChange: (model: ModelInfo) => void;
   judge: ModelInfo | null;
@@ -40,6 +44,7 @@ interface Props {
   batch: BatchProgress | null;
   onRun: (query: string, queryId: string | null) => void;
   onRunAll: () => void;
+  canRunTest: (query: PresetQuery) => boolean;
   onRunTest: (query: PresetQuery) => void;
   onRunAllTests: () => void;
   onCancel: () => void;
@@ -50,6 +55,7 @@ export function ConfigPanel(props: Props) {
   const batchOf = (kind: BatchKind) => (props.batch?.kind === kind ? props.batch : null);
   const activeTools = () => toolsFor(props.tools ?? [], dataSource(), webSearch(), raceData());
   const toolsDisabled = () => props.busy || props.model?.location === "simulated";
+  const activeQuerySet = () => presetQuerySetById(querySetId());
 
   return (
     <aside class="flex min-h-0 flex-col overflow-y-auto bg-paper-2" aria-label="Configuration">
@@ -169,8 +175,17 @@ export function ConfigPanel(props: Props) {
       <section class="flex flex-col gap-4 p-6">
         <div class="flex items-baseline justify-between gap-3">
           <h2 class="panel-head">Preset queries</h2>
-          <span class="text-sm text-muted tabular-nums">{PRESET_QUERIES.length} in queries.json</span>
+          <span class="text-sm text-muted tabular-nums">
+            {activeQuerySet().queries.length} in {activeQuerySet().id}
+          </span>
         </div>
+
+        <QuerySetSelect
+          sets={PRESET_QUERY_SETS}
+          value={activeQuerySet()}
+          onChange={(s) => setQuerySetId(s.id)}
+          disabled={props.busy}
+        />
 
         <Show
           when={batchOf("preset")}
@@ -185,7 +200,7 @@ export function ConfigPanel(props: Props) {
         </Show>
 
         <ol class="flex flex-col border-t border-rule">
-          <For each={PRESET_QUERIES}>
+          <For each={activeQuerySet().queries}>
             {(q, i) => (
               <li class="border-b border-rule">
                 <button
@@ -218,17 +233,24 @@ export function ConfigPanel(props: Props) {
           <span class="text-sm text-muted tabular-nums">{TEST_QUERIES.length} in queries.test.json</span>
         </div>
         <p class="text-sm text-muted">
-          One verified question per tool. Each run switches on what its tool needs (data source, web search, race data)
-          and every tool, whatever the settings above. A test passes when the agent calls the tool and the answer holds the
-          verified value.
+          Each test enables its target tool. The web search test also enables the page reader to open the result.
+          A test passes when the agent calls the target tool and returns the verified value.
         </p>
+        <Show when={props.model && props.model.location !== "simulated" && !props.tools}>
+          <Show when={props.toolsError} fallback={<p role="status" class="text-sm text-muted">Loading the tool list…</p>}>
+            <div class="flex flex-col items-start gap-2" role="alert">
+              <p class="text-sm text-error">Could not load the tool list.</p>
+              <button type="button" class="btn btn-secondary" onClick={() => props.onRetryTools()}>Retry tool list</button>
+            </div>
+          </Show>
+        </Show>
 
         <Show
           when={batchOf("test")}
           fallback={
-            <button type="button" class="btn btn-secondary" disabled={blocked()} onClick={() => props.onRunAllTests()}>
+            <button type="button" class="btn btn-secondary" disabled={blocked() || !TEST_QUERIES.some(props.canRunTest)} onClick={() => props.onRunAllTests()}>
               <Play />
-              Run all tool tests
+              {props.tools && !TEST_QUERIES.every(props.canRunTest) ? "Run available tool tests" : "Run all tool tests"}
             </button>
           }
         >
@@ -246,9 +268,9 @@ export function ConfigPanel(props: Props) {
                 <button
                   type="button"
                   class="group grid w-full cursor-pointer grid-cols-[2.25rem_minmax(0,1fr)] gap-x-2 px-1 py-3 text-left outline-offset-[-2px] transition-colors duration-(--dur-micro) hover:bg-paper-3 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-transparent"
-                  disabled={blocked()}
+                  disabled={blocked() || !props.canRunTest(q)}
                   onClick={() => props.onRunTest(q)}
-                  title={q.notes}
+                  title={props.tools && !props.canRunTest(q) ? "Required tool unavailable" : q.notes}
                 >
                   <span class="font-display text-lg leading-none text-muted tabular-nums">
                     {String(i() + 1).padStart(2, "0")}
@@ -338,6 +360,55 @@ function ModelSelect(props: {
           )}
         </Show>
       </Select.Description>
+      <Select.Portal>
+        <Select.Content class="z-(--z-dropdown) border border-ink-2 bg-paper-2">
+          <Select.Listbox class="max-h-80 overflow-y-auto py-1" />
+        </Select.Content>
+      </Select.Portal>
+    </Select>
+  );
+}
+
+function QuerySetSelect(props: {
+  sets: readonly PresetQuerySet[];
+  value: PresetQuerySet;
+  onChange: (set: PresetQuerySet) => void;
+  disabled: boolean;
+}) {
+  return (
+    <Select<PresetQuerySet>
+      class="flex flex-col gap-2"
+      options={[...props.sets]}
+      optionValue="id"
+      optionTextValue="label"
+      value={props.value}
+      onChange={(s) => s && props.onChange(s)}
+      disallowEmptySelection
+      disabled={props.disabled}
+      itemComponent={(item) => (
+        <Select.Item
+          item={item.item}
+          class="flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-ink-2 outline-none data-highlighted:bg-paper-3 data-highlighted:text-ink data-disabled:cursor-not-allowed data-disabled:opacity-55"
+        >
+          <div class="flex min-w-0 items-baseline gap-2">
+            <Select.ItemLabel class="truncate font-semibold text-ink">{item.item.rawValue.label}</Select.ItemLabel>
+            <span class="shrink-0 text-sm text-muted tabular-nums">
+              {item.item.rawValue.queries.length} {item.item.rawValue.queries.length === 1 ? "query" : "queries"}
+            </span>
+          </div>
+          <Select.ItemIndicator class="text-accent-text">
+            <Check />
+          </Select.ItemIndicator>
+        </Select.Item>
+      )}
+    >
+      <Select.Label class="label">Prompt set</Select.Label>
+      <Select.Trigger class="field flex h-10 items-center justify-between gap-2 px-3 text-left">
+        <Select.Value<PresetQuerySet> class="min-w-0 truncate">{(s) => s.selectedOption()?.label}</Select.Value>
+        <Select.Icon class="text-muted">
+          <ChevronDown />
+        </Select.Icon>
+      </Select.Trigger>
       <Select.Portal>
         <Select.Content class="z-(--z-dropdown) border border-ink-2 bg-paper-2">
           <Select.Listbox class="max-h-80 overflow-y-auto py-1" />

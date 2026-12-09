@@ -19,9 +19,17 @@ Found by the first batches on improvement-2: Qwen3.5 4B 18 of 19, Llama 3.2 3B 1
 | `read_event` | The JSON path had to be found first | Llama invented `Data/Extracted/2025/Monaco/front-corner-update.json` in every batch | Takes `season`, `grand_prix`, `team`; `path` optional. Ambiguous or unknown Grand Prix get the list of events | `01a1ed5` |
 | Tool tests | `t-read-event` needed two calls | Follows the change above | `minSteps` 3 | `01a1ed5` |
 | Tool tests | `t-list-events` asked a question `query_updates` answers better | Llama answered "which team declared the most updates at the 2025 Australian GP" with `query_updates`, the right tool for a count, and the test marked it as not calling the tool | New question only `list_events` answers: how many 2025 events the extracted data covers (24; `query_updates` counts 22 Grand Prix with updates) | `003260f` |
+| Tool tests | A test could run a tool unrelated to its question | Llama called `read_document` in `t-pit-stops` with race data on | Enable the target tool for single runs, batches, and retries. The `web_search` test also enables `read_web_page` to open the result. Verified the available tools for all 19 test settings. | `10d0613` |
+| OpenF1 driver filter | Reversing the order of the full name hid an existing driver | Isolated `t-pit-stops` sent `Leclerc, Charles` and received a no-match result | Match the given and family names in either order. The rerun called only `pit_stops` and returned Leclerc's stop on lap 15. | `6d035d3` |
 | `sum`, `avg` (new) | Models added and averaged figures by hand | Sums and means over the per Grand Prix breakdowns of `query_updates` | Two math tools, always on: `sum` and `avg` take a list of numbers and return the result with the working; the prompt says never to add or average by hand. Tool tests `t-sum`, `t-avg` | `70da581` |
 | `sum`, `avg` | A wrong `numbers` got LangChain's generic validation error, and the model wrote the call as text | Llama 3.2 3B on `t-avg` passed `numbers="query_updates"` (a tool name) with the filters of `query_updates`, then answered with the call as JSON text | `numbers` also accepts a string or strings ("4, 5, 5"); with no number in it the tool says to pass the figures and that it reads no data. Descriptions say to get the figures from the other tools first | `59cfc66` |
 | `query_updates` | `reason_category="all"` filtered out every row and returned TOTAL 0 | Llama 3.2 3B on `t-sum` answered 0 for McLaren at the 2025 Australian GP (4 updates) | `all`, `any`, `every`, `*` and empty filters mean no filter; an unknown reason category gets the list of valid ones | `59cfc66` |
+
+## improvement-6 (2026-12-08)
+
+| Area | Problem | How we saw it | Change | Commit |
+| --- | --- | --- | --- | --- |
+| `query_updates` | Raw rows and repeated PDF paths filled the model context for a simple count | McLaren 2024 returned 14,619 characters for a total of 55 upgrades | Return the total and one optional `group_by` breakdown. Use the FIA collection label in the observation and keep the PDF references in the artifact. The same count now takes 93 characters and retains all 24 references. | `8806e60` |
 
 ## improvement-2 (2026-12-04)
 

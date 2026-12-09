@@ -13,7 +13,7 @@ import re
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from langchain_core.tools import tool
 
@@ -21,8 +21,8 @@ from .config import EXTRACTED_DIR, REPO_ROOT
 from .tools import did_you_mean
 
 SEASONS = (2024, 2025, 2026)
-MAX_ROWS = 80
 MAX_SOURCES = 30
+GroupBy = Literal["grand_prix", "team", "season", "reason", "component"]
 TEAMS = (
     "red-bull, ferrari, mercedes, mclaren, aston-martin, alpine, williams, racing-bulls, haas, sauber, audi, cadillac"
 )
@@ -52,6 +52,25 @@ def _team_matches(team: dict[str, Any], wanted: str) -> bool:
 
 def _event_name(event: dict[str, Any]) -> str:
     return event.get("event") or Path(event["source"]["file"]).stem
+
+
+def _grand_prix_group(event: dict[str, Any]) -> str:
+    season, name = str(event["season"]), _event_name(event)
+    return name if name.startswith(season) else f"{season} {name}"
+
+
+def _update_group(group_by: GroupBy, event: dict[str, Any], team: dict[str, Any], update: dict[str, Any]) -> str:
+    match group_by:
+        case "grand_prix":
+            return _grand_prix_group(event)
+        case "team":
+            return team["team"]
+        case "season":
+            return str(event["season"])
+        case "reason":
+            return update.get("reasonCategory") or "unspecified"
+        case "component":
+            return (update.get("component") or "").strip().casefold() or "unspecified"
 
 
 def _filter_events(season: int | None, grand_prix: str | None) -> list[dict[str, Any]]:
@@ -121,10 +140,10 @@ def query_updates(
     grand_prix: str | None = None,
     reason_category: str | None = None,
     component: str | None = None,
+    group_by: GroupBy | None = None,
 ) -> tuple[str, list[dict[str, Any]]]:
-    """Find the declared upgrades that match the filters and count them. Use it for every count, ranking or
-    comparison: the totals are computed for you. Each row is one declared update (one table row in the FIA
-    document) and carries the PDF path and page it comes from.
+    """Count the declared upgrades that match the filters. Returns the complete total and one optional
+    breakdown. Each update is one table row in an FIA submission. The dashboard receives its PDF references.
 
     Args:
         season: 2024, 2025 or 2026. Omit for every season.
@@ -134,6 +153,8 @@ def query_updates(
         reason_category: "Performance", "Circuit specific", "Reliability" or "Other" (case-insensitive). Omit
             for every reason.
         component: case-insensitive part of the component name, e.g. "floor" or "rear wing".
+        group_by: optional breakdown by grand_prix, team, season, reason (reason category), or component.
+            Omit for a total only.
     """
     if msg := _out_of_scope(season):
         return msg, []
@@ -145,18 +166,16 @@ def query_updates(
             "or leave reason_category out for every reason."
         ), []
     rows: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]] = []
-    no_update_events: list[str] = []
     # A "no updates" declaration is evidence too: a count of 0 must still point to the page that says so.
     no_update_teams: list[tuple[dict[str, Any], dict[str, Any]]] = []
     teams_seen: set[str] = set()
-    for event in _filter_events(season, grand_prix):
+    events = _filter_events(season, grand_prix)
+    for event in events:
         for t in event.get("teams", []):
             if team and not _team_matches(t, team):
                 continue
             teams_seen.add(t["team"])
             if t.get("noUpdates") and not t.get("updates"):
-                page = (t.get("pages") or ["?"])[0]
-                no_update_events.append(f"{_event_name(event)} ({t['team']}, {event['source']['path']} p.{page})")
                 no_update_teams.append((event, t))
             for u in t.get("updates") or []:
                 if reason_category and _norm(reason_category) not in _norm(u.get("reasonCategory") or u.get("reason") or ""):
@@ -180,26 +199,21 @@ def query_updates(
         if v is not None
     )
     lines = [f"Filters: {filters or 'none'}", f"TOTAL updates: {len(rows)}"]
-    if rows:
-        by_team = Counter(t["team"] for _, t, _ in rows)
-        by_event = Counter((e.get("season"), _event_name(e)) for e, _, _ in rows)
-        by_reason = Counter(u.get("reasonCategory") or "?" for _, _, u in rows)
-        lines.append("By team: " + ", ".join(f"{k} {n}" for k, n in by_team.most_common()))
-        lines.append("By reason: " + ", ".join(f"{k} {n}" for k, n in by_reason.most_common()))
-        lines.append(f"Grand Prix with at least one update: {len(by_event)}")
-        lines.append("By Grand Prix: " + ", ".join(f"{name} {n}" for (_, name), n in by_event.items()))
-    if no_update_events:
-        lines.append(f"Declared no updates at: {', '.join(no_update_events)}")
-    if rows:
-        lines.append(f"\nRows (season | Grand Prix | team | item | component | reason | source){' first ' + str(MAX_ROWS) if len(rows) > MAX_ROWS else ''}:")
-        for e, t, u in rows[:MAX_ROWS]:
-            page = (t.get("pages") or ["?"])[0]
-            lines.append(
-                f"{e.get('season')} | {_event_name(e)} | {t['team']} | {u.get('item')} | {u.get('component')} | "
-                f"{u.get('reason')} | {e['source']['path']} p.{page}"
-            )
-        if len(rows) > MAX_ROWS:
-            lines.append(f"[{len(rows) - MAX_ROWS} more rows not shown; the totals above include them]")
+    if group_by:
+        counts = Counter(_update_group(group_by, e, t, u) for e, t, u in rows)
+        if group_by == "grand_prix":
+            lines.append(f"Grand Prix with at least one update: {len(counts)}")
+            for event, _ in no_update_teams:
+                counts.setdefault(_grand_prix_group(event), 0)
+            groups = dict.fromkeys(_grand_prix_group(event) for event in events)
+            breakdown = [(name, counts[name]) for name in groups if name in counts]
+        elif group_by == "season":
+            breakdown = sorted(counts.items())
+        else:
+            breakdown = counts.most_common()
+        label = "Grand Prix" if group_by == "grand_prix" else group_by
+        lines.append(f"By {label}: " + (", ".join(f"{name} {count}" for name, count in breakdown) or "none"))
+    lines.append("Source: FIA Car Presentation Submissions")
 
     sources: list[dict[str, Any]] = []
     seen: set[tuple[str, int | None]] = set()
