@@ -182,8 +182,10 @@ export function createMockAgentClient(): AgentClient {
     async evaluate(req): Promise<EvaluationResponse> {
       await wait(300, req.signal);
       const why = "the mock has no judge model: connect the backend (VITE_AGENT_URL) to evaluate";
+      const suite = req.suite ?? "full";
       return {
         judgeModelId: req.judgeModelId,
+        suite,
         metrics: {
           faithfulness: null,
           answerRelevancy: null,
@@ -193,7 +195,10 @@ export function createMockAgentClient(): AgentClient {
           judgePass: null,
         },
         judge: null,
-        errors: { judge: why, faithfulness: why, answerRelevancy: why, contextUtilization: why, factualCorrectness: why },
+        errors:
+          suite === "judge"
+            ? { judge: why }
+            : { judge: why, faithfulness: why, answerRelevancy: why, contextUtilization: why, factualCorrectness: why },
         latencyMs: 300,
       };
     },

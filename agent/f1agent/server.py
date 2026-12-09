@@ -3,7 +3,7 @@
 GET  /models    -> ModelInfo[] with location (remote/local) and availability
 POST /run       -> AgentResponse
 POST /run/stream -> NDJSON events (thinking, text, turn_end, tool_result, retry), then done with the AgentResponse
-POST /evaluate  -> NDJSON events (retry, recovered), then done with the EvaluationResponse (RAGAS + LLM judge),
+POST /evaluate  -> NDJSON events (retry, recovered), then done with the EvaluationResponse (LLM judge, plus RAGAS with suite "full"),
                    called once the answer is written
 """
 
@@ -52,6 +52,8 @@ class EvaluateBody(BaseModel):
     contexts: list[str] = []
     reference: str | None = None
     judgeModelId: str
+    # "full": RAGAS and the LLM judge; "judge": the LLM judge alone.
+    suite: Literal["full", "judge"] = "full"
 
 
 def _model(model_id: str) -> ModelConfig:
@@ -174,7 +176,7 @@ async def evaluate(body: EvaluateBody) -> StreamingResponse:
     async def events() -> AsyncIterator[str]:
         queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
         task = asyncio.ensure_future(
-            evaluate_answer(cfg, body.question, body.answer, body.contexts, body.reference, queue.put_nowait)
+            evaluate_answer(cfg, body.question, body.answer, body.contexts, body.reference, queue.put_nowait, body.suite)
         )
         try:
             while not task.done() or not queue.empty():

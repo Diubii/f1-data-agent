@@ -1,6 +1,6 @@
 import { createRoot, createEffect } from "solid-js";
 import { createStore, produce } from "solid-js/store";
-import type { AgentStep, DataSource, EvaluationResponse, LegacyApproach, LoopStats, SourceRef, ToolCall } from "../agent";
+import type { AgentStep, DataSource, EvaluationResponse, EvaluationSuite, LegacyApproach, LoopStats, SourceRef, ToolCall } from "../agent";
 import { metricMeans } from "../metrics/aggregate";
 import { METRICS, type MetricValues } from "../metrics/definitions";
 import { isSupervisedScore } from "../metrics/supervisedScore";
@@ -39,7 +39,7 @@ export interface RunRecord {
   loop?: LoopStats;
   /** Tool observations the answer can draw on, kept so the run can be evaluated again later. */
   contexts?: string[];
-  /** Post-hoc evaluation (RAGAS + LLM judge). Missing until one is started. */
+  /** Post-hoc evaluation (LLM judge, plus RAGAS with the full suite). Missing until one is started. */
   evaluation?: EvaluationRecord;
   raw?: unknown;
 }
@@ -49,6 +49,8 @@ export interface EvaluationRecord {
   status: "running" | "ok" | "error";
   judgeModelId: string;
   judgeModelLabel: string;
+  /** What ran: the LLM judge alone, or RAGAS and the LLM judge. Missing means "full". */
+  suite?: EvaluationSuite;
   startedAt: string;
   finishedAt: string | null;
   /** Backend result: scores, judge rubric, why some scores are missing. */

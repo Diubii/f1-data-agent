@@ -2,7 +2,7 @@ import { createSignal } from "solid-js";
 import { useMutation } from "@tanstack/solid-query";
 import { agentClient, type DataSource, type ModelInfo } from "../agent";
 import { presetById } from "../data/queries";
-import { querySetId } from "./settings";
+import { evaluationSuite, querySetId } from "./settings";
 import { METRICS, type MetricValues } from "../metrics/definitions";
 import { computeMetrics, evaluationMetrics } from "../metrics/evaluate";
 import { applyEvaluationEvent, applyEvent, clearLive, clearLiveEvaluation } from "../store/live";
@@ -136,7 +136,8 @@ export function useRunner() {
   }));
 
   /**
-   * Post-hoc evaluation: RAGAS + LLM judge on an answer that is already written.
+   * Post-hoc evaluation on an answer that is already written: the LLM judge, plus RAGAS with the full suite
+   * (the suite picked in the configuration panel when the evaluation starts).
    * Runs after the agent call, so it never counts in the run's latency or tokens.
    */
   async function evaluateRun(runId: string, judge: ModelInfo, signal: AbortSignal) {
@@ -147,6 +148,7 @@ export function useRunner() {
       status: "running",
       judgeModelId: judge.id,
       judgeModelLabel: judge.label,
+      suite: evaluationSuite(),
       startedAt: new Date().toISOString(),
       finishedAt: null,
       result: null,
@@ -161,6 +163,7 @@ export function useRunner() {
         contexts: contextsOf(run),
         reference: expected == null ? null : String(expected),
         judgeModelId: judge.id,
+        suite: base.suite,
         signal,
         onEvent: (event) => applyEvaluationEvent(runId, event),
       });

@@ -320,7 +320,9 @@ function Evaluation(props: {
                 )}
               </Show>{" "}
               <span class="text-sm text-muted">
-                Judged by {ev()?.judgeModelLabel} in {formatMetric("e2eLatencyMs", result()?.latencyMs)}.
+                Judged by {ev()?.judgeModelLabel}
+                {(ev()?.suite ?? "full") === "judge" ? ", LLM judge only," : ", RAGAS and LLM judge,"} in{" "}
+                {formatMetric("e2eLatencyMs", result()?.latencyMs)}.
               </span>
             </p>
 
