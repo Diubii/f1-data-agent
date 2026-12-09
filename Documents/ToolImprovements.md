@@ -6,6 +6,39 @@ Improvements are grouped under the git tag that marks them (`improvement-N`, an 
 
 ## Unreleased
 
+| Area | Problem | How we saw it | Change | Commit |
+| --- | --- | --- | --- | --- |
+| `sum`, `avg` (new) | Models added and averaged figures by hand | Sums and means over the per Grand Prix breakdowns of `query_updates` | Two math tools, always on: `sum` and `avg` take a list of numbers and return the result with the working; the prompt says never to add or average by hand. Tool tests `t-sum`, `t-avg` | `70da581` |
+| `sum`, `avg` | A wrong `numbers` got LangChain's generic validation error, and the model wrote the call as text | Llama 3.2 3B on `t-avg` passed `numbers="query_updates"` (a tool name) with the filters of `query_updates`, then answered with the call as JSON text | `numbers` also accepts a string or strings ("4, 5, 5"); with no number in it the tool says to pass the figures and that it reads no data. Descriptions say to get the figures from the other tools first | `59cfc66` |
+| `query_updates` | `reason_category="all"` filtered out every row and returned TOTAL 0 | Llama 3.2 3B on `t-sum` answered 0 for McLaren at the 2025 Australian GP (4 updates) | `all`, `any`, `every`, `*` and empty filters mean no filter; an unknown reason category gets the list of valid ones | `59cfc66` |
+| Tool tests | Isolating the tool under test left `sum` and `avg` with no figures | Merging main into the math tools branch: the isolated settings ran math tests on the PDF source with only the math tool on | `t-sum` and `t-avg` run on the JSON data source with its tools on beside the math tool | `a7b5913` |
+
+## improvement-7 (2026-12-09)
+
+Goal re-injection: the original request is re-sent at the tail of every model call, with the fixes found while testing it.
+
+| Area | Problem | How we saw it | Change | Commit |
+| --- | --- | --- | --- | --- |
+| ReAct prompt | The agent can drift from the requested metric, team, Grand Prix, season, or filters after tool calls | Tested a three-race Ferrari question on Gemini Flash Lite and Ollama Qwen3.5 4B, with a three-result batch on both and a simulated Gemini retry | LangGraph's per-call prompt ends with one reminder containing the verbatim query and an evidence check. The reminder stays out of saved messages and JSON exports. | `4796e3c` |
+| ReAct prompt and tool dispatch | Llama treated the reminder as a new user turn and repeated lookups until the step limit | `f1-agent-runs-2026-12-08-17-20.json` has 18 repeated calls in `t-list-documents` and 16 in `t-read-document`; replaying the tool observations reproduced the effect | Append the reminder to a copy of the last tool result. Skip duplicate tool requests and make one tool-free answer call after a batch of duplicates. Both queries completed with one tool call. | `1554696` |
+| Stream cancellation | A provider could keep retrying after the client disconnected | Reproduced on `main` by closing a streaming HTTP connection after a simulated busy response | Cancel the streaming task once and explicitly close the event iterators so LangGraph can stop the provider call. | `926ace2` |
+| `list_events` | Llama recounted the event list and answered 23 despite the tool reporting 24 | First completed replay of `t-list-events` from the attached export | The prompt tells the model to use the event total at the start of the result. The replay answered 24 in three steps. | `1554696` |
+
+## improvement-6 (2026-12-08)
+
+| Area | Problem | How we saw it | Change | Commit |
+| --- | --- | --- | --- | --- |
+| `query_updates` | Raw rows and repeated PDF paths filled the model context for a simple count | McLaren 2024 returned 14,619 characters for a total of 55 upgrades | Return the total and one optional `group_by` breakdown. Use the FIA collection label in the observation and keep the PDF references in the artifact. The same count now takes 93 characters and retains all 24 references. | `8806e60` |
+
+## improvement-5 (2026-12-08)
+
+| Area | Problem | How we saw it | Change | Commit |
+| --- | --- | --- | --- | --- |
+| Tool tests | A test could run a tool unrelated to its question | Llama called `read_document` in `t-pit-stops` with race data on | Enable the target tool for single runs, batches, and retries. The `web_search` test also enables `read_web_page` to open the result. Verified the available tools for all 19 test settings. | `10d0613` |
+| OpenF1 driver filter | Reversing the order of the full name hid an existing driver | Isolated `t-pit-stops` sent `Leclerc, Charles` and received a no-match result | Match the given and family names in either order. The rerun called only `pit_stops` and returned Leclerc's stop on lap 15. | `6d035d3` |
+
+## improvement-3 (2026-12-08)
+
 Found by the first batches on improvement-2: Qwen3.5 4B 18 of 19, Llama 3.2 3B 10 of 19 (4 on improvement-1).
 
 | Area | Problem | How we saw it | Change | Commit |
@@ -19,18 +52,6 @@ Found by the first batches on improvement-2: Qwen3.5 4B 18 of 19, Llama 3.2 3B 1
 | `read_event` | The JSON path had to be found first | Llama invented `Data/Extracted/2025/Monaco/front-corner-update.json` in every batch | Takes `season`, `grand_prix`, `team`; `path` optional. Ambiguous or unknown Grand Prix get the list of events | `01a1ed5` |
 | Tool tests | `t-read-event` needed two calls | Follows the change above | `minSteps` 3 | `01a1ed5` |
 | Tool tests | `t-list-events` asked a question `query_updates` answers better | Llama answered "which team declared the most updates at the 2025 Australian GP" with `query_updates`, the right tool for a count, and the test marked it as not calling the tool | New question only `list_events` answers: how many 2025 events the extracted data covers (24; `query_updates` counts 22 Grand Prix with updates) | `003260f` |
-| Tool tests | A test could run a tool unrelated to its question | Llama called `read_document` in `t-pit-stops` with race data on | Enable the target tool for single runs, batches, and retries. The `web_search` test also enables `read_web_page` to open the result. Verified the available tools for all 19 test settings. | `10d0613` |
-| OpenF1 driver filter | Reversing the order of the full name hid an existing driver | Isolated `t-pit-stops` sent `Leclerc, Charles` and received a no-match result | Match the given and family names in either order. The rerun called only `pit_stops` and returned Leclerc's stop on lap 15. | `6d035d3` |
-| `sum`, `avg` (new) | Models added and averaged figures by hand | Sums and means over the per Grand Prix breakdowns of `query_updates` | Two math tools, always on: `sum` and `avg` take a list of numbers and return the result with the working; the prompt says never to add or average by hand. Tool tests `t-sum`, `t-avg` | `70da581` |
-| `sum`, `avg` | A wrong `numbers` got LangChain's generic validation error, and the model wrote the call as text | Llama 3.2 3B on `t-avg` passed `numbers="query_updates"` (a tool name) with the filters of `query_updates`, then answered with the call as JSON text | `numbers` also accepts a string or strings ("4, 5, 5"); with no number in it the tool says to pass the figures and that it reads no data. Descriptions say to get the figures from the other tools first | `59cfc66` |
-| `query_updates` | `reason_category="all"` filtered out every row and returned TOTAL 0 | Llama 3.2 3B on `t-sum` answered 0 for McLaren at the 2025 Australian GP (4 updates) | `all`, `any`, `every`, `*` and empty filters mean no filter; an unknown reason category gets the list of valid ones | `59cfc66` |
-| Tool tests | Isolating the tool under test left `sum` and `avg` with no figures | Merging main into the math tools branch: the isolated settings ran math tests on the PDF source with only the math tool on | `t-sum` and `t-avg` run on the JSON data source with its tools on beside the math tool | `a7b5913` |
-
-## improvement-6 (2026-12-08)
-
-| Area | Problem | How we saw it | Change | Commit |
-| --- | --- | --- | --- | --- |
-| `query_updates` | Raw rows and repeated PDF paths filled the model context for a simple count | McLaren 2024 returned 14,619 characters for a total of 55 upgrades | Return the total and one optional `group_by` breakdown. Use the FIA collection label in the observation and keep the PDF references in the artifact. The same count now takes 93 characters and retains all 24 references. | `8806e60` |
 
 ## improvement-2 (2026-12-04)
 

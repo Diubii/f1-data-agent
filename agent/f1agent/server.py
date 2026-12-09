@@ -12,13 +12,15 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from collections.abc import AsyncIterator, Awaitable
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable
+from contextlib import aclosing
 from typing import Any, Literal, TypeVar
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+from starlette.types import Send
 
 from .config import FRONTEND_ORIGINS, ModelConfig, load_models
 from .evaluation import evaluate_answer
@@ -119,16 +121,40 @@ async def run(body: RunBody, request: Request) -> dict:
     )
 
 
+class AgentStreamingResponse(StreamingResponse):
+    def __init__(self, events: AsyncGenerator[str, None]) -> None:
+        # No proxy buffering: each line must reach the browser as soon as it is written.
+        super().__init__(events, media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
+        self.events = events
+
+    async def stream_response(self, send: Send) -> None:
+        send_body = super().stream_response
+
+        async def send_events() -> None:
+            async with aclosing(self.events):
+                await send_body(send)
+
+        # LangGraph needs to unwind its async tasks after cancellation. Starlette's
+        # disconnect scope can interrupt that cleanup with repeated cancellations.
+        task = asyncio.create_task(send_events())
+        try:
+            await asyncio.shield(task)
+        finally:
+            task.cancel()
+
+
 @app.post("/run/stream")
 async def run_stream(body: RunBody) -> StreamingResponse:
     """Same run as /run, streamed as NDJSON (one JSON event per line). When the browser aborts (Stop),
-    Starlette cancels the generator, which cancels the agent."""
+    the response cancels the agent task."""
     cfg, llm, disabled = _prepare(body)
 
-    async def events() -> AsyncIterator[str]:
+    async def events() -> AsyncGenerator[str, None]:
+        stream = stream_agent(llm, body.query, body.webSearch, body.dataSource, disabled, body.raceData)
         try:
-            async for event in stream_agent(llm, body.query, body.webSearch, body.dataSource, disabled, body.raceData):
-                yield json.dumps(event, ensure_ascii=False, default=str) + "\n"
+            async with aclosing(stream):
+                async for event in stream:
+                    yield json.dumps(event, ensure_ascii=False, default=str) + "\n"
         except asyncio.CancelledError:
             raise
         except Exception as exc:  # the status is already 200: report the failure as the last event
@@ -136,8 +162,7 @@ async def run_stream(body: RunBody) -> StreamingResponse:
             message = f"{cfg.label} failed: {type(exc).__name__}: {exc}"
             yield json.dumps({"type": "error", "message": message}, ensure_ascii=False) + "\n"
 
-    # No proxy buffering: each line must reach the browser as soon as it is written.
-    return StreamingResponse(events(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
+    return AgentStreamingResponse(events())
 
 
 @app.post("/evaluate")

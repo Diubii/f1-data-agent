@@ -241,7 +241,7 @@ Components, store, metrics and export stay untouched.
 
 ## The agent backend (`agent/`)
 
-Python, built like the course notebooks: LangChain chat models, `create_react_agent` from LangGraph for the ReAct loop; RAGAS and a structured-output LLM judge to evaluate the written answer.
+Python, built like the course notebooks: LangChain chat models and a LangGraph `StateGraph` for the ReAct loop. RAGAS and a structured-output LLM judge evaluate the written answer.
 
 | File | Role |
 | --- | --- |
@@ -296,7 +296,9 @@ A reply the provider cut at the token limit (`done_reason`/`finish_reason` = `le
 
 `read_document` and `read_web_page` extract each PDF page in pypdf's layout mode, so the columns of the submission tables stay apart (plain extraction runs the cells of a row together and models quote the wrong column); when layout mode loses text (rotated text, most cover pages) the plain text is used. Help for small models in the tools: a page read with `read_document` or `read_web_page` ends with a short index of the document's other pages, and a path that does not exist (`read_document`, `read_event`) gets the closest existing paths (`did_you_mean` in `tools.py`). Every OpenF1 tool writes its API URL in its output (`Source: …`), so the model cites the real URL.
 
-`stepCount` counts LLM calls plus tool calls. Token usage is the sum reported by the provider over every call; if any call does not report it, both counts are `null`.
+After a tool batch, the prompt appends the original question reminder to a copy of the last tool result. The saved conversation keeps the original query and tool results. The graph skips requests for the same tool and validated arguments within a run, including duplicates in a single batch. If a batch contains only duplicates, the graph makes one final model call with tools disabled.
+
+`stepCount` counts LLM calls plus tool requests sent for execution. Skipped duplicates are reported in `loop.redundantToolCalls` and excluded from the evaluation contexts. Token usage is the sum reported by the provider over every call. If any call does not report it, both counts are `null`.
 
 ## Post-hoc evaluation (RAGAS + LLM judge)
 
@@ -321,7 +323,7 @@ Validation happens **only once the answer is written**: the agent never sees the
 | `executionAccuracy` | Execution accuracy | 0–1 | higher | evaluated | 1 when the answer matches `expected.answer`, otherwise 0. The mean is the share of correct answers |
 | `loops` | Loop count | count | lower | reported | Iterations of the ReAct loop (one model call each) |
 | `toolCalls` | Tool calls | count | lower | reported | Tools called by the agent |
-| `redundantToolCalls` | Repeated calls | count | lower | reported | Tool calls repeating an earlier call with the same arguments |
+| `redundantToolCalls` | Repeated calls | count | lower | reported | Duplicate tool requests skipped within the run |
 | `faithfulness` | Faithfulness | 0–1 | higher | judged | RAGAS: share of the answer's claims supported by the tool observations |
 | `answerRelevancy` | Answer relevancy | 0–1 | higher | judged | RAGAS: how directly the answer addresses the question (embeddings) |
 | `contextUtilization` | Context utilization | 0–1 | higher | judged | RAGAS: how useful the retrieved observations were for the answer |

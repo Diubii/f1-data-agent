@@ -157,7 +157,7 @@ export const METRICS: readonly MetricDefinition[] = [
     id: "redundantToolCalls",
     group: "loop",
     label: "Repeated calls",
-    description: "Tool calls that repeat an earlier call with the same arguments: a sign the agent is going round in circles.",
+    description: "Duplicate requests for the same tool and validated arguments that the agent skipped during this run.",
     unit: "count",
     better: "lower",
     origin: "reported",
