@@ -44,8 +44,3 @@ Goal re-injection: the original request is re-sent at the tail of every model ca
 | Area | Problem | How we saw it | Change | Commit |
 | --- | --- | --- | --- | --- |
 | ReAct prompt | The agent can drift from the requested metric, team, Grand Prix, season, or filters after tool calls | Tested a three-race Ferrari question on Gemini Flash Lite and Ollama Qwen3.5 4B, with a three-result batch on both and a simulated Gemini retry | LangGraph's per-call prompt ends with one reminder containing the verbatim query and an evidence check. The reminder stays out of saved messages and JSON exports. | `4796e3c` |
-
-## Unreleased
-
-| Area | Problem | How we saw it | Change | Commit |
-| --- | --- | --- | --- | --- |
