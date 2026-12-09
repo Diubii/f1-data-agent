@@ -17,12 +17,12 @@ from .config import ModelConfig, google_api_key, ollama_base_url
 
 # Ollama loads models with a 4096-token window unless told otherwise, and silently drops the start of
 # longer prompts (system prompt and question included). A few PDF pages already exceed that.
-DEFAULT_NUM_CTX = 32768
+DEFAULT_NUM_CTX = 4096*8
 
 # Ollama sets no real output cap (with context shift a call can generate for ever): a small model stuck
 # repeating itself kept one call going for over ten minutes. Past this cap the reply ends with
 # done_reason "length", which the agent reports as an incomplete answer.
-DEFAULT_NUM_PREDICT = 4096
+DEFAULT_NUM_PREDICT = 4096*16
 
 
 class ModelUnavailable(RuntimeError):
