@@ -1,9 +1,9 @@
 import { createSignal } from "solid-js";
-import type { DataSource } from "../agent";
+import type { DataSource, EvaluationSuite } from "../agent";
 import { DEFAULT_QUERY_SET_ID, PRESET_QUERY_SETS } from "../data/queries";
 
 /**
- * Model, judge and toggles live in the query string (?model=…&judge=…&web=on&race=on&eval=off),
+ * Model, judge and toggles live in the query string (?model=…&judge=…&web=on&race=on&eval=off&suite=judge),
  * so a link reopens the same setup. When TanStack Router arrives
  * (charts page) they become typed search params of the route.
  */
@@ -22,6 +22,10 @@ const [modelId, setModelIdSignal] = createSignal<string | null>(params.get("mode
 const [judgeModelId, setJudgeModelIdSignal] = createSignal<string | null>(params.get("judge"));
 // On by default: every answer is judged once it is written.
 const [evaluate, setEvaluateSignal] = createSignal<boolean>(params.get("eval") !== "off");
+// RAGAS and the LLM judge by default; `?suite=judge` runs the LLM judge alone.
+const [evaluationSuite, setEvaluationSuiteSignal] = createSignal<EvaluationSuite>(
+  params.get("suite") === "judge" ? "judge" : "full",
+);
 
 const [webSearch, setWebSearchSignal] = createSignal<boolean>(params.get("web") === "on");
 
@@ -40,7 +44,7 @@ const [querySetId, setQuerySetIdSignal] = createSignal<string>(
     : DEFAULT_QUERY_SET_ID,
 );
 
-export { modelId, judgeModelId, webSearch, raceData, evaluate, dataSource, disabledTools, querySetId };
+export { modelId, judgeModelId, webSearch, raceData, evaluate, evaluationSuite, dataSource, disabledTools, querySetId };
 
 /** Switches one tool on or off; kept in the query string as `?off=name,name`. */
 export function setToolEnabled(name: string, enabled: boolean) {
@@ -86,10 +90,20 @@ export function setEvaluate(value: boolean) {
   writeParam("eval", value ? null : "off");
 }
 
+export function setEvaluationSuite(value: EvaluationSuite) {
+  setEvaluationSuiteSignal(value);
+  writeParam("suite", value === "full" ? null : value);
+}
+
 export function setQuerySetId(id: string) {
   setQuerySetIdSignal(id);
   writeParam("queries", id === DEFAULT_QUERY_SET_ID ? null : id);
 }
+
+export const EVALUATION_SUITE_LABELS: Record<EvaluationSuite, string> = {
+  judge: "LLM judge",
+  full: "RAGAS + LLM judge",
+};
 
 export const DATA_SOURCE_LABELS: Record<DataSource, string> = {
   pdf: "PDF documents",

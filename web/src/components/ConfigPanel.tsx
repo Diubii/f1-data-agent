@@ -3,19 +3,22 @@ import { Select } from "@kobalte/core/select";
 import { RadioGroup } from "@kobalte/core/radio-group";
 import { Switch as Toggle } from "@kobalte/core/switch";
 import { Checkbox } from "@kobalte/core/checkbox";
-import { toolsFor, type DataSource, type ModelInfo, type ToolInfo } from "../agent";
+import { toolsFor, type DataSource, type EvaluationSuite, type ModelInfo, type ToolInfo } from "../agent";
 import { PRESET_QUERY_SETS, presetQuerySetById, TEST_QUERIES, type PresetQuery, type PresetQuerySet } from "../data/queries";
 import type { BatchKind, BatchProgress } from "../lib/runner";
 import { toolTestResult, type ToolTestResult } from "../lib/toolTests";
 import {
   DATA_SOURCE_LABELS,
+  EVALUATION_SUITE_LABELS,
   dataSource,
   evaluate,
+  evaluationSuite,
   disabledTools,
   querySetId,
   setToolEnabled,
   setDataSource,
   setEvaluate,
+  setEvaluationSuite,
   setQuerySetId,
   setRaceData,
   setToolsEnabled,
@@ -154,11 +157,34 @@ export function ConfigPanel(props: Props) {
         <h2 class="panel-head">Evaluation</h2>
         <ToggleRow
           label="Evaluate answers"
-          description="Once the agent has written its answer, a judge model scores it with RAGAS and a rubric. Not counted in the run’s latency or tokens."
+          description="Once the agent has written its answer, a judge model scores it. Not counted in the run’s latency or tokens."
           checked={evaluate()}
           onChange={setEvaluate}
           disabled={props.busy}
         />
+        <RadioGroup
+          class="flex flex-col gap-2"
+          value={evaluationSuite()}
+          onChange={(v) => setEvaluationSuite(v as EvaluationSuite)}
+          disabled={props.busy || !evaluate()}
+        >
+          <RadioGroup.Label class="label">Evaluation suite</RadioGroup.Label>
+          <div class="grid grid-cols-2 border border-muted">
+            <For each={Object.entries(EVALUATION_SUITE_LABELS)}>
+              {([value, label]) => (
+                <RadioGroup.Item value={value} class="relative">
+                  <RadioGroup.ItemInput class="peer" />
+                  <RadioGroup.ItemLabel class="flex h-10 cursor-pointer items-center justify-center px-2 text-sm font-semibold text-ink-2 transition-colors duration-(--dur-micro) peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-3 peer-focus-visible:outline-(--color-focus) hover:bg-paper-3 data-checked:bg-ink data-checked:text-paper data-disabled:cursor-not-allowed data-disabled:opacity-55">
+                    {label}
+                  </RadioGroup.ItemLabel>
+                </RadioGroup.Item>
+              )}
+            </For>
+          </div>
+          <RadioGroup.Description class="text-sm text-muted">
+            LLM judge: one rubric call per answer, RAGAS scores read n/a. RAGAS + LLM judge: also faithfulness, answer relevancy, context utilization and factual correctness, with more calls and an embedding model.
+          </RadioGroup.Description>
+        </RadioGroup>
         <Show when={props.models}>
           {(models) => (
             <ModelSelect

@@ -9,6 +9,9 @@ Two families of scores, both produced by a judge model the user picks (independe
     factualCorrectness  claim overlap (F1) with the verified answer; only when the query has `expected.answer`
 - LLM judge: a rubric scored 1-5 per criterion with structured output, plus a pass/fail verdict.
 
+The `suite` picks what runs: "full" (default) computes both families, "judge" only the LLM judge (one model
+call per answer, no embedding model needed); the RAGAS scores are then null with no error.
+
 Every score is computed on its own: one failing (provider error, unparsable output) leaves it null and
 records why in `errors`, the others still count.
 """
@@ -20,7 +23,7 @@ import json
 import time
 import logging
 import warnings
-from typing import Any, Callable
+from typing import Any, Callable, Literal
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from pydantic import BaseModel, Field
@@ -37,6 +40,8 @@ logging.getLogger("instructor").setLevel(logging.CRITICAL)
 warnings.filterwarnings("ignore", category=DeprecationWarning, module=r"ragas\..*")
 
 RAGAS_METRICS = ("faithfulness", "answerRelevancy", "contextUtilization", "factualCorrectness")
+# "full": RAGAS and the LLM judge; "judge": the LLM judge alone.
+EvaluationSuite = Literal["full", "judge"]
 # Gemini counts its thinking against the output cap, and faithfulness lists every statement of the answer.
 JUDGE_MAX_TOKENS = 32768
 # Local thinking models (qwen3.5, gemma4) spend most of the budget reasoning before the JSON.
@@ -257,17 +262,22 @@ async def evaluate_answer(
     contexts: list[str],
     reference: str | None,
     on_event: Callable[[dict[str, Any]], None] | None = None,
+    suite: EvaluationSuite = "full",
 ) -> dict[str, Any]:
     """Score one written answer. Returns the dashboard's EvaluationResponse shape.
 
+    `suite` "judge" runs the LLM judge alone: the RAGAS scores stay null and are not listed in `errors`.
+
     `on_event` hears, as they happen, the `retry` (a score's model call refused by a busy provider, sent
     again after a pause) and `recovered` (that call went through) events, each with the score's `metric`."""
-    from ragas.metrics.collections import AnswerRelevancy, ContextUtilization, FactualCorrectness, Faithfulness
-
     started = time.perf_counter()
     judge_llm = build_llm(cfg)
-    ragas_llm, embeddings = _ragas_components(cfg)
     reference = (reference or "").strip() or None
+
+    if suite == "full":
+        from ragas.metrics.collections import AnswerRelevancy, ContextUtilization, FactualCorrectness, Faithfulness
+
+        ragas_llm, embeddings = _ragas_components(cfg)
 
     async def faithfulness():
         if not contexts:
@@ -310,16 +320,18 @@ async def evaluate_answer(
         retry_label.set(f"judge {cfg.label}, {name}")
         return await job
 
-    jobs = {
-        "faithfulness": faithfulness(),
-        "answerRelevancy": answer_relevancy(),
-        "contextUtilization": context_utilization(),
-        "factualCorrectness": factual_correctness(),
-        "judge": _judge(judge_llm, question, answer, contexts, reference),
-    }
+    jobs = {"judge": _judge(judge_llm, question, answer, contexts, reference)}
+    if suite == "full":
+        jobs |= {
+            "faithfulness": faithfulness(),
+            "answerRelevancy": answer_relevancy(),
+            "contextUtilization": context_utilization(),
+            "factualCorrectness": factual_correctness(),
+        }
     results = await asyncio.gather(*(labelled(name, job) for name, job in jobs.items()), return_exceptions=True)
 
-    metrics: dict[str, float | None] = {}
+    # Judge only: the RAGAS scores were not asked for, so they are null with no reason in `errors`.
+    metrics: dict[str, float | None] = {name: None for name in RAGAS_METRICS}
     errors: dict[str, str] = {}
     judge: dict[str, Any] | None = None
     for name, result in zip(jobs, results):
@@ -347,6 +359,7 @@ async def evaluate_answer(
 
     return {
         "judgeModelId": cfg.id,
+        "suite": suite,
         "metrics": metrics,
         "judge": judge,
         "errors": errors,

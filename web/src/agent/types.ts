@@ -138,6 +138,9 @@ export interface LoopStats {
   retries?: number;
 }
 
+/** What the post-hoc evaluation runs: the LLM judge alone, or RAGAS and the LLM judge. */
+export type EvaluationSuite = "judge" | "full";
+
 /** Post-hoc evaluation request: sent only once the answer is written. */
 export interface EvaluationRequest {
   question: string;
@@ -146,6 +149,8 @@ export interface EvaluationRequest {
   /** Verified answer (`expected.answer`), when the preset query has one. */
   reference?: string | null;
   judgeModelId: string;
+  /** "full" (default): RAGAS and the LLM judge. "judge": the LLM judge alone, RAGAS scores stay null. */
+  suite?: EvaluationSuite;
   signal?: AbortSignal;
   /** Live events while the judge works: a busy provider retried, and when it answers again. */
   onEvent?: (event: EvaluationStreamEvent) => void;
@@ -166,6 +171,8 @@ export interface JudgeCriterion {
 
 export interface EvaluationResponse {
   judgeModelId: string;
+  /** The suite that ran; missing on results saved before the choice existed (they ran "full"). */
+  suite?: EvaluationSuite;
   /** RAGAS scores (0–1) and the judge's score (0–1) and verdict (1/0). null = not measurable, see `errors`. */
   metrics: {
     faithfulness: number | null;
@@ -209,6 +216,6 @@ export interface AgentClient {
   listTools(): Promise<ToolInfo[]>;
   /** Must honour `signal` and throw a readable `Error` on failure. */
   run(request: AgentRequest): Promise<AgentResponse>;
-  /** Scores a written answer with RAGAS and an LLM judge. Same error and `signal` rules as `run`. */
+  /** Scores a written answer with an LLM judge, and RAGAS when `suite` is "full". Same error and `signal` rules as `run`. */
   evaluate(request: EvaluationRequest): Promise<EvaluationResponse>;
 }
