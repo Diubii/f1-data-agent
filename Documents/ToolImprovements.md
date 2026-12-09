@@ -6,6 +6,15 @@ Improvements are grouped under the git tag that marks them (`improvement-N`, an 
 
 ## Unreleased
 
+## improvement-7 (2026-12-09)
+
+Goal re-injection: the original request is re-sent at the tail of every model call.
+
+| Area | Problem | How we saw it | Change | Commit |
+| --- | --- | --- | --- | --- |
+| ReAct prompt | The agent can drift from the requested metric, team, Grand Prix, season, or filters after tool calls | Tested a three-race Ferrari question on Gemini Flash Lite and Ollama Qwen3.5 4B, with a three-result batch on both and a simulated Gemini retry | LangGraph's per-call prompt ends with one reminder containing the verbatim query and an evidence check. The reminder stays out of saved messages and JSON exports. | `4796e3c` |
+| ReAct prompt and tool dispatch | Llama treated the reminder as a new user turn and repeated lookups until the step limit | `f1-agent-runs-2026-12-08-17-20.json` has 18 repeated calls in `t-list-documents` and 16 in `t-read-document`; replaying the tool observations reproduced the effect | Append the reminder to a copy of the last tool result. Skip duplicate tool requests and make one tool-free answer call after a batch of duplicates. Both queries completed with one tool call. | `1554696` |
+
 ## improvement-6 (2026-12-08)
 
 | Area | Problem | How we saw it | Change | Commit |
@@ -22,9 +31,7 @@ Improvements are grouped under the git tag that marks them (`improvement-N`, an 
 
 | Area | Problem | How we saw it | Change | Commit |
 | --- | --- | --- | --- | --- |
-| ReAct prompt | The agent can drift from the requested metric, team, Grand Prix, season, or filters after tool calls | Tested a three-race Ferrari question on Gemini Flash Lite and Ollama Qwen3.5 4B, with a three-result batch on both and a simulated Gemini retry | LangGraph's per-call prompt ends with one reminder containing the verbatim query and an evidence check. The reminder stays out of saved messages and JSON exports. | `4796e3c` |
 | Stream cancellation | A provider could keep retrying after the client disconnected | Reproduced on `main` by closing a streaming HTTP connection after a simulated busy response | Cancel the streaming task once and explicitly close the event iterators so LangGraph can stop the provider call. | `926ace2` |
-| ReAct prompt and tool dispatch | Llama treated the reminder as a new user turn and repeated lookups until the step limit | `f1-agent-runs-2026-12-08-17-20.json` has 18 repeated calls in `t-list-documents` and 16 in `t-read-document`; replaying the tool observations reproduced the effect | Append the reminder to a copy of the last tool result. Skip duplicate tool requests and make one tool-free answer call after a batch of duplicates. Both queries completed with one tool call. | `1554696` |
 | `list_events` | Llama recounted the event list and answered 23 despite the tool reporting 24 | First completed replay of `t-list-events` from the attached export | The prompt tells the model to use the event total at the start of the result. The replay answered 24 in three steps. | `1554696` |
 
 ## improvement-3 (2026-12-08)
