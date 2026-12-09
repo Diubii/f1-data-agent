@@ -320,11 +320,12 @@ WEB_TOOLS = [web_search, read_web_page]
 
 def tool_catalogue() -> list[dict[str, str]]:
     """Every tool the agent can get, for the dashboard's Tools list: name, label, first paragraph of the docstring,
-    group (`pdf`, `json`, `web`, `openf1`) and, for the race data tools, the category they are listed under."""
+    group (`pdf`, `json`, `web`, `math`, `openf1`) and, for the race data tools, the category they are listed under."""
     from .json_tools import JSON_TOOLS
+    from .math_tools import MATH_TOOLS
     from .openf1_tools import OPENF1_CATEGORIES
 
-    groups: list[tuple[str, str | None, list]] = [("pdf", None, PDF_TOOLS), ("json", None, JSON_TOOLS), ("web", None, WEB_TOOLS)]
+    groups: list[tuple[str, str | None, list]] = [("pdf", None, PDF_TOOLS), ("json", None, JSON_TOOLS), ("web", None, WEB_TOOLS), ("math", None, MATH_TOOLS)]
     groups += [("openf1", category, tools) for category, tools in OPENF1_CATEGORIES.items()]
     catalogue = []
     for group, category, tools in groups:
@@ -351,12 +352,13 @@ def get_tools(
     disabled: frozenset[str] = frozenset(),
     race_data: bool = False,
 ) -> list:
-    """Tools for one run: the data source's set, the web and race data (OpenF1) sets when enabled, minus the
+    """Tools for one run: the data source's set, the math tools (always), the web and race data (OpenF1) sets when enabled, minus the
     tools the user switched off."""
     from .json_tools import JSON_TOOLS
+    from .math_tools import MATH_TOOLS
     from .openf1_tools import OPENF1_TOOLS
 
-    tools = JSON_TOOLS if data_source == "json" else PDF_TOOLS
+    tools = [*(JSON_TOOLS if data_source == "json" else PDF_TOOLS), *MATH_TOOLS]
     if web_search_enabled:
         tools = [*tools, *WEB_TOOLS]
     if race_data:

@@ -191,7 +191,7 @@ export interface EvaluationResponse {
 }
 
 /** Which runs get the tool: those on that data source, those with web search on, or those with race data on. */
-export type ToolGroup = DataSource | "web" | "openf1";
+export type ToolGroup = DataSource | "web" | "math" | "openf1";
 
 /** One tool of the agent, as the backend lists it (`GET /tools`). */
 export interface ToolInfo {
