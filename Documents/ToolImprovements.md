@@ -12,47 +12,32 @@ Found by the first tool test batches (Llama 3.2 3B and Qwen3.5 4B on Ollama, 19 
 | --- | --- | --- | --- | --- |
 | `read_document`, `read_web_page` | Models stopped at the cover page | Llama read page 1 only and said Ferrari declared nothing | Every page read ends with a short index of the document's other pages | `202d420` |
 | `read_document`, `read_web_page` | The model quoted the wrong column of the submission tables. Each FIA submission is a table with columns such as "Geometric differences" and "Brief description"; pypdf's plain extraction writes a row's cells one after the other on the same line, so the model could not tell where one column ended and the next began | Qwen quoted the start of the "Brief description" cell as if it were the "Geometric differences" cell | Pages are extracted in pypdf's layout mode, which keeps each column at its horizontal position, so the cells of a row stay apart. When layout mode loses text (rotated text: 69 of 819 pages, mostly covers) the plain text is used | `147c2fe` |
-
-## improvement-2 (2026-12-04)
-
-From here on tools take what a person would say (a team name, a season and a Grand Prix) instead of ids to look up first, so step counts and latency are not comparable with improvement-1.
-
-| Area | Problem | How we saw it | Change | Commit |
-| --- | --- | --- | --- | --- |
 | `read_document`, `read_web_page` | Reading a team's submission took two calls (index, then the page) | Llama 3.2 3B made one call in all 19 runs: it read the cover and invented the rest | New `team` argument returns all the pages of that team (each page belongs to the last team heading before it; checked on the 710 team entries of the extracted JSON: all found, on the right pages) | `d0eeaeb` |
-| OpenF1 tools | Every race data tool (results, laps, pit stops, tyres, weather…) only accepted a `session_key`, an internal OpenF1 number such as 9590. To get it the model first had to call `find_sessions`, read the key in its output, then call the tool with it: two calls in a chain | Llama 3.2 3B never chained the calls: in 10 of 11 OpenF1 tests it wrote the first call inside the second, `"session_key": find_sessions(…)`, as JSON text, so no tool ran | The 11 session tools take the session the way a person names it: `season`, `grand_prix` and `session_name` (default Race), e.g. `pit_stops(season=2024, grand_prix="Italian", driver="Leclerc")`, and find the key themselves. `session_key` stays as an optional alternative. An ambiguous Grand Prix name gets the list of candidates, a missing session says so, and a cancelled and rescheduled race resolves to the one that ran | `e2ec787` |
 
-## improvement-3 (2026-12-08)
+## improvement-2 (2026-12-08)
 
-Found by the first batches on improvement-2: Qwen3.5 4B 18 of 19, Llama 3.2 3B 10 of 19 (4 on improvement-1). The common thread: the tools now compute what a question asks instead of leaving it to the model, and say which question they answer.
+Found by the batches on improvement-1. Tools now take what a person would say (a season, a Grand Prix, a driver name) instead of ids to look up first, compute what a question asks instead of leaving it to the model, and say which question they answer. Step counts and latency are not comparable with improvement-1.
 
 | Area | Problem | How we saw it | Change | Commit |
 | --- | --- | --- | --- | --- |
+| OpenF1 tools | Every race data tool (results, laps, pit stops, tyres, weather…) only accepted a `session_key`, an internal OpenF1 number such as 9590. To get it the model first had to call `find_sessions`, read the key in its output, then call the tool with it: two calls in a chain | Llama 3.2 3B never chained the calls: in 10 of 11 OpenF1 tests it wrote the first call inside the second, `"session_key": find_sessions(…)`, as JSON text, so no tool ran | The 11 session tools take the session the way a person names it: `season`, `grand_prix` and `session_name` (default Race), e.g. `pit_stops(season=2024, grand_prix="Italian", driver="Leclerc")`, and find the key themselves. `session_key` stays as an optional alternative. An ambiguous Grand Prix name gets the list of candidates, a missing session says so, and a cancelled and rescheduled race resolves to the one that ran | `e2ec787` |
 | `position_changes` | The tool listed every position change of a driver during the race (25 rows for the test) and left the model to find the worst one. "Worst" or "lowest" position means the largest number (P9 is lower than P3), which the model read the other way round | Qwen on `t-position-changes` answered P3: the output listed P9, but it took "lowest" as the smallest number after the start | The first line of the output is the summary the question needs: start, finish, best (highest, smallest number) and worst (lowest, largest number) position | `bb54ee1` |
 | OpenF1 descriptions | The model picked the wrong tool, because descriptions said what a tool returns rather than which question it answers | Llama answered "fastest lap" with `session_result`, which gives a time, but the total race time, not a lap time; it also used `session_result` for "lowest running position", which only has the final classification | Descriptions and prompt sentences open with the question the tool answers and say what it does not hold when a neighbour could be mistaken for it: "Who finished where… It has no lap times", "The fastest lap of a session", "best and worst (lowest) position" | `bb54ee1` |
 | `tyre_stints` | The tool listed every stint of each driver (compound and laps) and the model had to work out which one was the last | Llama answered "medium" for the final stint, while the last stint in the output was hard, laps 16 to 53 | The last stint of each driver is marked "final stint" in the output, so the answer is read, not deduced | `bb54ee1` |
 | OpenF1 driver filter | The `driver` argument identifies a car (car number, surname or three-letter code), but the model used it for a finishing position or mixed driver and team. "Second place" became driver "2", which the tool reads as car number 2, not P2; driver 16 (Leclerc, Ferrari) came with team "Alpine", which matches no car. The tool answered only "no match", so the model did not know what to fix | Llama on the OpenF1 tests | The no-match message explains the argument: driver is a car number, surname or code (e.g. 16, Leclerc, LEC), not a finishing position, and leaving driver and team out returns every car, from which the model can pick the one in a given position | `bb54ee1` |
 | `read_event` | Reading the details of a declaration needed the path of its JSON file, which only `list_events` returns: two calls in a chain, and small models guessed the path instead | Llama invented `Data/Extracted/2025/Monaco/front-corner-update.json` in every batch: a path that does not exist, so the read failed | `read_event` takes the event the way a person names it: `season`, `grand_prix` and optionally `team`, e.g. `read_event(season=2025, grand_prix="Monaco", team="Ferrari")`; `path` stays optional. An ambiguous or unknown Grand Prix gets the list of events of that season to pick from | `01a1ed5` |
-
-## improvement-4 (2026-12-08)
-
-| Area | Problem | How we saw it | Change | Commit |
-| --- | --- | --- | --- | --- |
 | OpenF1 driver filter | A driver's full name was matched only in the order "given name, family name". "Charles Leclerc" found car 16; "Leclerc, Charles" or "Leclerc Charles" found nothing, as if the driver had not raced | `t-pit-stops` run with only `pit_stops` on: the model sent `driver="Leclerc, Charles"` and got a no-match result | The filter accepts the given and family names in either order, as well as the car number, surname and code. The rerun called only `pit_stops` and returned Leclerc's stop on lap 15 | `6d035d3` |
 
-## improvement-5 (2026-12-08)
+## improvement-3 (2026-12-09)
+
+Compact aggregates and math tools: the model gets totals in a few characters and never adds or averages by hand.
 
 | Area | Problem | How we saw it | Change | Commit |
 | --- | --- | --- | --- | --- |
 | `query_updates` | Raw rows and repeated PDF paths filled the model context for a simple count | McLaren 2024 returned 14,619 characters for a total of 55 upgrades | Return the total and one optional `group_by` breakdown. Use the FIA collection label in the observation and keep the PDF references in the artifact. The same count now takes 93 characters and retains all 24 references. | `8806e60` |
-
-## improvement-6 (2026-12-09)
-
-| Area | Problem | How we saw it | Change | Commit |
-| --- | --- | --- | --- | --- |
 | `sum`, `avg` (new) | Models added and averaged figures by hand, and made mistakes | Sums and means over the per Grand Prix breakdowns of `query_updates` | We added two math tools, always on: `sum` adds a list of numbers and `avg` averages it, and both return the result with the working. The prompt says never to add or average by hand | `70da581` |
 
-## improvement-7 (2026-12-09)
+## improvement-4 (2026-12-09)
 
 Goal re-injection: the original request is re-sent at the tail of every model call.
 
