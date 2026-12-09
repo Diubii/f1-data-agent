@@ -58,7 +58,8 @@ def _chain(exc: BaseException):
 
 # Google answers 429 both for a per-minute rate limit (wait and retry) and for a used-up daily quota, or a
 # model with no free quota at all (retrying only waits for ever). The quota id tells them apart.
-_QUOTA_EXHAUSTED = re.compile(r"PerDay|limit: 0\b")
+# A 402 (prepaid credits used up) also carries RESOURCE_EXHAUSTED, but only a top-up helps.
+_QUOTA_EXHAUSTED = re.compile(r"PerDay|limit: 0\b|\b402\b.*credits")
 
 
 def is_quota_exhausted(exc: BaseException) -> bool:
@@ -71,6 +72,11 @@ class QuotaExhausted(RuntimeError):
 
 
 def _quota_error(exc: BaseException) -> QuotaExhausted:
+    if any(re.search(r"\b402\b", str(e)) for e in _chain(exc)):
+        return QuotaExhausted(
+            "The prepaid credits of this API key are used up (402 Payment Required): top up the billing in "
+            "AI Studio or pick another model."
+        )
     if any(re.search(r"limit: 0\b", str(e)) for e in _chain(exc)):
         return QuotaExhausted("This model has no quota on this API key (429, limit 0): pick another model or use a paid key.")
     return QuotaExhausted(

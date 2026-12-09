@@ -10,3 +10,6 @@ Data/UpdateData/
 
 #Ignore the Graphs that can be recreated via script
 DataElaboration/grafici_confronto/
+
+.agents/
+.claude/

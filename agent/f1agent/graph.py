@@ -37,7 +37,7 @@ from .llms import retry_label
 from .openf1_tools import OPENF1_NAMES
 from .tools import DataSource, get_tools
 
-RECURSION_LIMIT = 50
+RECURSION_LIMIT = 200
 # A tool call written as text in the reply: {"name": "session_result", "parameters": {...}}
 TEXT_TOOL_CALL = re.compile(r'\{\s*"name"\s*:\s*"([A-Za-z_]\w*)"\s*,\s*"(?:parameters|arguments)"\s*:')
 
