@@ -6,7 +6,8 @@ import { runs, type RunRecord } from "../store/runs";
 
 /**
  * Enable the tool under test and the settings it needs. The web search test also reads the PDF it finds.
- * A math test runs on the JSON data source with its tools on, since sum and avg need figures to work on.
+ * A math test runs on the JSON data source with its tools on, since the math tools need figures to work on.
+ * The mul test also has div, since its percentage takes a division first.
  * Null when the backend catalogue does not contain a required tool.
  */
 export function settingsForTool(tool: string | undefined, tools: readonly ToolInfo[]): RunSettings | null {
@@ -17,6 +18,7 @@ export function settingsForTool(tool: string | undefined, tools: readonly ToolIn
   const raceData = info.group === "openf1";
   const allowed = new Set([info.name]);
   if (info.name === "web_search") allowed.add("read_web_page");
+  if (info.name === "mul") allowed.add("div");
   if (info.group === "math") for (const t of tools) if (t.group === "json") allowed.add(t.name);
   return {
     dataSource,

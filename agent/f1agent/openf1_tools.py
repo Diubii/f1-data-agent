@@ -524,6 +524,72 @@ def lap_times(
     return "\n".join(lines), sources
 
 
+COMPETITIVE_SESSIONS = ("Sprint Qualifying", "Sprint", "Qualifying", "Race")
+
+
+@tool(response_format="content_and_artifact")
+@_guard
+def supertimes(
+    season: int | None = None,
+    grand_prix: str | None = None,
+    sessions: Literal["weekend", "competitive"] = "weekend",
+    session_key: int | None = None,
+) -> ToolOutput:
+    """How fast each team was over a race weekend: its supertime, the team's best lap as a percentage of the weekend's fastest lap.
+
+    For every team it takes the fastest lap set by either of its cars in the weekend's sessions; the supertime is
+    that lap divided by the fastest lap of anyone, times 100. 100% is the fastest team; 101% is 1% slower. It also
+    gives the gap in seconds and who set the lap, in which session. Teams ranked quickest first.
+
+    Args:
+        season: 2024, 2025 or 2026.
+        grand_prix: the Grand Prix, circuit, city or country, e.g. "Italian", "Monza", "Abu Dhabi".
+        sessions: "weekend" (default): every session, practice included (the usual supertime); "competitive":
+            qualifying, sprint qualifying, sprint and race only.
+        session_key: instead of season and grand_prix, the numeric key of any session of that weekend.
+    """
+    session_key, error = _resolve_session(session_key, season, grand_prix, "Race")
+    if error:
+        return error, []
+    meeting_key = _session(session_key)["meeting_key"]
+    rows, sessions_url = _get("sessions", meeting_key=meeting_key)
+    chosen = [
+        r for r in sorted(rows, key=lambda r: r.get("date_start") or "")
+        if not r.get("is_cancelled") and (sessions == "weekend" or r.get("session_name") in COMPETITIVE_SESSIONS)
+    ]
+    weekend = _session_label(session_key).rsplit(",", 1)[0]
+    sources = [_source(f"sessions, {weekend}", sessions_url)]
+    best: dict[str, tuple[float, int, int, str]] = {}  # team -> (lap, car number, session key, session name)
+    read = []
+    for s in chosen:
+        key = s["session_key"]
+        laps, url = _get("laps", session_key=key)
+        sources.append(_source(f"laps, {weekend}, {s['session_name']}", url))
+        read.append(s["session_name"])
+        drivers = _drivers(key)
+        for lap in laps:
+            duration = lap.get("lap_duration")
+            team = (drivers.get(lap.get("driver_number")) or {}).get("team_name")
+            if not isinstance(duration, (int, float)) or not team:
+                continue
+            if team not in best or duration < best[team][0]:
+                best[team] = (float(duration), lap["driver_number"], key, s["session_name"])
+    if not best:
+        return f"OpenF1 has no timed laps for {weekend}.", sources
+    ranked = sorted(best.items(), key=lambda item: item[1][0])
+    fastest = ranked[0][1][0]
+    scope = "every session" if sessions == "weekend" else "competitive sessions only"
+    lines = [
+        f"{weekend}, supertimes ({scope}: {', '.join(read)}). Supertime = team's best lap / fastest lap x 100.",
+        f"Fastest lap of the weekend: {_time(fastest)} ({ranked[0][1][0]:.3f} s).",
+    ]
+    for i, (team, (lap, number, key, name)) in enumerate(ranked, 1):
+        gap = "fastest" if lap == fastest else f"+{lap - fastest:.3f}s"
+        lines.append(f"{i}. {team}: {lap / fastest * 100:.3f}% ({_time(lap)}, {gap}), {_who(key, number)}, {name}")
+    lines.append("Lap times as OpenF1 records them: laps later deleted for track limits are not marked.")
+    return "\n".join(lines), sources
+
+
 @tool(response_format="content_and_artifact")
 @_guard
 def position_changes(
@@ -797,7 +863,7 @@ def race_control(
 OPENF1_CATEGORIES: dict[str, list] = {
     "Sessions": [find_sessions, session_drivers],
     "Results": [session_result, starting_grid, championship_standings],
-    "Timing": [lap_times, position_changes, overtakes],
+    "Timing": [lap_times, supertimes, position_changes, overtakes],
     "Strategy": [pit_stops, tyre_stints],
     "Conditions": [weather, race_control],
 }

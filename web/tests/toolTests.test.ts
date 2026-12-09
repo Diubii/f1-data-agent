@@ -18,11 +18,14 @@ const catalogue = [
   tool("tyre_stints", "openf1"),
   tool("sum", "math"),
   tool("avg", "math"),
+  tool("mul", "math"),
+  tool("div", "math"),
 ];
 
 function expectedTools(name: string): string[] {
   if (name === "web_search") return ["web_search", "read_web_page"];
-  if (name === "sum" || name === "avg") return ["query_updates", "read_event", name];
+  if (name === "mul") return ["query_updates", "read_event", "mul", "div"];
+  if (["sum", "avg", "div"].includes(name)) return ["query_updates", "read_event", name];
   return [name];
 }
 
