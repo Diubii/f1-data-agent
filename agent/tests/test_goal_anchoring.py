@@ -75,7 +75,7 @@ class GoalAnchoringTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("<original_request>", json.dumps(history))
         self.assertEqual(response["stepCount"], 6)
 
-    async def test_duplicate_requests_are_skipped_and_force_one_final_answer(self):
+    async def test_duplicate_requests_are_skipped_and_force_a_final_answer_after_two_batches(self):
         executed = []
 
         @tool
@@ -96,6 +96,9 @@ class GoalAnchoringTest(unittest.IsolatedAsyncioTestCase):
             AIMessage(content="", tool_calls=[
                 {"name": "list_documents", "args": {"season": 2025}, "id": "only-duplicate"},
             ]),
+            AIMessage(content="", tool_calls=[
+                {"name": "list_documents", "args": {"season": 2026}, "id": "again-duplicate"},
+            ]),
             AIMessage(content="2026: 21 documents."),
         ])
 
@@ -103,20 +106,62 @@ class GoalAnchoringTest(unittest.IsolatedAsyncioTestCase):
             events = [event async for event in stream_agent(model, "How many documents are available for 2026?")]
 
         self.assertCountEqual(executed, [(2026, None), (2025, None)])
-        self.assertEqual(model.tools_enabled, [True, True, True, False])
+        self.assertEqual(model.tools_enabled, [True, True, True, True, False])
         self.assertIn("Give the final answer now", model.requests[-1][0].content)
         results = [e for e in events if e["type"] == "tool_result"]
-        self.assertEqual([e["id"] for e in results], ["first", "same-batch", "repeated", "new", "only-duplicate"])
-        self.assertTrue(all("already attempted" in results[i]["output"] for i in [1, 2, 4]))
+        self.assertEqual([e["id"] for e in results], ["first", "same-batch", "repeated", "new", "only-duplicate", "again-duplicate"])
+        self.assertTrue(all("already attempted" in results[i]["output"] for i in [1, 2, 4, 5]))
         response = events[-1]["response"]
         self.assertEqual(response["answer"], "2026: 21 documents.")
-        self.assertEqual(response["stepCount"], 6)
+        self.assertEqual(response["stepCount"], 7)
         self.assertFalse(response["loop"]["stepLimitHit"])
         self.assertEqual(response["loop"]["toolCalls"], 2)
-        self.assertEqual(response["loop"]["redundantToolCalls"], 3)
+        self.assertEqual(response["loop"]["redundantToolCalls"], 4)
         self.assertEqual(response["contexts"], [
             "[list_documents] Season 2026: 21 documents", "[list_documents] Season 2025: 21 documents",
         ])
+
+    async def test_a_new_call_after_repeats_runs_instead_of_ending_the_run(self):
+        executed = []
+
+        @tool
+        def list_documents(season: int) -> str:
+            """List available documents."""
+            executed.append(season)
+            return f"Season {season}: 21 documents"
+
+        def call(season, call_id):
+            return AIMessage(content="", tool_calls=[{"name": "list_documents", "args": {"season": season}, "id": call_id}])
+
+        model = RecordingModel(responses=[
+            call(2026, "first"), call(2026, "repeat-1"), call(2026, "repeat-2"),
+            call(2025, "new-while-answering"),  # tools are off, the model asks anyway
+            AIMessage(content="2025 and 2026: 21 documents each."),
+        ])
+        with patch("f1agent.graph.get_tools", return_value=[list_documents]):
+            events = [event async for event in stream_agent(model, "Documents in 2025 and 2026?")]
+
+        self.assertEqual(executed, [2026, 2025])
+        self.assertEqual(model.tools_enabled, [True, True, True, False, True])
+        self.assertEqual(events[-1]["response"]["answer"], "2025 and 2026: 21 documents each.")
+
+    async def test_text_with_a_tool_call_while_answering_keeps_the_text(self):
+        @tool
+        def list_documents(season: int) -> str:
+            """List available documents."""
+            return f"Season {season}: 21 documents"
+
+        def call(call_id, content=""):
+            return AIMessage(content=content, tool_calls=[{"name": "list_documents", "args": {"season": 2026}, "id": call_id}])
+
+        model = RecordingModel(responses=[
+            call("first"), call("repeat-1"), call("repeat-2"), call("ignored", "2026: 21 documents."),
+        ])
+        with patch("f1agent.graph.get_tools", return_value=[list_documents]):
+            events = [event async for event in stream_agent(model, "Documents in 2026?")]
+
+        self.assertEqual(events[-1]["response"]["answer"], "2026: 21 documents.")
+        self.assertEqual(len(model.requests), 4)
 
     async def test_distinct_requests_still_report_the_step_limit(self):
         model = RecordingModel(responses=[
