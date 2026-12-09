@@ -48,6 +48,12 @@ Found by the first batches on improvement-2: Qwen3.5 4B 18 of 19, Llama 3.2 3B 1
 
 ## improvement-6 (2026-12-09)
 
+| Area | Problem | How we saw it | Change | Commit |
+| --- | --- | --- | --- | --- |
+| `sum`, `avg` (new) | Models added and averaged figures by hand, and made mistakes | Sums and means over the per Grand Prix breakdowns of `query_updates` | We added two math tools, always on: `sum` adds a list of numbers and `avg` averages it, and both return the result with the working. The prompt says never to add or average by hand | `70da581` |
+
+## improvement-7 (2026-12-09)
+
 Goal re-injection: the original request is re-sent at the tail of every model call.
 
 | Area | Problem | How we saw it | Change | Commit |
@@ -58,4 +64,3 @@ Goal re-injection: the original request is re-sent at the tail of every model ca
 
 | Area | Problem | How we saw it | Change | Commit |
 | --- | --- | --- | --- | --- |
-| `sum`, `avg` (new) | Models added and averaged figures by hand, and made mistakes | Sums and means over the per Grand Prix breakdowns of `query_updates` | We added two math tools, always on: `sum` adds a list of numbers and `avg` averages it, and both return the result with the working. The prompt says never to add or average by hand | `70da581` |
