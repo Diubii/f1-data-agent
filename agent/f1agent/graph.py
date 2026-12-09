@@ -44,6 +44,9 @@ TEXT_TOOL_CALL = re.compile(r'\{\s*"name"\s*:\s*"([A-Za-z_]\w*)"\s*,\s*"(?:param
 # Internal marker for an exhausted graph budget.
 STEP_LIMIT_TEXT = "Sorry, need more steps to process this request."
 DUPLICATE_TOOL_RESULT = "This call was already attempted with the same arguments. Use its earlier result."
+# Consecutive tool batches made only of repeated calls before the model must answer without tools.
+# One such batch is tolerated: Gemini sometimes repeats a call once, then moves on.
+MAX_DUPLICATE_BATCHES = 2
 
 SYSTEM_PROMPT = """You are a data agent for Formula 1 teams, commentators and fans. You answer questions about the technical \
 upgrades each team brought to each race and on data about race results, timings and conditions of the track. 
@@ -468,7 +471,7 @@ def _loop_stats(messages: list[BaseMessage]) -> dict[str, Any]:
 
 class AgentState(MessagesState):
     remaining_steps: RemainingSteps
-    answer_only: bool
+    duplicate_batches: int
 
 
 def _tool_key(call: ToolCall, tools: dict[str, BaseTool]) -> tuple[str, str]:
@@ -493,7 +496,7 @@ def build_agent(
 ):
     system = SystemMessage(content=system_prompt(web_search, data_source, disabled, race_data))
     final_system = SystemMessage(content=(
-        system.content + "\nThe last batch repeated earlier calls and tools are now unavailable. "
+        system.content + "\nYour last tool requests only repeated earlier calls, so tools are now unavailable. "
         "Give the final answer now using the tool results already available. Say what evidence is missing."
     ))
     reminder = GOAL_REMINDER.format(original_query=original_query)
@@ -502,7 +505,7 @@ def build_agent(
     model_with_tools = llm.bind_tools(tools) if tools else llm
 
     async def call_model(state: AgentState, config: RunnableConfig) -> Command[Literal["tools", "__end__"]]:
-        answer_only = state.get("answer_only", False)
+        answer_only = state.get("duplicate_batches", 0) >= MAX_DUPLICATE_BATCHES
         history = list(state["messages"])
         if isinstance(last := history[-1], ToolMessage):
             # A second user message made Llama restart the request. Keep the tool role
@@ -510,13 +513,10 @@ def build_agent(
             history[-1] = last.model_copy(update={"content": f"{last.content}\n\n{reminder}"})
         model = llm if answer_only else model_with_tools
         response = await model.ainvoke([final_system if answer_only else system, *history], config)
-        if answer_only and (response.tool_calls or response.invalid_tool_calls):
-            response = response.model_copy(update={
-                "content": "No answer: the model kept requesting tools after repeating earlier calls.",
-                "tool_calls": [],
-                "invalid_tool_calls": [],
-            })
-        elif response.tool_calls and state["remaining_steps"] <= 2:
+        if answer_only and text_of(response.content).strip() and (response.tool_calls or response.invalid_tool_calls):
+            # Asked to answer, the model wrote an answer and a tool call: keep the answer.
+            response = response.model_copy(update={"tool_calls": [], "invalid_tool_calls": []})
+        if response.tool_calls and state["remaining_steps"] <= 2:
             # A tool batch needs another graph step for the model to answer afterwards.
             response = AIMessage(id=response.id, content=STEP_LIMIT_TEXT)
         return Command(update={"messages": [response]}, goto="tools" if response.tool_calls else END)
@@ -544,7 +544,10 @@ def build_agent(
         if pending:
             output = await tool_node.ainvoke(pending, config)
             results.update((message.tool_call_id, message) for message in output["messages"])
-        return {"messages": [results[call["id"]] for call in calls], "answer_only": not pending}
+        # Calls that run reset the count; repeated calls alone are tolerated once, then tools go off.
+        # The model may still ask for a tool: new calls run, repeats are skipped, the step limit ends the loop.
+        duplicate_batches = 0 if pending else state.get("duplicate_batches", 0) + 1
+        return {"messages": [results[call["id"]] for call in calls], "duplicate_batches": duplicate_batches}
 
     graph = StateGraph(AgentState)
     graph.add_node("agent", call_model)
