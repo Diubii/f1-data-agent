@@ -1,0 +1,151 @@
+import json
+import csv
+import glob
+import re
+from pathlib import Path
+from collections import defaultdict
+import matplotlib.pyplot as plt
+
+# ==========================================
+# CONFIGURAZIONE
+# ==========================================
+CARTELLA_JSON = "."                          # "." = cartella corrente
+OUTPUT_CSV = "medie_per_improvement.csv"     # Medie per improvement e modello
+CARTELLA_GRAFICI = "grafici_improvement"
+
+# Nome file atteso: imp<N>-<config>-<modello>[-run<K>].json
+PATTERN_NOME = re.compile(r"^imp(\d+)-[^-]+-(.+?)(?:-run\d+)?$")
+
+ORDINE_METRICHE = [
+    "e2eLatencyMs",
+    "inputTokens",
+    "outputTokens",
+    "steps",
+    "stepEfficiency",
+    "executionAccuracy",
+    "loops",
+    "toolCalls",
+    "redundantToolCalls",
+    "faithfulness",
+    "answerRelevancy",
+    "contextUtilization",
+    "factualCorrectness",
+    "judgeScore",
+    "judgePass",
+]
+
+# ==========================================
+# 1. ESTRAZIONE RICORSIVA DAI JSON (come Plots.py)
+# ==========================================
+def find_query_metrics(node):
+    """Cerca ricorsivamente ogni blocco con 'queryId' e 'metrics' a qualsiasi profondità."""
+    results = []
+    if isinstance(node, dict):
+        if "queryId" in node and isinstance(node.get("metrics"), dict):
+            results.append(dict(node["metrics"]))
+        for value in node.values():
+            results.extend(find_query_metrics(value))
+    elif isinstance(node, list):
+        for item in node:
+            results.extend(find_query_metrics(item))
+    return results
+
+# ==========================================
+# 2. CARICAMENTO: raggruppa per (improvement, modello)
+# ==========================================
+file_paths = sorted(glob.glob(str(Path(CARTELLA_JSON) / "*.json")))
+if not file_paths:
+    raise FileNotFoundError(f"Nessun file .json trovato in: {Path(CARTELLA_JSON).resolve()}")
+
+# valori[metrica][modello][imp] = lista di valori (tutte le query di tutti i run)
+valori = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+improvements, modelli = set(), set()
+
+print(f"Trovati {len(file_paths)} file JSON:")
+for fp in file_paths:
+    nome = Path(fp).stem
+    match = PATTERN_NOME.match(nome)
+    if not match:
+        print(f"  - {Path(fp).name}: nome non riconosciuto (atteso imp<N>-<config>-<modello>), saltato")
+        continue
+    imp, modello = int(match.group(1)), match.group(2)
+    improvements.add(imp)
+    modelli.add(modello)
+
+    with open(fp, "r", encoding="utf-8") as f:
+        righe = find_query_metrics(json.load(f))
+    for riga in righe:
+        for metrica, val in riga.items():
+            if val is None or val == "":
+                continue
+            try:
+                valori[metrica][modello][imp].append(float(val))
+            except (ValueError, TypeError):
+                pass
+    print(f"  - {Path(fp).name}: imp{imp}, {modello}, {len(righe)} query")
+
+if not improvements:
+    raise ValueError("Nessun file con nome imp<N>-... trovato.")
+
+improvements = sorted(improvements)
+modelli = sorted(modelli)
+metriche = [m for m in ORDINE_METRICHE if m in valori] + sorted(set(valori) - set(ORDINE_METRICHE))
+
+def media(lista):
+    return sum(lista) / len(lista) if lista else None
+
+# medie[metrica][modello][imp] = float | None
+medie = {
+    m: {mod: {imp: media(valori[m][mod].get(imp, [])) for imp in improvements} for mod in modelli}
+    for m in metriche
+}
+
+# ==========================================
+# 3. ESPORTAZIONE CSV
+# ==========================================
+with open(OUTPUT_CSV, "w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(["model", "improvement"] + metriche)
+    for mod in modelli:
+        for imp in improvements:
+            writer.writerow(
+                [mod, f"imp{imp}"]
+                + [None if medie[m][mod][imp] is None else round(medie[m][mod][imp], 6) for m in metriche]
+            )
+print(f"\nMedie per improvement salvate in '{OUTPUT_CSV}'.")
+
+# ==========================================
+# 4. UN LINE PLOT PER METRICA
+# ==========================================
+out_dir = Path(CARTELLA_GRAFICI)
+out_dir.mkdir(exist_ok=True)
+etichette_x = [f"imp{imp}" for imp in improvements]
+
+creati = 0
+for metrica in metriche:
+    plt.figure(figsize=(max(7, len(improvements) * 1.6), 5))
+    for mod in modelli:
+        # Solo gli improvement in cui il modello ha dati: la linea li collega
+        punti = [(f"imp{imp}", medie[metrica][mod][imp]) for imp in improvements
+                 if medie[metrica][mod][imp] is not None]
+        if not punti:
+            continue
+        xs, ys = zip(*punti)
+        xs_idx = [etichette_x.index(x) for x in xs]
+        plt.plot(xs_idx, ys, marker="o", linewidth=2, markersize=7, label=mod)
+        for x, y in zip(xs_idx, ys):
+            plt.annotate(f"{y:.2f}" if abs(y) < 100 else f"{y:.0f}", (x, y),
+                         textcoords="offset points", xytext=(0, 8), ha="center", fontsize=8)
+
+    plt.title(f"Media per improvement: {metrica}", fontsize=13, fontweight="bold")
+    plt.xlabel("Improvement")
+    plt.ylabel(f"{metrica} (media)")
+    plt.xticks(range(len(etichette_x)), etichette_x)
+    plt.grid(True, linestyle="--", alpha=0.5)
+    plt.legend(title="Modello")
+    plt.tight_layout()
+    plt.savefig(out_dir / f"improvement_{metrica}.png", dpi=150)
+    plt.close()
+    creati += 1
+
+print(f"Creati {creati} grafici nella cartella '{out_dir}/'.")
