@@ -1,9 +1,10 @@
 import { createRoot, createEffect } from "solid-js";
 import { createStore, produce } from "solid-js/store";
-import type { AgentStep, DataSource, EvaluationResponse, EvaluationSuite, LegacyApproach, LoopStats, SourceRef, ToolCall } from "../agent";
+import type { AgentStep, DataSource, EvaluationResponse, EvaluationSuite, LegacyApproach, LoopStats, SourceRef, ToolCall, ToolInfo } from "../agent";
 import { metricMeans } from "../metrics/aggregate";
 import { METRICS, type MetricValues } from "../metrics/definitions";
 import { isSupervisedScore } from "../metrics/supervisedScore";
+import { exportFileName } from "../lib/exportName";
 
 /** One agent run: the unit that is saved and exported (STEP 0). */
 export interface RunRecord {
@@ -155,13 +156,14 @@ export function buildExport() {
   };
 }
 
-export function downloadExport() {
-  const blob = new Blob([JSON.stringify(buildExport(), null, 2)], { type: "application/json" });
-  const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+/** Downloads the history; `tools` is the backend catalogue, used to name the file (`exportFileName`). */
+export function downloadExport(tools: readonly ToolInfo[] = []) {
+  const data = buildExport();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `f1-agent-runs-${stamp}.json`;
+  a.download = exportFileName(data.runs, tools);
   a.click();
   URL.revokeObjectURL(url);
 }

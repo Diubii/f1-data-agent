@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 from collections import defaultdict
 import matplotlib.pyplot as plt
+from naming import parse_name
 
 # ==========================================
 # CONFIGURAZIONE
@@ -72,6 +73,10 @@ file_names = []
 
 for fp in file_paths:
     nome_pulito = Path(fp).stem
+    # Solo i file con la naming convention dell'export (vedi naming.py)
+    if not parse_name(nome_pulito):
+        print(f"  - {Path(fp).name}: nome non riconosciuto (atteso <set>_imp<N>_<tools>_<modello>), saltato")
+        continue
     file_names.append(nome_pulito)
     with open(fp, "r", encoding="utf-8") as f:
         data = json.load(f)

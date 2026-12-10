@@ -150,7 +150,7 @@ export default function App() {
 
   return (
     <div class="flex h-dvh flex-col max-[60rem]:h-auto">
-      <AppHeader busy={runner.busy()} />
+      <AppHeader busy={runner.busy()} tools={tools.data ?? []} />
       <ResizableSplit
         storageKey="f1-agent.split.left"
         defaultLeft={400}

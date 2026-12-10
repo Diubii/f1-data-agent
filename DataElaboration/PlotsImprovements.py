@@ -1,10 +1,10 @@
 import json
 import csv
 import glob
-import re
 from pathlib import Path
 from collections import defaultdict
 import matplotlib.pyplot as plt
+from naming import parse_name
 
 # ==========================================
 # CONFIGURAZIONE
@@ -13,8 +13,8 @@ CARTELLA_JSON = "."                          # "." = cartella corrente
 OUTPUT_CSV = "medie_per_improvement.csv"     # Medie per improvement e modello
 CARTELLA_GRAFICI = "grafici_improvement"
 
-# Nome file atteso: imp<N>-<config>-<modello>[-run<K>].json
-PATTERN_NOME = re.compile(r"^imp(\d+)-[^-]+-(.+?)(?:-run\d+)?$")
+# Nome file atteso (vedi naming.py): <set>_imp<N>_<tools>_<modello>[-run<K>].json
+# Ogni linea del grafico è una configurazione: set di query, tool e modello.
 
 ORDINE_METRICHE = [
     "e2eLatencyMs",
@@ -57,18 +57,19 @@ file_paths = sorted(glob.glob(str(Path(CARTELLA_JSON) / "*.json")))
 if not file_paths:
     raise FileNotFoundError(f"Nessun file .json trovato in: {Path(CARTELLA_JSON).resolve()}")
 
-# valori[metrica][modello][imp] = lista di valori (tutte le query di tutti i run)
+# valori[metrica][configurazione][imp] = lista di valori (tutte le query di tutti i run)
 valori = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
 improvements, modelli = set(), set()
 
 print(f"Trovati {len(file_paths)} file JSON:")
 for fp in file_paths:
     nome = Path(fp).stem
-    match = PATTERN_NOME.match(nome)
-    if not match:
-        print(f"  - {Path(fp).name}: nome non riconosciuto (atteso imp<N>-<config>-<modello>), saltato")
+    info = parse_name(nome)
+    if not info:
+        print(f"  - {Path(fp).name}: nome non riconosciuto (atteso <set>_imp<N>_<tools>_<modello>), saltato")
         continue
-    imp, modello = int(match.group(1)), match.group(2)
+    imp = info["imp"]
+    modello = f"{info['set']}, {info['tools']}, {info['model']}"
     improvements.add(imp)
     modelli.add(modello)
 
@@ -85,7 +86,7 @@ for fp in file_paths:
     print(f"  - {Path(fp).name}: imp{imp}, {modello}, {len(righe)} query")
 
 if not improvements:
-    raise ValueError("Nessun file con nome imp<N>-... trovato.")
+    raise ValueError("Nessun file con nome <set>_imp<N>_<tools>_<modello> trovato.")
 
 improvements = sorted(improvements)
 modelli = sorted(modelli)
@@ -105,7 +106,7 @@ medie = {
 # ==========================================
 with open(OUTPUT_CSV, "w", newline="", encoding="utf-8") as f:
     writer = csv.writer(f)
-    writer.writerow(["model", "improvement"] + metriche)
+    writer.writerow(["configuration", "improvement"] + metriche)
     for mod in modelli:
         for imp in improvements:
             writer.writerow(
@@ -142,7 +143,7 @@ for metrica in metriche:
     plt.ylabel(f"{metrica} (media)")
     plt.xticks(range(len(etichette_x)), etichette_x)
     plt.grid(True, linestyle="--", alpha=0.5)
-    plt.legend(title="Modello")
+    plt.legend(title="Query set, tool, modello", fontsize=8)
     plt.tight_layout()
     plt.savefig(out_dir / f"improvement_{metrica}.png", dpi=150)
     plt.close()
