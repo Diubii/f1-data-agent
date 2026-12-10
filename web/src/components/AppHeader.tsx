@@ -1,6 +1,7 @@
 import { AlertDialog } from "@kobalte/core/alert-dialog";
 import { Match, Show, Switch, createSignal } from "solid-js";
 import { clearRuns, downloadExport, parseExport, replaceRuns, runs, type RunRecord } from "../store/runs";
+import type { ToolInfo } from "../agent";
 import { Check, Download, Upload } from "./icons";
 
 /** What the import dialog is showing: the runs read from a file, or why the file was refused. */
@@ -10,7 +11,7 @@ type ImportState =
 
 const plural = (n: number) => `${n} ${n === 1 ? "run" : "runs"}`;
 
-export function AppHeader(props: { busy: boolean }) {
+export function AppHeader(props: { busy: boolean; tools: readonly ToolInfo[] }) {
   const finished = () => runs.filter((r) => r.status !== "running").length;
   const [confirming, setConfirming] = createSignal(false);
   const [importing, setImporting] = createSignal<ImportState | null>(null);
@@ -75,7 +76,7 @@ export function AppHeader(props: { busy: boolean }) {
           type="button"
           class="btn btn-secondary"
           disabled={finished() === 0}
-          onClick={downloadExport}
+          onClick={() => downloadExport(props.tools)}
           title="Download every run as a JSON file"
         >
           <Download />
@@ -125,7 +126,7 @@ export function AppHeader(props: { busy: boolean }) {
                             type="button"
                             class="btn btn-secondary"
                             onClick={() => {
-                              downloadExport();
+                              downloadExport(props.tools);
                               setExported(true);
                             }}
                           >
