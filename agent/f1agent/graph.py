@@ -13,6 +13,7 @@ from collections.abc import AsyncGenerator
 from contextlib import aclosing
 from pathlib import PurePosixPath
 from typing import Any, Literal
+from uuid import uuid4
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import (
@@ -34,16 +35,22 @@ from langgraph.types import Command
 from pydantic import ValidationError
 
 from .llms import retry_label
+from .math_tools import MATH_TOOLS
 from .openf1_tools import OPENF1_NAMES
 from .tools import DataSource, get_tools
 
 RECURSION_LIMIT = 200
 # A tool call written as text in the reply: {"name": "session_result", "parameters": {...}}
-TEXT_TOOL_CALL = re.compile(r'\{\s*"name"\s*:\s*"([A-Za-z_]\w*)"\s*,\s*"(?:parameters|arguments)"\s*:')
+TEXT_TOOL_CALL = re.compile(r'\{\s*"name"\s*:\s*"([A-Za-z_]\w*)"\s*,\s*"(?:parameters|arguments)"\s*:?')
 
 # Internal marker for an exhausted graph budget.
 STEP_LIMIT_TEXT = "Sorry, need more steps to process this request."
 DUPLICATE_TOOL_RESULT = "This call was already attempted with the same arguments. Use its earlier result."
+# A math call asked for in the same batch as the data calls it needs cannot use their results yet.
+DEFERRED_MATH_RESULT = (
+    "Not run: it was asked for together with the tools that get its figures, so those figures were not known yet. "
+    "Read the results of the other tools above, then call {name} again with their figures."
+)
 # Consecutive tool batches made only of repeated calls before the model must answer without tools.
 # One such batch is tolerated: Gemini sometimes repeats a call once, then moves on.
 MAX_DUPLICATE_BATCHES = 2
@@ -85,7 +92,23 @@ against the original user request below.
   data is unavailable, state what is missing. If the season is outside
   2024–2026, say it is out of scope.
 - For an ambiguous request, state the interpretation you use. When you have
-  enough evidence, answer the original question and cite your sources."""
+  enough evidence, answer the original question and cite your sources.{math_reminder}"""
+
+# Sent once when a reply only describes tool calls ("I will call query_updates", "div(43, 32)"): small models
+# write the plan, or figures they never fetched, instead of calling the tools.
+DESCRIBED_CALLS_NUDGE = (
+    "Your reply describes tool calls ({names}) instead of making them, so none of them ran and its figures are not "
+    "from the data. Call the tools now. Do not write the calls as text."
+)
+
+MAX_NUDGES = 2
+
+# Appended to the reminder when the run has math tools: small models otherwise compute in their head.
+MATH_REMINDER = """
+- If the answer needs arithmetic ({ops}), call {names} with the figures
+  from the tool results. Never compute it yourself."""
+MATH_NAMES = frozenset(t.name for t in MATH_TOOLS)
+MATH_OPS = {"sum": "a total", "avg": "an average", "mul": "a product or a percentage", "div": "a ratio or a share"}
 
 NO_WEB_MISSING_RULE = "If the documents are missing or do not contain the answer, say so plainly."
 
@@ -310,6 +333,8 @@ def _tool_calls(messages: list[BaseMessage]) -> list[dict[str, Any]]:
             continue
         for call in msg.tool_calls:
             result = outputs.get(call.get("id") or "")
+            if result is not None and result.response_metadata.get("deferred_tool_call"):
+                continue  # Never ran: it is in the reasoning, not in the tools the run used.
             output = text_of(result.content) if result else "(no output: the run stopped before the tool answered)"
             if len(output) > MAX_TOOL_OUTPUT:
                 output = output[:MAX_TOOL_OUTPUT] + f"\n[cut at {MAX_TOOL_OUTPUT} characters]"
@@ -351,7 +376,7 @@ def _final_answer(messages: list[BaseMessage]) -> str:
 
 def _sources(messages: list[BaseMessage]) -> list[dict[str, Any]]:
     observations = {
-        m.tool_call_id: text_of(m.content) for m in messages if isinstance(m, ToolMessage) and not _duplicate_result(m)
+        m.tool_call_id: text_of(m.content) for m in messages if isinstance(m, ToolMessage) and not _skipped_result(m)
     }
     seen: set[tuple[str, int | None]] = set()
     sources: list[dict[str, Any]] = []
@@ -442,11 +467,16 @@ def _duplicate_result(message: ToolMessage) -> bool:
     return message.response_metadata.get("duplicate_tool_call") is True
 
 
+def _skipped_result(message: ToolMessage) -> bool:
+    """A request that never ran: a repeated call, or a math call deferred until its figures are known."""
+    return _duplicate_result(message) or message.response_metadata.get("deferred_tool_call") is True
+
+
 def _contexts(messages: list[BaseMessage]) -> list[str]:
     """Full tool observations, in order: the retrieved contexts RAGAS checks the answer against."""
     out = []
     for m in messages:
-        if isinstance(m, ToolMessage) and not _duplicate_result(m):
+        if isinstance(m, ToolMessage) and not _skipped_result(m):
             text = text_of(m.content)
             if text:
                 out.append(f"[{m.name}] " + (text if len(text) <= CONTEXT_CHARS else text[:CONTEXT_CHARS] + "\n[truncated]"))
@@ -457,10 +487,11 @@ def _loop_stats(messages: list[BaseMessage]) -> dict[str, Any]:
     """Count model calls, executed tool requests and suppressed duplicates separately."""
     results = [m for m in messages if isinstance(m, ToolMessage)]
     duplicates = sum(_duplicate_result(m) for m in results)
+    skipped = sum(_skipped_result(m) for m in results)
     last = messages[-1] if messages else None
     return {
         "llmCalls": sum(_is_llm_call(m) for m in messages),
-        "toolCalls": len(results) - duplicates,
+        "toolCalls": len(results) - skipped,
         "redundantToolCalls": duplicates,
         "stepLimitHit": isinstance(last, AIMessage) and not _is_llm_call(last),
     }
@@ -472,6 +503,75 @@ def _loop_stats(messages: list[BaseMessage]) -> dict[str, Any]:
 class AgentState(MessagesState):
     remaining_steps: RemainingSteps
     duplicate_batches: int
+    nudges: int
+
+
+def _math_reminder(names: set[str]) -> str:
+    math = [n for n in MATH_OPS if n in names]
+    if not math:
+        return ""
+    return MATH_REMINDER.format(ops=", ".join(MATH_OPS[n] for n in math), names=" or ".join(math))
+
+
+def described_calls(text: str, names: set[str]) -> list[str]:
+    """Tools a reply names as calls without making them: "div(43, 32)" or "call the tool query_updates"."""
+    found = []
+    for name in sorted(names):
+        call = re.search(rf"\b{re.escape(name)}\s*\(", text)
+        plan = re.search(rf"\b(?:call|use|run)\w*\s+(?:the\s+)?(?:tool\s+)?[\"'`]?{re.escape(name)}\b", text, re.IGNORECASE)
+        if call or plan:
+            found.append(name)
+    return found
+
+
+def _json_objects(text: str, start: int) -> str | None:
+    """The balanced {...} that opens at `start`, or None when it never closes."""
+    depth, in_string, escaped = 0, False, False
+    for i in range(start, len(text)):
+        c = text[i]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif c == "\\":
+                escaped = True
+            elif c == '"':
+                in_string = False
+            continue
+        if c == '"':
+            in_string = True
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return text[start : i + 1]
+    return None
+
+
+def text_tool_calls(text: str, names: set[str]) -> list[ToolCall]:
+    """Tool calls a model wrote as JSON text ({"name": ..., "parameters": {...}}), for tools the run has.
+
+    Small local models (Llama 3.2) often do this instead of calling the tool. Their JSON is repaired where the
+    slip is common: a missing colon after "parameters", argument names in another case, empty values for
+    arguments they meant to leave out."""
+    calls: list[ToolCall] = []
+    # "parameters{"team": … and "parameters" {"team": … lack the colon (and the first, its closing quote).
+    text = re.sub(r'"(parameters|arguments)\{"', r'"\1":{"', text)
+    text = re.sub(r'"(parameters|arguments)"\s*\{', r'"\1":{', text)
+    for match in TEXT_TOOL_CALL.finditer(text):
+        raw = _json_objects(text, match.start())
+        if raw is None or match.group(1) not in names:
+            continue
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError:
+            continue
+        args = data.get("parameters", data.get("arguments"))
+        if not isinstance(args, dict):
+            continue
+        args = {k.lower(): v for k, v in args.items() if v not in ("", None)}
+        calls.append({"name": data["name"], "args": args, "id": f"text_call_{uuid4().hex[:12]}", "type": "tool_call"})
+    return calls
 
 
 def _tool_key(call: ToolCall, tools: dict[str, BaseTool]) -> tuple[str, str]:
@@ -499,9 +599,10 @@ def build_agent(
         system.content + "\nYour last tool requests only repeated earlier calls, so tools are now unavailable. "
         "Give the final answer now using the tool results already available. Say what evidence is missing."
     ))
-    reminder = GOAL_REMINDER.format(original_query=original_query)
     tools = get_tools(web_search, data_source, disabled, race_data)
+    reminder = GOAL_REMINDER.format(original_query=original_query, math_reminder=_math_reminder({t.name for t in tools}))
     tool_node = ToolNode(tools)
+    names = {t.name for t in tools}
     model_with_tools = llm.bind_tools(tools) if tools else llm
 
     async def call_model(state: AgentState, config: RunnableConfig) -> Command[Literal["tools", "__end__"]]:
@@ -516,6 +617,19 @@ def build_agent(
         if answer_only and text_of(response.content).strip() and (response.tool_calls or response.invalid_tool_calls):
             # Asked to answer, the model wrote an answer and a tool call: keep the answer.
             response = response.model_copy(update={"tool_calls": [], "invalid_tool_calls": []})
+        if not answer_only and not response.tool_calls and (calls := text_tool_calls(text_of(response.content), names)):
+            # The model wrote its tool calls as JSON in the reply: run them as if it had called the tools.
+            response = response.model_copy(update={"tool_calls": calls, "invalid_tool_calls": []})
+        if (
+            not answer_only and not response.tool_calls and state.get("nudges", 0) < MAX_NUDGES
+            and (described := described_calls(text_of(response.content), names))
+        ):
+            # Keep the reply, then ask for the calls it describes (at most MAX_NUDGES times per run).
+            nudge = HumanMessage(content=DESCRIBED_CALLS_NUDGE.format(names=", ".join(described)))
+            retry = await model.ainvoke([system, *history, response, nudge], config)
+            nudges = state.get("nudges", 0) + 1
+            goto = "tools" if retry.tool_calls else END
+            return Command(update={"messages": [response, retry], "nudges": nudges}, goto=goto)
         if response.tool_calls and state["remaining_steps"] <= 2:
             # A tool batch needs another graph step for the model to answer afterwards.
             response = AIMessage(id=response.id, content=STEP_LIMIT_TEXT)
@@ -523,17 +637,28 @@ def build_agent(
 
     async def call_tools(state: AgentState, config: RunnableConfig):
         history = state["messages"]
+        # A deferred math call never ran: asking for it again is not a repeat.
+        deferred = {
+            m.tool_call_id for m in history if isinstance(m, ToolMessage) and m.response_metadata.get("deferred_tool_call")
+        }
         seen = {
             _tool_key(call, tool_node.tools_by_name)
             for message in history[:-1] if isinstance(message, AIMessage)
-            for call in message.tool_calls
+            for call in message.tool_calls if call.get("id") not in deferred
         }
         calls = history[-1].tool_calls
         pending: list[ToolCall] = []
         results: dict[str, ToolMessage] = {}
+        fetches_data = any(call["name"] not in MATH_NAMES for call in calls)
         for call in calls:
             key = _tool_key(call, tool_node.tools_by_name)
-            if key in seen:
+            if fetches_data and call["name"] in MATH_NAMES:
+                # Small models compute on guessed figures before the data arrives: ask again afterwards.
+                results[call["id"]] = ToolMessage(
+                    content=DEFERRED_MATH_RESULT.format(name=call["name"]), name=call["name"], tool_call_id=call["id"],
+                    response_metadata={"deferred_tool_call": True},
+                )
+            elif key in seen:
                 results[call["id"]] = ToolMessage(
                     content=DUPLICATE_TOOL_RESULT, name=call["name"], tool_call_id=call["id"],
                     response_metadata={"duplicate_tool_call": True},

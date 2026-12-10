@@ -13,7 +13,7 @@ import re
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from langchain_core.tools import tool
 
@@ -129,6 +129,17 @@ REASON_CATEGORIES = ("Performance", "Circuit specific", "Reliability", "Other")
 NO_FILTER = {"", "all", "any", "every", "*"}
 
 
+def _group_by(value: str | None) -> tuple[GroupBy | None, str | None]:
+    """The breakdown to compute, read leniently: small models write "None", "" or "Grand Prix"."""
+    if value is None or str(value).strip().lower() in NO_FILTER | {"none", "null", "total"}:
+        return None, None
+    key = re.sub(r"[\s-]+", "_", str(value).strip().lower())
+    key = {"gp": "grand_prix", "race": "grand_prix", "event": "grand_prix", "reason_category": "reason"}.get(key, key)
+    if key in get_args(GroupBy):
+        return key, None
+    return None, f"group_by must be one of {', '.join(get_args(GroupBy))}, or left out for a total only."
+
+
 def _no_filter(value: str | None) -> str | None:
     return None if value is None or str(value).strip().lower() in NO_FILTER else value
 
@@ -137,10 +148,10 @@ def _no_filter(value: str | None) -> str | None:
 def query_updates(
     season: int | None = None,
     team: str | None = None,
-    grand_prix: str | None = None,
+    grand_prix: str | list[str] | None = None,
     reason_category: str | None = None,
     component: str | None = None,
-    group_by: GroupBy | None = None,
+    group_by: str | None = None,
 ) -> tuple[str, list[dict[str, Any]]]:
     """Count the declared upgrades that match the filters. Returns the complete total and one optional
     breakdown. Each update is one table row in an FIA submission. The dashboard receives its PDF references.
@@ -149,7 +160,7 @@ def query_updates(
         season: 2024, 2025 or 2026. Omit for every season.
         team: team id or name, one of: red-bull, ferrari, mercedes, mclaren, aston-martin, alpine, williams,
             racing-bulls, haas, sauber, audi, cadillac.
-        grand_prix: case-insensitive part of the Grand Prix name, e.g. "Monaco" or "Saudi".
+        grand_prix: one Grand Prix, a case-insensitive part of its name, e.g. "Monaco" or "Saudi".
         reason_category: "Performance", "Circuit specific", "Reliability" or "Other" (case-insensitive). Omit
             for every reason.
         component: case-insensitive part of the component name, e.g. "floor" or "rear wing".
@@ -158,6 +169,17 @@ def query_updates(
     """
     if msg := _out_of_scope(season):
         return msg, []
+    # Small models pass several Grand Prix at once: one total per Grand Prix keeps each figure traceable.
+    if isinstance(grand_prix, list):
+        if len(grand_prix) > 1:
+            return (
+                "grand_prix takes one Grand Prix. Call query_updates once per Grand Prix ("
+                + ", ".join(repr(g) for g in grand_prix) + "), then combine the totals."
+            ), []
+        grand_prix = grand_prix[0] if grand_prix else None
+    group_by, error = _group_by(group_by)
+    if error:
+        return error, []
     # Small models write "all" or "" for "no filter": that is no filter, not a value nothing matches.
     team, grand_prix, reason_category, component = (_no_filter(v) for v in (team, grand_prix, reason_category, component))
     if reason_category and not any(_norm(reason_category) in _norm(c) for c in REASON_CATEGORIES):
@@ -211,8 +233,14 @@ def query_updates(
             breakdown = sorted(counts.items())
         else:
             breakdown = counts.most_common()
-        label = "Grand Prix" if group_by == "grand_prix" else group_by
-        lines.append(f"By {label}: " + (", ".join(f"{name} {count}" for name, count in breakdown) or "none"))
+        if group_by == "grand_prix":
+            # Those with updates first, as one list: an average per Grand Prix with updates reads its figures here.
+            with_updates = [(name, count) for name, count in breakdown if count]
+            lines.append("By Grand Prix with at least one update: " + (", ".join(f"{name} {count}" for name, count in with_updates) or "none"))
+            if without := [name for name, count in breakdown if not count]:
+                lines.append("Grand Prix with no update: " + ", ".join(without))
+        else:
+            lines.append(f"By {group_by}: " + (", ".join(f"{name} {count}" for name, count in breakdown) or "none"))
     lines.append("Source: FIA Car Presentation Submissions")
 
     sources: list[dict[str, Any]] = []

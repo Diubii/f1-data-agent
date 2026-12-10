@@ -50,13 +50,26 @@ class QueryUpdatesTest(unittest.TestCase):
             ("reason", "By reason: Performance 2, Circuit specific 1"),
             ("component", "By component: rear wing 2, floor edge 1"),
             ("season", "By season: 2024 2, 2025 1"),
-            ("grand_prix", "By Grand Prix: 2024 Miami Grand Prix 2, 2024 Monaco Grand Prix 0, 2025 Miami Grand Prix 1"),
+            ("grand_prix", "By Grand Prix with at least one update: 2024 Miami Grand Prix 2, 2025 Miami Grand Prix 1"),
         ):
             with self.subTest(group_by=group_by):
                 result = self.call(query_updates, group_by=group_by)
                 self.assertIn("TOTAL updates: 3", result.content)
                 self.assertEqual([line for line in result.content.splitlines() if line.startswith("By ")], [expected])
                 self.assertEqual(len(result.artifact), 3)
+
+    def test_grand_prix_without_updates_are_listed_apart(self):
+        result = self.call(query_updates, group_by="grand_prix")
+        self.assertIn("Grand Prix with no update: 2024 Monaco Grand Prix", result.content.splitlines())
+
+    def test_lenient_arguments(self):
+        # "None" or "Grand Prix" as group_by, a one-item list as grand_prix: what small models send.
+        self.assertNotIn("By ", self.call(query_updates, season=2024, group_by="None").content)
+        self.assertIn("By Grand Prix", self.call(query_updates, group_by="Grand Prix").content)
+        self.assertIn("TOTAL updates: 2", self.call(query_updates, season=2024, grand_prix=["Miami"]).content)
+        several = self.call(query_updates, grand_prix=["Miami", "Monaco"]).content
+        self.assertIn("Call query_updates once per Grand Prix", several)
+        self.assertIn("group_by must be one of", self.call(query_updates, group_by="driver").content)
 
     def test_breakdown_is_computed_after_filtering(self):
         result = self.call(query_updates, season=2024, component="rear wing", reason_category="Performance", group_by="reason")

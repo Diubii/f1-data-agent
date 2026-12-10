@@ -9,6 +9,7 @@ import math
 import re
 
 from langchain_core.tools import tool
+from pydantic import BaseModel, ConfigDict, Field
 
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
 HOW_TO = (
@@ -17,11 +18,41 @@ HOW_TO = (
 )
 
 
+Figures = list[float | str] | str | float
+
+
+class NumbersArgs(BaseModel):
+    # Small models also pass the figures as separate arguments (a=4, b=5, c=5): accept them.
+    model_config = ConfigDict(extra="allow")
+    numbers: Figures | None = Field(None, description="Every figure, e.g. [4, 5, 3].")
+
+
+class DivArgs(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    dividend: float | str | None = Field(None, description="The number to divide, e.g. 33.")
+    divisor: float | str | None = Field(None, description="The number to divide by, e.g. 12.")
+
+
+# Filters a model copies from a data tool call (div(season=2026, …)): never figures to compute on.
+DATA_ARGS = {"season", "team", "grand_prix", "reason_category", "component", "group_by", "session_name",
+             "session_key", "path", "page", "driver"}
+
+
+def _extra_figures(extra: dict) -> list:
+    """Figures given as other arguments (a=4, b=5), in their order, leaving out data filters."""
+    return [v for k, v in extra.items() if k.lower() not in DATA_ARGS and isinstance(v, (int, float, str, list))]
+
+
+def _figures(numbers: Figures | None, extra: dict) -> Figures | None:
+    """`numbers`, or else the figures given as other arguments."""
+    return numbers if numbers is not None else _extra_figures(extra) or None
+
+
 def _fmt(value: float) -> str:
     return str(int(value)) if float(value).is_integer() else f"{value:.4f}".rstrip("0").rstrip(".")
 
 
-def _parse(numbers: list[float | str] | str | float) -> list[float] | None:
+def _parse(numbers: Figures) -> list[float] | None:
     """The figures to compute on. Small models also pass "4, 5, 5" or ["4", "5"]: read the numbers in them.
     None when there is not a single number (e.g. the name of another tool)."""
     items = numbers if isinstance(numbers, list) else [numbers]
@@ -29,38 +60,41 @@ def _parse(numbers: list[float | str] | str | float) -> list[float] | None:
     return values or None
 
 
-@tool("sum")
-def sum_numbers(numbers: list[float | str] | str | float) -> str:
+@tool("sum", args_schema=NumbersArgs)
+def sum_numbers(numbers: Figures | None = None, **extra: object) -> str:
     """The total of a list of numbers: pass every figure to add, e.g. [4, 5, 3].
 
     It does not read any data: get the figures from the other tools first. Use it whenever an answer needs an
     addition, instead of adding by hand."""
-    values = _parse(numbers)
+    numbers = _figures(numbers, extra)
+    values = _parse(numbers) if numbers is not None else None
     if values is None:
         return f"No numbers to add in {numbers!r}: {HOW_TO}"
     return f"Sum of {len(values)} numbers: {' + '.join(_fmt(n) for n in values)} = {_fmt(sum(values))}"
 
 
-@tool("avg")
-def avg_numbers(numbers: list[float | str] | str | float) -> str:
+@tool("avg", args_schema=NumbersArgs)
+def avg_numbers(numbers: Figures | None = None, **extra: object) -> str:
     """The mean (average) of a list of numbers: pass every figure, e.g. [4, 5, 3].
 
     It does not read any data: get the figures from the other tools first. Use it whenever an answer needs an
     average, instead of computing it by hand."""
-    values = _parse(numbers)
+    numbers = _figures(numbers, extra)
+    values = _parse(numbers) if numbers is not None else None
     if values is None:
         return f"No numbers to average in {numbers!r}: {HOW_TO}"
     terms = " + ".join(_fmt(n) for n in values)
     return f"Average of {len(values)} numbers: ({terms}) / {len(values)} = {_fmt(sum(values) / len(values))}"
 
 
-@tool("mul")
-def mul_numbers(numbers: list[float | str] | str | float) -> str:
+@tool("mul", args_schema=NumbersArgs)
+def mul_numbers(numbers: Figures | None = None, **extra: object) -> str:
     """The product of a list of numbers: pass every figure to multiply, e.g. [2.5, 4].
 
     It does not read any data: get the figures from the other tools first. Use it whenever an answer needs a
     multiplication (e.g. a share times a total, a percentage), instead of multiplying by hand."""
-    values = _parse(numbers)
+    numbers = _figures(numbers, extra)
+    values = _parse(numbers) if numbers is not None else None
     if values is None:
         return f"No numbers to multiply in {numbers!r}: {HOW_TO}"
     return f"Product of {len(values)} numbers: {' × '.join(_fmt(n) for n in values)} = {_fmt(math.prod(values))}"
@@ -72,13 +106,21 @@ def _one(value: float | str) -> float | None:
     return values[0] if values else None
 
 
-@tool("div")
-def div_numbers(dividend: float | str, divisor: float | str) -> str:
+@tool("div", args_schema=DivArgs)
+def div_numbers(dividend: float | str | None = None, divisor: float | str | None = None, **extra: object) -> str:
     """The quotient of two numbers: dividend / divisor, e.g. dividend=33, divisor=12.
 
     It does not read any data: get the figures from the other tools first. Use it whenever an answer needs a
     division (a ratio, a share, a rate, a percentage), instead of dividing by hand."""
-    a, b = _one(dividend), _one(divisor)
+    if dividend is None or divisor is None:
+        # Given as other arguments (a=33, b=12): the first is the dividend, the second the divisor.
+        rest = [v for v in _extra_figures(extra) if not isinstance(v, list)]
+        if dividend is None and rest:
+            dividend = rest.pop(0)
+        if divisor is None and rest:
+            divisor = rest.pop(0)
+    a = _one(dividend) if dividend is not None else None
+    b = _one(divisor) if divisor is not None else None
     if a is None or b is None:
         return (
             f"No number in dividend={dividend!r} or divisor={divisor!r}: pass the two figures themselves, e.g. "
