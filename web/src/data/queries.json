@@ -81,7 +81,7 @@
       "seasons": [2025],
       "teams": ["Aston Martin"],
       "expected": {
-        "answer": "First Half of 2025 (Rounds 1–12): 32 upgrades (Average: ~2.67 upgrades per race). Second Half of 2025 (Rounds 13–24): 7 upgrades (Average: ~0.58 upgrades per race).",
+        "answer": "First Half of 2025 (Rounds 1–11): 28 upgrades . Second Half of 2025 (Rounds 12–24): 11 upgrades.",
         "minSteps": 4,
         "sources": []
       }
