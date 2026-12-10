@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
 HOW_TO = (
-    "numbers must be the figures themselves, e.g. [4, 5, 3]: this tool does not read any data, "
+    "numbers must be the figures themselves, copied from the tool results: this tool does not read any data, "
     "so get the figures from the other tools first, then pass them here."
 )
 
@@ -24,13 +24,13 @@ Figures = list[float | str] | str | float
 class NumbersArgs(BaseModel):
     # Small models also pass the figures as separate arguments (a=4, b=5, c=5): accept them.
     model_config = ConfigDict(extra="allow")
-    numbers: Figures | None = Field(None, description="Every figure, e.g. [4, 5, 3].")
+    numbers: Figures | None = Field(None, description="Every figure, copied from the tool results.")
 
 
 class DivArgs(BaseModel):
     model_config = ConfigDict(extra="allow")
-    dividend: float | str | None = Field(None, description="The number to divide, e.g. 33.")
-    divisor: float | str | None = Field(None, description="The number to divide by, e.g. 12.")
+    dividend: float | str | None = Field(None, description="The number to divide (the part, for a share), copied from a tool result.")
+    divisor: float | str | None = Field(None, description="The number to divide by (the whole, for a share), copied from a tool result.")
 
 
 # Filters a model copies from a data tool call (div(season=2026, …)): never figures to compute on.
@@ -62,7 +62,7 @@ def _parse(numbers: Figures) -> list[float] | None:
 
 @tool("sum", args_schema=NumbersArgs)
 def sum_numbers(numbers: Figures | None = None, **extra: object) -> str:
-    """The total of a list of numbers: pass every figure to add, e.g. [4, 5, 3].
+    """The total of a list of numbers: pass every figure to add.
 
     It does not read any data: get the figures from the other tools first. Use it whenever an answer needs an
     addition, instead of adding by hand."""
@@ -75,7 +75,7 @@ def sum_numbers(numbers: Figures | None = None, **extra: object) -> str:
 
 @tool("avg", args_schema=NumbersArgs)
 def avg_numbers(numbers: Figures | None = None, **extra: object) -> str:
-    """The mean (average) of a list of numbers: pass every figure, e.g. [4, 5, 3].
+    """The mean (average) of a list of numbers: pass every figure.
 
     It does not read any data: get the figures from the other tools first. Use it whenever an answer needs an
     average, instead of computing it by hand."""
@@ -89,7 +89,7 @@ def avg_numbers(numbers: Figures | None = None, **extra: object) -> str:
 
 @tool("mul", args_schema=NumbersArgs)
 def mul_numbers(numbers: Figures | None = None, **extra: object) -> str:
-    """The product of a list of numbers: pass every figure to multiply, e.g. [2.5, 4].
+    """The product of a list of numbers: pass every figure to multiply.
 
     It does not read any data: get the figures from the other tools first. Use it whenever an answer needs a
     multiplication (e.g. a share times a total, a percentage), instead of multiplying by hand."""
@@ -108,12 +108,12 @@ def _one(value: float | str) -> float | None:
 
 @tool("div", args_schema=DivArgs)
 def div_numbers(dividend: float | str | None = None, divisor: float | str | None = None, **extra: object) -> str:
-    """The quotient of two numbers: dividend / divisor, e.g. dividend=33, divisor=12.
+    """The quotient of two numbers: dividend / divisor.
 
     It does not read any data: get the figures from the other tools first. Use it whenever an answer needs a
     division (a ratio, a share, a rate, a percentage), instead of dividing by hand."""
     if dividend is None or divisor is None:
-        # Given as other arguments (a=33, b=12): the first is the dividend, the second the divisor.
+        # Given as other arguments (a=…, b=…): the first is the dividend, the second the divisor.
         rest = [v for v in _extra_figures(extra) if not isinstance(v, list)]
         if dividend is None and rest:
             dividend = rest.pop(0)
@@ -123,8 +123,8 @@ def div_numbers(dividend: float | str | None = None, divisor: float | str | None
     b = _one(divisor) if divisor is not None else None
     if a is None or b is None:
         return (
-            f"No number in dividend={dividend!r} or divisor={divisor!r}: pass the two figures themselves, e.g. "
-            "dividend=33, divisor=12. This tool does not read any data, so get the figures from the other tools first."
+            f"No number in dividend={dividend!r} or divisor={divisor!r}: pass the two figures themselves, "
+            "the dividend and the divisor copied from the tool results. This tool does not read any data, so get the figures from the other tools first."
         )
     if b == 0:
         return f"Cannot divide {_fmt(a)} by 0."
