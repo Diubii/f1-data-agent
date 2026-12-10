@@ -39,17 +39,10 @@ Compact aggregates and math tools: the model gets totals in a few characters and
 
 ## improvement-4 (2026-12-09)
 
-Goal re-injection: the original request is re-sent at the tail of every model call.
+Goal re-injection: the original request is re-sent at the tail of every model call. New tools for pace comparisons and ratios: a weekend pace KPI computed in the tool, and the two arithmetic operations the math tools lacked.
 
 | Area | Problem | How we saw it | Change | Commit |
 | --- | --- | --- | --- | --- |
 | ReAct prompt | The agent can drift from the requested metric, team, Grand Prix, season, or filters after tool calls | Tested a three-race Ferrari question on Gemini Flash Lite and Ollama Qwen3.5 4B, with a three-result batch on both and a simulated Gemini retry | LangGraph's per-call prompt ends with one reminder containing the verbatim query and an evidence check. The reminder stays out of saved messages and JSON exports. | `4796e3c` |
-
-## improvement-5 (2026-12-09)
-
-New tools for pace comparisons and ratios: a weekend pace KPI computed in the tool, and the two arithmetic operations the math tools lacked.
-
-| Area | Problem | How we saw it | Change | Commit |
-| --- | --- | --- | --- | --- |
 | `supertimes` (new) | Comparing the teams’ pace over a weekend meant one `lap_times` call per session and a division per team, done by the model | `f1-agent-runs-2026-12-09-16-32.json`: Gemini 4 Hydrogen called `lap_times` 30 times and the math tools about 100 times for an upgrade efficiency question; Qwen3.5 4B never called `lap_times` and answered with no pace figure | One race data tool (Timing) computes the supertime, the usual pace KPI for teams: for each team, its best lap of the weekend divided by the fastest lap overall, times 100 (as defined by F1 Data Junkie and Autosport). `sessions="weekend"` uses every session, `"competitive"` only qualifying, sprint and race. The output gives the percentage, the gap in seconds, the driver and the session, and an API URL per session read. Tool test `t-supertimes` (Williams, 2024 Italian GP: 101.225%) | `56f7851` |
 | `mul`, `div` (new) | Shares, ratios and percentages had to be worked out by hand: the math tools only added and averaged | The same run: Gemini’s efficiency figures per update are divisions and percentages it had no tool for | Two math tools, always on: `mul` multiplies a list of numbers, `div` divides a dividend by a divisor (division by zero answered with a message). Both accept figures written as text and show the working; the prompt says never to multiply or divide by hand. Tool tests `t-mul` (share of 2026 performance updates, 81.52%) and `t-div` (Red Bull versus Williams updates in 2026, 1.8125); the `mul` test also has `div` | `56f7851` |
