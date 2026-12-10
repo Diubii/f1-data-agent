@@ -11,7 +11,7 @@
       "teams": [],
       "notes": "Tests list_documents (PDF data source). One document per Grand Prix with submissions, Australian to Las Vegas.",
       "expected": {
-        "answer": 21,
+        "answer": 23,
         "minSteps": 3,
         "sources": []
       }
