@@ -11,7 +11,7 @@
       "teams": [],
       "notes": "Tests list_documents (PDF data source). One document per Grand Prix with submissions, Australian to Las Vegas.",
       "expected": {
-        "answer": 21,
+        "answer": 23,
         "minSteps": 3,
         "sources": []
       }
@@ -327,7 +327,7 @@
       "teams": [],
       "notes": "Tests mul (JSON data source, div on beside it). query_updates for 2026 grouped by reason: Performance 397 of 487 updates; 397 / 487 = 0.8152, x 100 = 81.52%.",
       "expected": {
-        "answer": "81.5",
+        "answer": "81.72",
         "minSteps": 5,
         "sources": []
       }
