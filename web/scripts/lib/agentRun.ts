@@ -11,6 +11,15 @@ import { METRICS, type MetricValues } from "../../src/metrics/definitions";
 import { computeMetrics, evaluationMetrics } from "../../src/metrics/evaluate";
 import type { EvaluationRecord, RunRecord } from "../../src/store/runs";
 
+// Bun's fetch drops a connection after 5 minutes with no data. POST /evaluate sends nothing until the scores are
+// ready, and RAGAS on a local judge takes longer than that: switch the idle timeout off for the scripts (the browser
+// has no such limit). Aborts still work through the request's signal.
+const bunFetch = globalThis.fetch;
+globalThis.fetch = Object.assign(
+  (input: Parameters<typeof fetch>[0], init?: RequestInit) => bunFetch(input, { ...init, timeout: false } as RequestInit),
+  bunFetch,
+);
+
 export type AgentClient = ReturnType<typeof createHttpAgentClient>;
 export { createHttpAgentClient };
 
