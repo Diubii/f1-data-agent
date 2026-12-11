@@ -36,6 +36,7 @@ We compare several LLMs on **end-to-end latency, token usage, execution accuracy
 │   └── ToolImprovements.md   # log of tool improvements, grouped by git tag (improvement-N)
 ├── .env.example             # template of .env (API keys, backend URL); .env is git-ignored
 ├── agent/                    # Python backend: FastAPI + LangChain/LangGraph agent, see "The agent backend"
+├── runs/plan.json            # run combinations for web/scripts/campaign.ts (see "Run campaign")
 ├── Scripts/
 │   └── DownloadCarPresentationSubmissions/   # Python + Playwright scraper for the FIA PDFs (see its Documentation.md)
 ├── Data/UpdateData/<year>/   # PDFs downloaded by the script, ignored by git
@@ -361,6 +362,21 @@ The metrics strip, the output rows and the export show it with no other change. 
 
   If you change the shape of `RunRecord` in an incompatible way, bump the version of both the `localStorage` key and `schema`.
 - **Import JSON** (header) reads a file written by Export JSON and **replaces** the whole history (`parseExport` and `replaceRuns` in `src/store/runs.ts`). The file must have `schema` equal to `EXPORT_SCHEMA` and a `runs` list whose rows have the fields of a `RunRecord` and unique ids; otherwise a dialog says why and the history is left as it is. Runs saved as `running` are dropped, as on load. When the browser already holds runs, a dialog warns that they will be deleted and offers **Export first** before **Replace history**. Disabled while a run is in progress.
+
+## Run campaign (`runs/plan.json`, `web/scripts/campaign.ts`)
+
+The run combinations to compare live in `runs/plan.json`, one entry per run: `id` (prefix of the output file), `owner`, `model`, `improvement` (1 to 3 are the tags `improvement-N`; 4 is the `mainRef` branch, `main`, not the tag), `querySet` (a file of `web/src/data`), `dataSource`, `web`, `race`, `tools` (the tool groups left on: every other tool is switched off), `evaluation` (`toolTest`: no judge, the tool test outcome; `judge`: LLM judge alone; `full`: RAGAS + LLM judge) and `status` (`todo`, `done`, `skip`). The plan's `judge` scores every run. Llama models never get the math tools, whatever the plan says, and skip the math tool tests.
+
+```bash
+cd web
+bun scripts/campaign.ts --who Alessandro --dry-run   # what would run, in order
+bun scripts/campaign.ts --who Alessandro             # the todo runs of one owner
+bun scripts/campaign.ts --only 15 --limit 2          # one run, first 2 queries (status ignored)
+```
+
+The script reads the plan and every query file first, then, one improvement at a time (oldest first, main last): `git checkout` of the tag, uvicorn started from it on port 8765 (`--port`), the agent phase; then `git checkout main`, the backend restarted, the evaluation phase with the judge of main. Older tags lack some tools (no math tools before improvement-3) and query files (`queriesAnalythic.json`): the questions come from the files read at the start, and the switched-off tools are worked out from each backend's `GET /tools`. At the end, on Ctrl+C or on error it stops the backend and checks out the branch it started on. The tracked files must be committed (a checkout refuses local changes) and nothing else may listen on the port.
+
+Output: one Export JSON per run in `DataElaboration/AutoRuns/` (git-ignored), `<id>_<set>_imp<N>_<tools>_<model>.json`, written after every query, with backend logs in `logs/`. Run the same command to resume: answered queries are kept, errored queries and failed evaluations are tried again. `web/scripts/batch.ts` runs one query set against a backend already running (`--help`), with no checkout. Both scripts share `web/scripts/lib/agentRun.ts`, which does what `src/lib/runner.ts` does for one query, and the pure modules `src/lib/exportNameParts.ts`, `src/lib/toolSettings.ts` and `src/store/exportPayload.ts`, so their files match the dashboard's export.
 
 ## Theme and components: Hallmark, Manifesto theme
 
