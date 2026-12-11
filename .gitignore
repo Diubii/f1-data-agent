@@ -15,3 +15,5 @@ DataElaboration/grafici_improvement/
 
 .agents/
 .claude/
+# Output of web/scripts/campaign.ts and batch.ts
+DataElaboration/AutoRuns/

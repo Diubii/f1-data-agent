@@ -1,10 +1,12 @@
 import { createRoot, createEffect } from "solid-js";
 import { createStore, produce } from "solid-js/store";
 import type { AgentStep, DataSource, EvaluationResponse, EvaluationSuite, LegacyApproach, LoopStats, SourceRef, ToolCall, ToolInfo } from "../agent";
-import { metricMeans } from "../metrics/aggregate";
-import { METRICS, type MetricValues } from "../metrics/definitions";
+import { EXPORT_SCHEMA, exportPayload } from "./exportPayload";
+import { type MetricValues } from "../metrics/definitions";
 import { isSupervisedScore } from "../metrics/supervisedScore";
 import { exportFileName } from "../lib/exportName";
+
+export { EXPORT_SCHEMA };
 
 /** One agent run: the unit that is saved and exported (STEP 0). */
 export interface RunRecord {
@@ -60,7 +62,6 @@ export interface EvaluationRecord {
 }
 
 const STORAGE_KEY = "f1-agent.runs.v1";
-export const EXPORT_SCHEMA = "f1-agent-runs/v1";
 
 /**
  * Runs left "running" (page closed mid-run) have no result: drop them. An evaluation left
@@ -131,29 +132,7 @@ export function lastFinishedRun(): RunRecord | null {
 }
 
 export function buildExport() {
-  const finished = runs.filter((r) => r.status !== "running");
-  const trimFractionPerTail = 0.05;
-  const { trimmedMeans, untrimmedMeans } = metricMeans(finished, trimFractionPerTail);
-  return {
-    schema: EXPORT_SCHEMA,
-    exportedAt: new Date().toISOString(),
-    metricDefinitions: METRICS.map(({ id, group, label, unit, better, origin, description }) => ({
-      id,
-      group,
-      label,
-      unit,
-      better,
-      origin,
-      description,
-    })),
-    metricSummary: {
-      method: "trimmedMean",
-      trimFractionPerTail,
-      means: trimmedMeans,
-      untrimmedMeans,
-    },
-    runs: finished,
-  };
+  return exportPayload(runs);
 }
 
 /** Downloads the history; `tools` is the backend catalogue, used to name the file (`exportFileName`). */
