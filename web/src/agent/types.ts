@@ -188,6 +188,8 @@ export interface EvaluationResponse {
     feedback: string;
     score: number | null;
     usage: { inputTokens: number; outputTokens: number } | null;
+    /** Set when the first reply gave no verdict and the judge was asked again (local thinking models: thinking off). */
+    note?: string | null;
   } | null;
   /** Why a score is missing, by metric id (or "judge"). */
   errors: Record<string, string>;

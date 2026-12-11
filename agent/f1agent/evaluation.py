@@ -26,11 +26,19 @@ import warnings
 from typing import Any, Callable, Literal
 
 from langchain_core.language_models.chat_models import BaseChatModel
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, create_model
 
 from .config import ModelConfig, env, google_api_key, ollama_base_url
 from .graph import text_of
-from .llms import DEFAULT_NUM_CTX, ModelUnavailable, build_llm, retry_label, retry_listener, retry_transient
+from .llms import (
+    DEFAULT_NUM_CTX,
+    ModelUnavailable,
+    build_llm,
+    ollama_thinks,
+    retry_label,
+    retry_listener,
+    retry_transient,
+)
 
 # instructor logs every failed provider call at ERROR level ("API call failed on attempt 1", "Max retries
 # exceeded"), each time our retry sends it again; llms._Retries already logs the busy provider once.
@@ -44,7 +52,8 @@ RAGAS_METRICS = ("faithfulness", "answerRelevancy", "contextUtilization", "factu
 EvaluationSuite = Literal["full", "judge"]
 # Gemini counts its thinking against the output cap, and faithfulness lists every statement of the answer.
 JUDGE_MAX_TOKENS = 32768
-# Local thinking models (qwen3.5, gemma4) spend most of the budget reasoning before the JSON.
+# Local thinking models (qwen3.5, gemma4) spend most of the budget reasoning before the JSON. Also the cap of
+# the LLM judge on a local model: its good verdicts take up to ~10,000 tokens, thinking included.
 LOCAL_JUDGE_MAX_TOKENS = 16384
 
 
@@ -82,6 +91,30 @@ class JudgeVerdict(BaseModel):
     feedback: str = Field(description="What is wrong or missing, or 'OK' if nothing.")
 
 
+# The same rubric with a length cap on every comment and on the feedback, for local models. Ollama turns the
+# schema into a grammar that enforces maxLength, so a small model can no longer repeat itself inside a string
+# until the output cap (seen with qwen3.5 4B thinking off: "one sentence" comments over 1,000 tokens long, and
+# a reply cut at the 16,384-token cap in the middle of the JSON).
+# Remote models keep JudgeVerdict: Gemini may not enforce maxLength, and validation would then reject the reply.
+COMMENT_MAX_CHARS = 300
+FEEDBACK_MAX_CHARS = 600
+_ShortCriterion = create_model(
+    "Criterion",
+    __base__=Criterion,
+    comment=(str, Field(max_length=COMMENT_MAX_CHARS, description=Criterion.model_fields["comment"].description)),
+)
+LocalJudgeVerdict = create_model(
+    "JudgeVerdict",
+    __base__=JudgeVerdict,
+    **{
+        name: (_ShortCriterion, Field(description=field.description))
+        for name, field in JudgeVerdict.model_fields.items()
+        if field.annotation is Criterion
+    },
+    feedback=(str, Field(max_length=FEEDBACK_MAX_CHARS, description=JudgeVerdict.model_fields["feedback"].description)),
+)
+
+
 CRITERIA = {
     "groundedness": "Groundedness",
     "completeness": "Completeness",
@@ -111,19 +144,71 @@ knowledge of F1 to fill gaps: a figure absent from the observations is unsupport
 Score each criterion from 1 to 5 and give the verdict."""
 
 
-async def _judge(llm: BaseChatModel, question: str, answer: str, contexts: list[str], reference: str | None) -> dict[str, Any]:
+def _judge_llm(cfg: ModelConfig, thinking: bool | None = None) -> BaseChatModel:
+    """The judge model. A local model gets LOCAL_JUDGE_MAX_TOKENS as its output cap: a 4B thinking model can
+    reason in circles until the agent's 65,536-token cap (over ten minutes) and then write no JSON at all.
+    `thinking=False` asks a local thinking model to answer straight away, with no thinking."""
+    llm = build_llm(cfg)
+    if cfg.provider != "ollama":
+        return llm
+    update: dict[str, Any] = {"num_predict": min(cfg.num_predict or LOCAL_JUDGE_MAX_TOKENS, LOCAL_JUDGE_MAX_TOKENS)}
+    if thinking is False:
+        update["reasoning"] = False
+    return llm.model_copy(update=update)
+
+
+def _judge_failure(out: dict[str, Any], cap: int | None) -> str:
+    """Why a judge reply gave no verdict, in words: cut at the token cap, no JSON at all, or JSON that does
+    not fit the rubric (with the start of what it wrote)."""
+    raw = out.get("raw")
+    meta = getattr(raw, "response_metadata", None) or {}
+    usage = getattr(raw, "usage_metadata", None) or {}
+    text = text_of(raw.content).strip() if raw is not None else ""
+    if meta.get("done_reason") == "length" or meta.get("finish_reason") in ("length", "MAX_TOKENS"):
+        written = usage.get("output_tokens")
+        where = "while thinking, before any JSON" if not text else "in the middle of the JSON"
+        return f"the reply hit the {written or cap} token cap {where}"
+    if not text:
+        return "the reply held no JSON (empty answer after the thinking)"
+    error = str(out.get("parsing_error") or "").strip().splitlines()
+    return f"the reply does not fit the rubric ({error[0][:120] if error else 'unparsable'}): {' '.join(text[:200].split())}"
+
+
+def _add_usage(total: dict[str, int] | None, raw: Any) -> dict[str, int] | None:
+    usage = getattr(raw, "usage_metadata", None)
+    if not usage:
+        return total
+    total = total or {"inputTokens": 0, "outputTokens": 0}
+    return {"inputTokens": total["inputTokens"] + usage["input_tokens"], "outputTokens": total["outputTokens"] + usage["output_tokens"]}
+
+
+async def _judge(cfg: ModelConfig, question: str, answer: str, contexts: list[str], reference: str | None) -> dict[str, Any]:
     prompt = JUDGE_PROMPT.format(
         question=question,
         contexts="\n\n".join(contexts) or "(the agent called no tool)",
         answer=answer,
         reference=reference or "(none: score correctness as null)",
     )
-    out = await llm.with_structured_output(JudgeVerdict, include_raw=True).ainvoke(prompt)
+    schema = LocalJudgeVerdict if cfg.provider == "ollama" else JudgeVerdict
+    llm = _judge_llm(cfg)
+    out = await llm.with_structured_output(schema, include_raw=True).ainvoke(prompt)
     verdict: JudgeVerdict | None = out.get("parsed")
+    usage = _add_usage(None, out.get("raw"))
+    note: str | None = None
     if verdict is None:
-        raw = out.get("raw")
-        detail = text_of(raw.content)[:300] if raw is not None else ""
-        raise ValueError(f"the judge output could not be parsed: {out.get('parsing_error')} {detail}".strip())
+        cap = getattr(llm, "num_predict", None)
+        why = _judge_failure(out, cap)
+        # A local thinking model that gave no verdict is asked once more with thinking off: it then writes the
+        # rubric straight into the JSON the schema constrains, which small models (qwen3.5 4B) manage reliably.
+        if cfg.provider != "ollama" or not ollama_thinks(cfg.model):
+            raise ValueError(f"the judge gave no verdict: {why}")
+        retry = await _judge_llm(cfg, thinking=False).with_structured_output(schema, include_raw=True).ainvoke(prompt)
+        verdict = retry.get("parsed")
+        usage = _add_usage(usage, retry.get("raw"))
+        if verdict is None:
+            again = _judge_failure(retry, cap)
+            raise ValueError(f"the judge gave no verdict: {why}; asked again with thinking off, {again}")
+        note = f"First reply gave no verdict ({why}), so the judge was asked again with thinking off."
     criteria = []
     for key, label in CRITERIA.items():
         c: Criterion = getattr(verdict, key)
@@ -132,15 +217,15 @@ async def _judge(llm: BaseChatModel, question: str, answer: str, contexts: list[
             score = None
         criteria.append({"id": key, "label": label, "score": score, "comment": c.comment})
     scored = [c["score"] for c in criteria if c["score"] is not None]
-    raw = out.get("raw")
-    usage = getattr(raw, "usage_metadata", None) or None
     return {
         "criteria": criteria,
         "passed": verdict.passed,
         "feedback": verdict.feedback,
         # 1-5 rescaled to 0-1, mean over the criteria that apply.
         "score": sum((s - 1) / 4 for s in scored) / len(scored) if scored else None,
-        "usage": {"inputTokens": usage["input_tokens"], "outputTokens": usage["output_tokens"]} if usage else None,
+        # Both attempts when the judge was asked again.
+        "usage": usage,
+        "note": note,
     }
 
 
@@ -271,7 +356,6 @@ async def evaluate_answer(
     `on_event` hears, as they happen, the `retry` (a score's model call refused by a busy provider, sent
     again after a pause) and `recovered` (that call went through) events, each with the score's `metric`."""
     started = time.perf_counter()
-    judge_llm = build_llm(cfg)
     reference = (reference or "").strip() or None
 
     if suite == "full":
@@ -320,7 +404,7 @@ async def evaluate_answer(
         retry_label.set(f"judge {cfg.label}, {name}")
         return await job
 
-    jobs = {"judge": _judge(judge_llm, question, answer, contexts, reference)}
+    jobs = {"judge": _judge(cfg, question, answer, contexts, reference)}
     if suite == "full":
         jobs |= {
             "faithfulness": faithfulness(),

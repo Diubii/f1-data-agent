@@ -352,6 +352,10 @@ function Evaluation(props: {
               )}
             </Show>
 
+            <Show when={result()?.judge?.note}>
+              {(note) => <p class="text-sm text-muted">{note()}</p>}
+            </Show>
+
             <Show when={result()?.retries?.length}>
               <RetryLine
                 retries={result()?.retries ?? []}

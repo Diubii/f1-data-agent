@@ -217,6 +217,11 @@ def _ollama_thinks(base_url: str, model: str) -> bool:
     return "thinking" in (res.json().get("capabilities") or [])
 
 
+def ollama_thinks(model: str) -> bool:
+    """True when the local Ollama model thinks before it answers (the "thinking" capability)."""
+    return _ollama_thinks(ollama_base_url(), model)
+
+
 def build_llm(cfg: ModelConfig, temperature: float = 0, show_thinking: bool = False) -> BaseChatModel:
     """`show_thinking` asks the provider to return the model's thinking separately, so the dashboard can
     stream it. It never turns thinking on or off: a model thinks (or not) exactly as it would anyway."""
