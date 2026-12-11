@@ -1,7 +1,9 @@
-configuration,improvement,e2eLatencyMs,inputTokens,outputTokens,steps,stepEfficiency,executionAccuracy,loops,toolCalls,redundantToolCalls
-"test, alltools, llama3.2-3b",imp0,5663.894737,2633.947368,75.263158,2.263158,1.0,0.210526,1.631579,0.631579,0.0
-"test, alltools, llama3.2-3b",imp1,2764.526316,2709.263158,90.973684,2.473684,1.0,0.210526,1.736842,0.736842,0.0
-"test, alltools, llama3.2-3b",imp2,3760.131579,3767.921053,70.605263,3.0,1.0,0.605263,2.0,1.0,0.0
-"test, alltools, qwen3.5-4b",imp0,36168.842105,8961.210526,527.631579,5.421053,0.898747,1.0,3.210526,2.210526,0.0
-"test, alltools, qwen3.5-4b",imp1,,,,,,,,,
-"test, alltools, qwen3.5-4b",imp2,9473.105263,9300.684211,536.263158,4.263158,0.835589,0.947368,2.631579,1.631579,0.0
+configuration,improvement,e2eLatencyMs,inputTokens,outputTokens,steps,stepEfficiency,executionAccuracy,loops,toolCalls,redundantToolCalls,faithfulness,answerRelevancy,contextUtilization,factualCorrectness,judgeScore,judgePass,supervisedScore
+"standard, json, llama3.2-3b",imp1,11692.16,10800.6,177.4,4.2,0.333333,1.0,2.0,2.2,0.0,0.462063,0.647843,0.666667,0.0,0.43,0.4,
+"standard, json, llama3.2-3b",imp2,5639.9,13014.2,286.0,4.4,0.910714,0.125,2.0,2.4,0.0,,,,,0.515833,0.4,6.0
+"standard, json, llama3.2-3b",imp3,1423.34,1721.4,98.6,3.1,1.0,0.25,2.0,1.1,0.0,,,,,0.408333,0.4,
+"standard, json, llama3.2-3b",imp4,10957.0,2301.8,190.7,3.1,1.0,0.25,2.0,1.1,0.0,,,,,0.543333,0.3,5.1
+"standard, json, qwen3.5-4b",imp1,24388.4,33502.5,1534.5,8.9,0.684352,0.125,2.7,6.2,0.0,0.712854,0.856158,0.427778,0.05,0.5675,0.666667,
+"standard, json, qwen3.5-4b",imp2,41753.09,60574.3,2511.0,15.7,0.58025,0.25,3.9,11.8,0.6,,,,,0.758333,0.625,0.5
+"standard, json, qwen3.5-4b",imp3,12282.18,15480.7,1017.4,7.3,0.769712,0.375,3.1,4.2,0.1,,,,,0.97,0.9,4.0
+"standard, json, qwen3.5-4b",imp4,14624.48,17214.5,1257.6,8.4,0.778788,0.375,3.4,5.0,0.1,,,,,0.928333,0.9,10.0
