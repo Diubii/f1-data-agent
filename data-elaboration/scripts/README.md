@@ -18,8 +18,8 @@ python highlightedScoresPlots.py
 
 It asks for the folder that holds the JSON files (Enter means the current folder) and the pass threshold (`0.7` or `7` out of 10). Each answer’s score is `supervisedScore` (0–10, scaled to 0–1) when you set one, otherwise `judgeScore`. For each performance metric (`supervisedScore`, `judgeScore` and `judgePass` are skipped), it writes into the JSON folder:
 
-- `grafici-1-segnalazione-soglia/<metric>_soglia.png`: the value of every query, one panel per file, with the queries below the threshold in red;
-- `grafici-2-media-pesata/<metric>_media_pesata.png`: the mean of each file over the answers that pass the threshold only.
+- `plot-1-threshold-alerts/<metric>_soglia.png`: the value of every query, one panel per file, with the queries below the threshold in red;
+- `plot-2-weighted-mean/<metric>_media_pesata.png`: the mean of each file over the answers that pass the threshold only.
 
 ## PlotsImprovements.py
 
@@ -31,7 +31,7 @@ python ../scripts/PlotsImprovements.py
 It reads every `*.json` in the **current folder**, recognises it by name (see `naming.py`) and skips the files that do not match. It writes into the current folder:
 
 - `medie-per-improvement.csv`: one row per configuration (query set, tools, model) and improvement, one column per metric;
-- `grafici-improvement/improvement_<metric>.png`: one bar chart per metric, with improvements on the x axis and one bar per configuration.
+- `plot-improvement/improvement_<metric>.png`: one bar chart per metric, with improvements on the x axis and one bar per configuration.
 
 ## naming.py
 

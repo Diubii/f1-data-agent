@@ -310,8 +310,8 @@ def main():
 
     threshold = ask_threshold()
 
-    out_dir_1 = os.path.join(folder, "grafici-1-segnalazione-soglia")
-    out_dir_2 = os.path.join(folder, "grafici-2-media-pesata")
+    out_dir_1 = os.path.join(folder, "plot-1-threshold-alerts")
+    out_dir_2 = os.path.join(folder, "plot-2-weighted-mean")
     os.makedirs(out_dir_1, exist_ok=True)
     os.makedirs(out_dir_2, exist_ok=True)
 

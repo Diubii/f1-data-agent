@@ -9,9 +9,9 @@ __pycache__/
 sources/pdf/
 
 #Ignore the Graphs that can be recreated via script
-data-elaboration/results/grafici-confronto/
-data-elaboration/grafici-improvement/
-data-elaboration/runs/grafici-improvement/
+data-elaboration/results/plot-comparison/
+data-elaboration/plot-improvement/
+data-elaboration/runs/plot-improvement/
 
 
 .agents/

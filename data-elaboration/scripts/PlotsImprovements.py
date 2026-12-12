@@ -12,7 +12,7 @@ from naming import parse_name
 # ==========================================
 CARTELLA_JSON = "."                          # "." = cartella corrente
 OUTPUT_CSV = "medie-per-improvement.csv"     # Medie per improvement e modello
-CARTELLA_GRAFICI = "grafici-improvement"
+CARTELLA_GRAFICI = "plot-improvement"
 
 # Nome file atteso (vedi naming.py): [<numero>_]<set>_imp<N>_<tools>_<modello>[-run<K>].json
 # Ogni barra/colore del grafico è una configurazione: set di query, tool e modello.
