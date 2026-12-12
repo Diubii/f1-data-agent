@@ -1,5 +1,5 @@
 /**
- * Runs the planned run combinations of runs/plan.json across tool improvements.
+ * Runs the planned run combinations of results/plan.json across tool improvements.
  *
  *   cd web && bun scripts/campaign.ts --who Alessandro [--only 12,15] [--limit 2] [--dry-run]
  *
@@ -65,7 +65,7 @@ interface Plan {
 
 const HELP = `Usage: bun scripts/campaign.ts [options]
 
-  --plan        Plan file (default runs/plan.json)
+  --plan        Plan file (default results/plan.json)
   --who         Only the runs of this owner (e.g. Alessandro)
   --only        Only these run ids, comma separated (status is ignored for them)
   --limit       Only the first N queries of each run (for a test)
@@ -75,7 +75,7 @@ const HELP = `Usage: bun scripts/campaign.ts [options]
 
 const { values: opts } = parseArgs({
   options: {
-    plan: { type: "string", default: join(ROOT, "runs/plan.json") },
+    plan: { type: "string", default: join(ROOT, "results/plan.json") },
     who: { type: "string" },
     only: { type: "string" },
     limit: { type: "string" },

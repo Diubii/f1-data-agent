@@ -3,7 +3,7 @@
   "notes": "Run combinations from 'Combinazioni di RUN da Fare.xlsx'. improvement 4 means the main branch. tools lists the tool groups left on (pdf, json, web, math, openf1); every other tool is switched off. Llama never gets math tools (enforced by campaign.ts). Tool tests (queries.test.json) use the per-tool settings of the dashboard and skip the math tests for Llama. evaluation: toolTest (no judge), judge (LLM judge alone), full (RAGAS + LLM judge), always run on the main backend. status: todo, done or skip.",
   "judge": "qwen3.5-4b",
   "mainRef": "main",
-  "outDir": "data-elaboration/campaign",
+  "outDir": "results/campaign",
   "runs": [
     {
       "id": 1,

@@ -1,3 +1,4 @@
+import argparse
 import glob
 import json
 import os
@@ -296,8 +297,18 @@ def plot_metric_weighted_mean(
     plt.close(fig)
 
 
+RESULTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
 def main():
-    folder = input("Folder with the JSON files [Enter for the current folder]: ").strip() or "."
+    parser = argparse.ArgumentParser(description="Per-query plots that flag answers below a score threshold, and weighted means.")
+    parser.add_argument("json_folder", nargs="?", default=os.path.join(RESULTS, "runs"),
+                        help="folder with the exported JSON files (default: results/runs)")
+    parser.add_argument("--out", default=os.path.join(RESULTS, "graphs", "output"),
+                        help="output folder (default: results/graphs/output)")
+    args = parser.parse_args()
+
+    folder = args.json_folder
     datasets, metric_defs = load_runs_files(folder)
 
     if not datasets:
@@ -310,8 +321,8 @@ def main():
 
     threshold = ask_threshold()
 
-    out_dir_1 = os.path.join(folder, "plot-1-threshold-alerts")
-    out_dir_2 = os.path.join(folder, "plot-2-weighted-mean")
+    out_dir_1 = os.path.join(args.out, "plot-1-threshold-alerts")
+    out_dir_2 = os.path.join(args.out, "plot-2-weighted-mean")
     os.makedirs(out_dir_1, exist_ok=True)
     os.makedirs(out_dir_2, exist_ok=True)
 

@@ -9,12 +9,11 @@ __pycache__/
 sources/pdf/
 
 #Ignore the Graphs that can be recreated via script
-data-elaboration/results/plot-comparison/
-data-elaboration/plot-improvement/
-data-elaboration/runs/plot-improvement/
+results/graphs/plot-comparison/
+results/graphs/output/
 
 
 .agents/
 .claude/
 # Output of web/scripts/campaign.ts and batch.ts
-data-elaboration/campaign/
+results/campaign/

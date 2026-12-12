@@ -1,3 +1,4 @@
+import argparse
 import json
 import csv
 import glob
@@ -10,9 +11,17 @@ from naming import parse_name
 # ==========================================
 # CONFIGURATION
 # ==========================================
-JSON_FOLDER = "."                            # "." = current folder
-OUTPUT_CSV = "means-improvements.csv"     # Means per improvement and configuration
-PLOT_FOLDER = "plot-improvement"
+RESULTS = Path(__file__).resolve().parent.parent
+parser = argparse.ArgumentParser(description="Mean of each metric per improvement: a CSV and one bar plot per metric.")
+parser.add_argument("json_folder", nargs="?", default=RESULTS / "runs", type=Path,
+                    help="folder with the exported JSON files (default: results/runs)")
+parser.add_argument("--out", default=RESULTS / "graphs" / "output", type=Path,
+                    help="output folder (default: results/graphs/output)")
+args = parser.parse_args()
+
+JSON_FOLDER = args.json_folder
+OUTPUT_CSV = args.out / "means-improvements.csv"   # Means per improvement and configuration
+PLOT_FOLDER = args.out / "plot-improvement"
 
 # Expected file name (see naming.py): [<number>_]<set>_imp<N>_<tools>_<model>[-run<K>].json
 # Each bar/colour of a plot is one configuration: query set, tools and model.
@@ -111,6 +120,7 @@ means = {
 # ==========================================
 # 3. CSV EXPORT
 # ==========================================
+args.out.mkdir(parents=True, exist_ok=True)
 with open(OUTPUT_CSV, "w", newline="", encoding="utf-8") as f:
     writer = csv.writer(f)
     writer.writerow(["configuration", "improvement"] + metrics)
@@ -126,7 +136,7 @@ print(f"\nMeans per improvement saved in '{OUTPUT_CSV}'.")
 # 4. ONE BAR PLOT PER METRIC
 # ==========================================
 out_dir = Path(PLOT_FOLDER)
-out_dir.mkdir(exist_ok=True)
+out_dir.mkdir(parents=True, exist_ok=True)
 x_labels = [f"imp{imp}" for imp in improvements]
 
 created = 0

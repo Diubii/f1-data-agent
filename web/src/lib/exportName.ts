@@ -15,7 +15,7 @@ import type { RunRecord } from "../store/runs";
  *   only part of a tool group (or every tool of one group, as for math tools).
  * - model: the agent model id, several joined by `+`.
  *
- * data-elaboration/scripts/plotsImprovements.py parse this name: keep them in step.
+ * results/scripts/plotsImprovements.py parse this name: keep them in step.
  */
 
 const QUERY_SET_NAMES: Record<string, string> = {
