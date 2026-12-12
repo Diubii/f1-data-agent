@@ -32,7 +32,7 @@ import {
 const HELP = `Usage: bun scripts/batch.ts --model <id[,id…]> [options]
 
   --model, -m   Agent model id(s), comma separated (one file per model)
-  --set, -s     queries.json | queriesAnalythic.json | test   (default queries.json)
+  --set, -s     queries.json | queries.analytic.json | test   (default queries.json)
   --only        Only these query ids, comma separated
   --source      pdf | json            (default pdf; ignored by --set test)
   --web         Enable web search

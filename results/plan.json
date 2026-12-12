@@ -41,7 +41,10 @@
       "dataSource": "pdf",
       "web": false,
       "race": false,
-      "tools": ["pdf", "math"],
+      "tools": [
+        "pdf",
+        "math"
+      ],
       "evaluation": "judge",
       "status": "done"
     },
@@ -54,7 +57,10 @@
       "dataSource": "pdf",
       "web": false,
       "race": false,
-      "tools": ["pdf", "math"],
+      "tools": [
+        "pdf",
+        "math"
+      ],
       "evaluation": "judge",
       "status": "done"
     },
@@ -67,7 +73,10 @@
       "dataSource": "pdf",
       "web": false,
       "race": false,
-      "tools": ["pdf", "math"],
+      "tools": [
+        "pdf",
+        "math"
+      ],
       "evaluation": "judge",
       "status": "todo"
     },
@@ -80,7 +89,9 @@
       "dataSource": "pdf",
       "web": true,
       "race": false,
-      "tools": ["web"],
+      "tools": [
+        "web"
+      ],
       "evaluation": "judge",
       "status": "done"
     },
@@ -93,7 +104,9 @@
       "dataSource": "pdf",
       "web": true,
       "race": false,
-      "tools": ["web"],
+      "tools": [
+        "web"
+      ],
       "evaluation": "judge",
       "status": "done"
     },
@@ -106,7 +119,9 @@
       "dataSource": "pdf",
       "web": true,
       "race": false,
-      "tools": ["web"],
+      "tools": [
+        "web"
+      ],
       "evaluation": "judge",
       "status": "todo"
     },
@@ -119,7 +134,10 @@
       "dataSource": "json",
       "web": false,
       "race": false,
-      "tools": ["json", "math"],
+      "tools": [
+        "json",
+        "math"
+      ],
       "evaluation": "full",
       "status": "done"
     },
@@ -132,7 +150,10 @@
       "dataSource": "json",
       "web": false,
       "race": false,
-      "tools": ["json", "math"],
+      "tools": [
+        "json",
+        "math"
+      ],
       "evaluation": "full",
       "status": "done"
     },
@@ -145,7 +166,10 @@
       "dataSource": "json",
       "web": false,
       "race": false,
-      "tools": ["json", "math"],
+      "tools": [
+        "json",
+        "math"
+      ],
       "evaluation": "judge",
       "status": "todo"
     },
@@ -158,7 +182,10 @@
       "dataSource": "json",
       "web": false,
       "race": false,
-      "tools": ["json", "math"],
+      "tools": [
+        "json",
+        "math"
+      ],
       "evaluation": "judge",
       "status": "done"
     },
@@ -171,7 +198,10 @@
       "dataSource": "json",
       "web": false,
       "race": false,
-      "tools": ["json", "math"],
+      "tools": [
+        "json",
+        "math"
+      ],
       "evaluation": "judge",
       "status": "done"
     },
@@ -184,7 +214,10 @@
       "dataSource": "json",
       "web": false,
       "race": false,
-      "tools": ["json", "math"],
+      "tools": [
+        "json",
+        "math"
+      ],
       "evaluation": "judge",
       "status": "todo"
     },
@@ -197,7 +230,10 @@
       "dataSource": "json",
       "web": false,
       "race": false,
-      "tools": ["json", "math"],
+      "tools": [
+        "json",
+        "math"
+      ],
       "evaluation": "judge",
       "status": "done"
     },
@@ -210,7 +246,10 @@
       "dataSource": "json",
       "web": false,
       "race": false,
-      "tools": ["json", "math"],
+      "tools": [
+        "json",
+        "math"
+      ],
       "evaluation": "judge",
       "status": "done"
     },
@@ -223,7 +262,10 @@
       "dataSource": "json",
       "web": false,
       "race": false,
-      "tools": ["json", "math"],
+      "tools": [
+        "json",
+        "math"
+      ],
       "evaluation": "judge",
       "status": "todo"
     },
@@ -236,7 +278,10 @@
       "dataSource": "json",
       "web": false,
       "race": false,
-      "tools": ["json", "math"],
+      "tools": [
+        "json",
+        "math"
+      ],
       "evaluation": "judge",
       "status": "done"
     },
@@ -249,7 +294,10 @@
       "dataSource": "json",
       "web": false,
       "race": false,
-      "tools": ["json", "math"],
+      "tools": [
+        "json",
+        "math"
+      ],
       "evaluation": "judge",
       "status": "done"
     },
@@ -262,7 +310,10 @@
       "dataSource": "json",
       "web": false,
       "race": false,
-      "tools": ["json", "math"],
+      "tools": [
+        "json",
+        "math"
+      ],
       "evaluation": "judge",
       "status": "todo"
     },
@@ -271,11 +322,15 @@
       "owner": "Mattia",
       "model": "llama3.2-3b",
       "improvement": 1,
-      "querySet": "queriesAnalythic.json",
+      "querySet": "queries.analytic.json",
       "dataSource": "json",
       "web": false,
       "race": true,
-      "tools": ["json", "math", "openf1"],
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
       "evaluation": "judge",
       "status": "done"
     },
@@ -284,11 +339,15 @@
       "owner": "Mattia",
       "model": "qwen3.5-4b",
       "improvement": 1,
-      "querySet": "queriesAnalythic.json",
+      "querySet": "queries.analytic.json",
       "dataSource": "json",
       "web": false,
       "race": true,
-      "tools": ["json", "math", "openf1"],
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
       "evaluation": "judge",
       "status": "done"
     },
@@ -297,11 +356,15 @@
       "owner": "Alessandro",
       "model": "gemini-3.5-flash-lite",
       "improvement": 1,
-      "querySet": "queriesAnalythic.json",
+      "querySet": "queries.analytic.json",
       "dataSource": "json",
       "web": false,
       "race": true,
-      "tools": ["json", "math", "openf1"],
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
       "evaluation": "judge",
       "status": "todo"
     },
@@ -310,11 +373,15 @@
       "owner": "Mattia",
       "model": "llama3.2-3b",
       "improvement": 3,
-      "querySet": "queriesAnalythic.json",
+      "querySet": "queries.analytic.json",
       "dataSource": "json",
       "web": false,
       "race": true,
-      "tools": ["json", "math", "openf1"],
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
       "evaluation": "judge",
       "status": "done"
     },
@@ -323,11 +390,15 @@
       "owner": "Mattia",
       "model": "qwen3.5-4b",
       "improvement": 3,
-      "querySet": "queriesAnalythic.json",
+      "querySet": "queries.analytic.json",
       "dataSource": "json",
       "web": false,
       "race": true,
-      "tools": ["json", "math", "openf1"],
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
       "evaluation": "judge",
       "status": "done"
     },
@@ -336,11 +407,15 @@
       "owner": "Alessandro",
       "model": "gemini-3.5-flash-lite",
       "improvement": 3,
-      "querySet": "queriesAnalythic.json",
+      "querySet": "queries.analytic.json",
       "dataSource": "json",
       "web": false,
       "race": true,
-      "tools": ["json", "math", "openf1"],
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
       "evaluation": "judge",
       "status": "todo"
     },
@@ -349,11 +424,15 @@
       "owner": "Alessandro",
       "model": "llama3.2-3b",
       "improvement": 4,
-      "querySet": "queriesAnalythic.json",
+      "querySet": "queries.analytic.json",
       "dataSource": "json",
       "web": false,
       "race": true,
-      "tools": ["json", "math", "openf1"],
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
       "evaluation": "full",
       "status": "todo"
     },
@@ -362,11 +441,15 @@
       "owner": "Alessandro",
       "model": "qwen3.5-4b",
       "improvement": 4,
-      "querySet": "queriesAnalythic.json",
+      "querySet": "queries.analytic.json",
       "dataSource": "json",
       "web": false,
       "race": true,
-      "tools": ["json", "math", "openf1"],
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
       "evaluation": "full",
       "status": "todo"
     },
@@ -375,11 +458,15 @@
       "owner": "Alessandro",
       "model": "gemini-3.5-flash-lite",
       "improvement": 4,
-      "querySet": "queriesAnalythic.json",
+      "querySet": "queries.analytic.json",
       "dataSource": "json",
       "web": false,
       "race": true,
-      "tools": ["json", "math", "openf1"],
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
       "evaluation": "full",
       "status": "todo"
     }

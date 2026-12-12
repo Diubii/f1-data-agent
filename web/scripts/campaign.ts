@@ -6,7 +6,7 @@
  * For each improvement it checks out the tag (`improvement-N`, or the main branch for improvement 4), starts the
  * agent backend from that checkout and runs the agent; then it checks out main again and evaluates the answers with
  * the judge of main. The query files are read from the current checkout before the first switch, so every
- * improvement answers the same questions (including queriesAnalythic.json, which older tags do not have).
+ * improvement answers the same questions (including queries.analytic.json, which older tags do not have).
  *
  * One Export JSON file per run in the plan's outDir, named `<id>_<set>_imp<N>_<tools>_<model>.json`. The file is
  * written after every query: run the command again to resume (errored queries and evaluations are tried again).

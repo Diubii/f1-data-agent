@@ -69,7 +69,7 @@ export function loadSet(file: string): PresetQuery[] {
 }
 
 /** Query set names of the export file name, as in src/lib/exportName.ts. */
-export const SET_FILES = { standard: "queries.json", analytic: "queriesAnalythic.json", test: "queries.test.json" } as const;
+export const SET_FILES = { standard: "queries.json", analytic: "queries.analytic.json", test: "queries.test.json" } as const;
 
 export function namedSets(sets: Record<string, PresetQuery[]>) {
   return Object.entries(SET_FILES).map(([name, file]) => ({ name, ids: new Set((sets[file] ?? []).map((q) => q.id)) }));

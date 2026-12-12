@@ -7,7 +7,7 @@ import type { RunRecord } from "../store/runs";
  * Default file name of an export:
  * `<querySet>_imp<N>_<tools>_<model>.json`, e.g. `standard_imp5_json-web_qwen3.5-4b.json`.
  *
- * - querySet: `standard` (queries.json), `analytic` (queriesAnalythic.json), `test` (queries.test.json),
+ * - querySet: `standard` (queries.json), `analytic` (queries.analytic.json), `test` (queries.test.json),
  *   `mixed` when the runs are not all from one of them (free queries included).
  * - N: latest improvement in documents/tool-improvements.md, read at build time (`__IMPROVEMENT__`).
  * - tools: the data the runs could use, `pdf`, `json` and `web` joined by `-` (`pdf-json-web`).
@@ -20,7 +20,7 @@ import type { RunRecord } from "../store/runs";
 
 const QUERY_SET_NAMES: Record<string, string> = {
   "queries.json": "standard",
-  "queriesAnalythic.json": "analytic",
+  "queries.analytic.json": "analytic",
 };
 
 const QUERY_SETS: { name: string; ids: Set<string> }[] = [
