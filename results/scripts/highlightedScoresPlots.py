@@ -6,7 +6,6 @@ import re
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
 
 # Score and judge metrics, not plotted as performance metrics
 # (remove them from this set to plot them too)
@@ -92,105 +91,72 @@ def plot_metric_threshold_alerts(
     Plot 1: for each metric, shows the value of every query and flags in red
     the queries whose score (Human first, otherwise LLM) is below the threshold.
     """
-    n_files = len(datasets)
-    fig, axes = plt.subplots(
-        n_files, 1,
-        figsize=(max(10, 0.9 * max(len(d["runs"]) for d in datasets)), 4.2 * n_files),
-        squeeze=False,
-    )
+    panels = []
+    for ds in datasets:
+        points = []
+        for run in ds["runs"]:
+            metrics = run.get("metrics", {})
+            value = metrics.get(metric_id)
+            if value is not None and np.isfinite(float(value)):
+                score, source = get_effective_score(metrics)
+                points.append((run.get("queryId", "?"), float(value), score, source))
+        if points:
+            panels.append((ds["file_name"], points))
 
-    label = metric_info.get("label", metric_id)
+    if not panels:
+        return
+
+    # A slow model can flatten every other latency or token series.
     unit = metric_info.get("unit", "")
-    has_any_data = False
+    width = max(10, 0.95 * max(len(points) for _, points in panels))
+    fig, axes = plt.subplots(
+        len(panels), 1, figsize=(width, 4.2 * len(panels) + 0.5),
+        sharey=unit not in {"ms", "tokens"}, squeeze=False,
+    )
+    label = metric_info.get("label", metric_id)
 
-    for idx, ds in enumerate(datasets):
-        ax = axes[idx, 0]
-        runs = ds["runs"]
+    for ax, (file_name, points) in zip(axes[:, 0], panels):
+        x = np.arange(len(points))
+        values = [point[1] for point in points]
+        ax.plot(x, values, color="#888888", linestyle="--", linewidth=1, alpha=0.6, zorder=1)
 
         x_labels = []
-        values = []
-        scores = []
-        sources = []
-
-        for r in runs:
-            m = r.get("metrics", {})
-            val = m.get(metric_id)
-            score, src = get_effective_score(m)
-
-            q_id = r.get("queryId", "?")
-            x_labels.append(q_id)
-            values.append(np.nan if val is None else float(val))
-            scores.append(score)
-            sources.append(src)
-
-        values_arr = np.array(values, dtype=float)
-        if np.all(np.isnan(values_arr)):
-            ax.set_visible(False)
-            continue
-
-        has_any_data = True
-        x = np.arange(len(x_labels))
-
-        # Connecting line to follow the trend across queries
-        ax.plot(x, values_arr, color="#888888", linestyle="--", linewidth=1, alpha=0.6, zorder=1)
-
-        for i, (val, sc, src) in enumerate(zip(values_arr, scores, sources)):
-            if np.isnan(val):
-                continue
-
-            is_below = (sc is not None) and (sc < threshold)
-            color = "#d62728" if is_below else "#1f77b4"
-            marker = "X" if is_below else "o"
-            size = 110 if is_below else 65
-
-            ax.scatter(x[i], val, color=color, marker=marker, s=size, zorder=3, edgecolors="black", linewidths=0.7)
-
-            # Score label (and flag when below the threshold)
-            sc_txt = f"{sc:.2f} ({src})" if sc is not None else "N/A"
-            if is_below:
-                ax.annotate(
-                    f"BELOW THRESHOLD\n{sc_txt}",
-                    xy=(x[i], val),
-                    xytext=(0, 10),
-                    textcoords="offset points",
-                    ha="center",
-                    fontsize=8,
-                    fontweight="bold",
-                    color="#d62728",
-                )
+        for i, (query, value, score, source) in enumerate(points):
+            if score is None:
+                color, marker, size = "#777777", "s", 55
+                score_label = "Unscored"
             else:
-                ax.annotate(
-                    sc_txt,
-                    xy=(x[i], val),
-                    xytext=(0, 7),
-                    textcoords="offset points",
-                    ha="center",
-                    fontsize=7.5,
-                    color="#333333",
-                )
+                score_label = f"{source} score {score:.2f}"
+                if score < threshold:
+                    color, marker, size = "#d62728", "X", 110
+                else:
+                    color, marker, size = "#1f77b4", "o", 65
+
+            x_labels.append(f"{query}\n{score_label}")
+            ax.scatter(i, value, color=color, marker=marker, s=size, zorder=3,
+                       edgecolors="black", linewidths=0.7)
+            ax.annotate(
+                f"{value:.6g}", xy=(i, value), xytext=(0, 9),
+                textcoords="offset points", ha="center", fontsize=8, fontweight="bold",
+            )
 
         ax.set_xticks(x)
-        ax.set_xticklabels(x_labels, rotation=30, ha="right")
+        ax.set_xticklabels(x_labels, rotation=30, ha="right", fontsize=8)
         ax.set_ylabel(f"{label} [{unit}]" if unit else label)
-        ax.set_title(f"{ds['file_name']} — {label} (score threshold: {threshold:.2f})", fontsize=11, fontweight="bold")
+        ax.set_title(f"{file_name} — {label}", fontsize=11, fontweight="bold")
         ax.grid(True, linestyle=":", alpha=0.5)
-
-        # Extra vertical margin so labels are not cut
-        ymin, ymax = ax.get_ylim()
-        ax.set_ylim(ymin, ymax + (ymax - ymin) * 0.18 if ymax > ymin else ymax + 1)
-
-    if not has_any_data:
-        plt.close(fig)
-        return
+        ax.margins(y=0.15)
 
     legend_elements = [
         Line2D([0], [0], marker="o", color="w", label=f"Passed (score ≥ {threshold:.2f})",
                markerfacecolor="#1f77b4", markeredgecolor="black", markersize=8),
         Line2D([0], [0], marker="X", color="w", label=f"Flagged (score < {threshold:.2f})",
                markerfacecolor="#d62728", markeredgecolor="black", markersize=10),
+        Line2D([0], [0], marker="s", color="w", label="Unscored",
+               markerfacecolor="#777777", markeredgecolor="black", markersize=7),
     ]
-    fig.legend(handles=legend_elements, loc="upper right", frameon=True)
-    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.legend(handles=legend_elements, loc="upper center", ncol=3)
+    fig.tight_layout(rect=[0, 0, 1, 1 - 0.45 / fig.get_figheight()])
 
     out_path = os.path.join(out_dir, f"{sanitize_filename(metric_id)}_threshold.png")
     fig.savefig(out_path, dpi=150)
@@ -222,7 +188,7 @@ def plot_metric_weighted_mean(
         for r in ds["runs"]:
             m = r.get("metrics", {})
             val = m.get(metric_id)
-            if val is None:
+            if val is None or not np.isfinite(float(val)):
                 continue
 
             valid_metric_count += 1
@@ -236,15 +202,14 @@ def plot_metric_weighted_mean(
             den += score
             approved_count += 1
 
-        if valid_metric_count == 0:
+        if den <= 0:
             continue
 
-        w_mean = (num / den) if den > 0 else np.nan
         labels.append(ds["file_name"])
-        weighted_means.append(w_mean)
+        weighted_means.append(num / den)
         counts_info.append(f"{approved_count}/{valid_metric_count} passed")
 
-    if not labels or np.all(np.isnan(weighted_means)):
+    if not labels:
         return
 
     label = metric_info.get("label", metric_id)
@@ -256,26 +221,15 @@ def plot_metric_weighted_mean(
     bars = ax.bar(x, weighted_means, width=0.55, color="#2ca02c", edgecolor="black", alpha=0.85)
 
     for bar, w_val, c_txt in zip(bars, weighted_means, counts_info):
-        if np.isnan(w_val):
-            ax.text(
-                bar.get_x() + bar.get_width() / 2,
-                0,
-                f"None passed\n({c_txt})",
-                ha="center",
-                va="bottom",
-                fontsize=8.5,
-                color="#d62728",
-            )
-        else:
-            ax.text(
-                bar.get_x() + bar.get_width() / 2,
-                bar.get_height(),
-                f"{w_val:.3f}\n({c_txt})",
-                ha="center",
-                va="bottom",
-                fontsize=9,
-                fontweight="bold",
-            )
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height(),
+            f"{w_val:.3f}\n({c_txt})",
+            ha="center",
+            va="bottom",
+            fontsize=9,
+            fontweight="bold",
+        )
 
     ax.set_xticks(x)
     ax.set_xticklabels(labels, rotation=25, ha="right")

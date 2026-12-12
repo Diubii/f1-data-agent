@@ -28,8 +28,8 @@ python highlightedScoresPlots.py ../archive/previous-runs --out ../graphs/previo
 
 It asks for the pass threshold (`0.7` or `7` out of 10). Each answer’s score is `supervisedScore` (0–10, scaled to 0–1) when you set one, otherwise `judgeScore`. For each performance metric (`supervisedScore`, `judgeScore` and `judgePass` are skipped), it writes into `--out`:
 
-- `plot-1-threshold-alerts/<metric>_threshold.png`: the value of every query, one panel per file, with the queries below the threshold in red;
-- `plot-2-weighted-mean/<metric>_weighted_mean.png`: the mean of each file over the answers that pass the threshold only.
+- `plot-1-threshold-alerts/<metric>_threshold.png`: each point shows the metric value on a shared vertical scale, except for latency and tokens where each panel scales independently to keep small differences visible. The query label includes its score and source. Red crosses mark scores below the threshold and grey squares mark unscored answers. Queries and panels without metric values are omitted.
+- `plot-2-weighted-mean/<metric>_weighted_mean.png`: the score-weighted mean over answers that pass the threshold. Files with no positive weight are omitted.
 
 ## plotsImprovements.py
 
@@ -41,7 +41,7 @@ python plotsImprovements.py ../runs --out ../graphs/2a-improvements-standard-v0-
 It reads every `*.json` in the JSON folder, recognises it by name (see `naming.py`) and skips the files that do not match. It writes into `--out`:
 
 - `means-improvements.csv`: one row per configuration (query set, tools, model) and improvement, one column per metric;
-- `plot-improvement/improvement_<metric>.png`: one bar chart per metric, with improvements on the x axis and one bar per configuration.
+- `plot-improvement/improvement_<metric>.png`: one bar chart per metric, with improvements on the x axis and one bar per configuration. Only improvements with data for that metric appear. Zero counts as data.
 
 ## naming.py
 

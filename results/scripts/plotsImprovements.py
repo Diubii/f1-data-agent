@@ -2,6 +2,7 @@ import argparse
 import json
 import csv
 import glob
+import math
 import re
 from pathlib import Path
 from collections import defaultdict
@@ -96,7 +97,9 @@ for fp in file_paths:
             if val is None or val == "":
                 continue
             try:
-                values[metric][config][imp].append(float(val))
+                number = float(val)
+                if math.isfinite(number):
+                    values[metric][config][imp].append(number)
             except (ValueError, TypeError):
                 pass
     print(f"  - {Path(fp).name}: imp{imp}, {config}, {len(rows)} query")
@@ -137,7 +140,6 @@ print(f"\nMeans per improvement saved in '{OUTPUT_CSV}'.")
 # ==========================================
 out_dir = Path(PLOT_FOLDER)
 out_dir.mkdir(parents=True, exist_ok=True)
-x_labels = [f"imp{imp}" for imp in improvements]
 
 created = 0
 for metric in metrics:
@@ -148,8 +150,13 @@ for metric in metrics:
     if not active_configs:
         continue
 
+    active_improvements = [
+        imp for imp in improvements
+        if any(means[metric][mod][imp] is not None for mod in active_configs)
+    ]
+    x_labels = [f"imp{imp}" for imp in active_improvements]
     n_mod = len(active_configs)
-    fig_width = max(8, len(improvements) * max(1.8, n_mod * 0.65))
+    fig_width = max(8, len(active_improvements) * max(1.8, n_mod * 0.65))
     fig, ax = plt.subplots(figsize=(fig_width, 5))
 
     total_bar_width = 0.8
@@ -158,7 +165,7 @@ for metric in metrics:
     for idx, mod in enumerate(active_configs):
         xs = []
         ys = []
-        for i, imp in enumerate(improvements):
+        for i, imp in enumerate(active_improvements):
             val = means[metric][mod][imp]
             if val is not None:
                 xs.append(i - (total_bar_width / 2) + (idx + 0.5) * single_width)
