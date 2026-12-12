@@ -1,0 +1,262 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-06-27-03 - Austrian Grand Prix - Doc 9 - Car Presentation Submissions Published on 27.06.25 10 55 CET.pdf",
+    "path": "sources/pdf/2025/2025-06-27-03 - Austrian Grand Prix - Doc 9 - Car Presentation Submissions Published on 27.06.25 10 55 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 AUSTRIAN GRAND PRIX",
+  "eventDates": "27 - 29 June 2025",
+  "documentNumber": 9,
+  "publishedDate": "2025-06-27",
+  "publishedTime": "10:47",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Suspension",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Updated Front Suspension",
+          "description": "A revision to the Front Suspension fairings aiming at an overall improvement of flow conditioning which results in an aerodynamic performance gain.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Front Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Modified Front Corner",
+          "description": "Complementing the aforementioned Front Suspension changes, the aerodynamic devices on the front corner have been adopted to allow full exploitation of the flow conditioning improvements.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Rear Corner",
+          "reason": "Performance - Mechanical Setup",
+          "geometricDifferences": "Revised Rear Corner",
+          "description": "Alternative rear suspension geometry which requires a revision of rear corner aerodynamic surfaces to maintain clearances as well as aerodynamic performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Mechanical Setup"
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Fences",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Redistribution of fences profiles / camber",
+          "description": "Not event specific, this floor package features updated front floor fences targeting an enhanced vorticity released downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and diffuser volume distribution, leading to an overall load gain across the car operating envelope.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Floor Body",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Reshaped boat and tunnel expansion",
+          "description": "Not event specific, this floor package features updated front floor fences targeting an enhanced vorticity released downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and diffuser volume distribution, leading to an overall load gain across the car operating envelope.",
+          "mergedFrom": {
+            "description": 1
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Floor Edge",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Shorter and re-cambered front floor edge wing",
+          "description": "Not event specific, this floor package features updated front floor fences targeting an enhanced vorticity released downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and diffuser volume distribution, leading to an overall load gain across the car operating envelope.",
+          "mergedFrom": {
+            "description": 1
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 4,
+          "component": "Diffuser",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Redesigned diffuser volume",
+          "description": "Not event specific, this floor package features updated front floor fences targeting an enhanced vorticity released downstream. The reshaped boat and tunnel expansion have been subsequently reoptimized, together with the floor edge loading and diffuser volume distribution, leading to an overall load gain across the car operating envelope.",
+          "mergedFrom": {
+            "description": 1
+          },
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Edge",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "New surfaces with a vent ahead of the rear tyre",
+          "description": "A new edge wing is being deployed intended to maintain the established flow stability and improve the load extracted from this region of the floor.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Circuit Specific – Cooling Range",
+          "geometricDifferences": "Large brake duct inlet and exit.",
+          "description": "Increased front brake duct inlet and exit area to cover off the high brake duty that we typically see at this circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 2,
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit Specific – Cooling Range",
+          "geometricDifferences": "Large rear bodywork exit.",
+          "description": "Increased bodywork exit area designed to increase mass flow through the sidepod radiator and hence provide the additional cooling required for this circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        11
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MoneyGram Haas F1 Team",
+      "pages": [
+        12
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        13,
+        14
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "New front wing flap geometry.",
+          "description": "The flap has been changed to improve local flow conditioning and help increase aerodynamic performance across a range of conditions.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Updated rear wing profiles.",
+          "description": "The upper rear wing has been changed to meet the needs of the target downforce & efficiency level for the circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS RACING",
+      "pages": [
+        15
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "Stake F1 Team KICK Sauber",
+      "pages": [
+        16,
+        17
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Changes to mid floor area incl. outboard floor edge and diffuser.",
+          "description": "Modifications are targeted at improved flow field conditions for the underfloor from front to back, gaining some efficient downforce.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "New rear wing assembly.",
+          "description": "New rear wing assembly suited for higher downforce tracks. Overall reshaped geometry with a more efficient load distribution. Covers a variety of tracks until the end of the season.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    }
+  ]
+}

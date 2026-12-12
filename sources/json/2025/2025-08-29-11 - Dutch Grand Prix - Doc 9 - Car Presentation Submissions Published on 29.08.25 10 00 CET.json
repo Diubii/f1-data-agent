@@ -1,0 +1,148 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-08-29-11 - Dutch Grand Prix - Doc 9 - Car Presentation Submissions Published on 29.08.25 10 00 CET.pdf",
+    "path": "sources/pdf/2025/2025-08-29-11 - Dutch Grand Prix - Doc 9 - Car Presentation Submissions Published on 29.08.25 10 00 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 DUTCH GRAND PRIX",
+  "eventDates": "29 - 31 August 2025",
+  "documentNumber": 9,
+  "publishedDate": "2025-08-29",
+  "publishedTime": "09:53",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        3
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Longer chord front wing flaps",
+          "description": "The expected demands of the Zandvoort circuit require the flap elements to have extended chords to increase the load available via angle.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        6
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        7
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Rear Brake Duct furniture",
+          "description": "Update to the rear brake duct furniture, including a set of reprofiled winglets, designed to improve the rear wheel wake management.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MoneyGram Haas F1 Team",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        11
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS RACING",
+      "pages": [
+        12
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "KICK Sauber F1 Team",
+      "pages": [
+        13,
+        14
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Updated rear brake duct vane design.",
+          "description": "The changes to the rear brake duct vane affect the flow field around the rear of the car, local to diffuser and rear wheels.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    }
+  ]
+}

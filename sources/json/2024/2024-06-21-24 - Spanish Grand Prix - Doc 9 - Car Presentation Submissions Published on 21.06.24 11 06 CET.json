@@ -1,0 +1,342 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2024-06-21-24 - Spanish Grand Prix - Doc 9 - Car Presentation Submissions Published on 21.06.24 11 06 CET.pdf",
+    "path": "sources/pdf/2024/2024-06-21-24 - Spanish Grand Prix - Doc 9 - Car Presentation Submissions Published on 21.06.24 11 06 CET.pdf"
+  },
+  "season": 2024,
+  "event": "2024 SPANISH GRAND PRIX",
+  "eventDates": "21 - 23 June 2024",
+  "documentNumber": 9,
+  "publishedDate": "2024-06-21",
+  "publishedTime": "10:53",
+  "teams": [
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "ORACLE RED BULL RACING",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Sidepod Inlet",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Revised sidepod inlet geometries",
+          "description": "with potentially warm races ahead in Europe, the sidepod inlet geometries have been revised based upon simualtion results to exploit higher pressure inlet air for greatest cooling efficiency and therefore least number of exit louvre openings.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 2,
+          "component": "Coke/Engine Cover",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Change to the engine cover side panels to match the new sidepod inelt profiles",
+          "description": "Changes to this region of the car wwere triggered by the new sidepod inlet geometry.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 3,
+          "component": "Floor Body",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Floor altered to meet the new engine cover split line.",
+          "description": "The floor assembly change is to accommodate the engine cover and sidepod inlet changes",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 4,
+          "component": "Beam Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "beam wing elements have been extruded into a revised endplate geometry",
+          "description": "To exploit available air pressure the beam wing span has been increased to meet a new endplate offering more local load",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 5,
+          "component": "Rear Wing Endplate",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Lower third of the endplate has moved outboard",
+          "description": "Accommodates a wider span beam wing as described above.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "MERCEDES-AMG PETRONAS FORMULA ONE TEAM",
+      "pages": [
+        4
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI",
+      "pages": [
+        5,
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Higher Downforce Top Rear Wing and Lower Rear Wing designs",
+          "description": "Introduction of more loaded Top and Lower Rear Wing main and flap profiles. Allowing different modulations, this update extends the car polar in order to offer more possibilities on mid/high downforce tracks.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 2,
+          "component": "Coke/Engine Cover",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Increased Sidepod / Coke undercut",
+          "description": "The new bodywork features a reworked undercut that improves flow quality over the floor edge and towards the back of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Floor Fences",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Redistributed floor fences camber",
+          "description": "Aim of redistributing front floor fence loading was to improve flow quality delivered to the rear floor / diffuser",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 4,
+          "component": "Floor Body",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Lowered front floor roof",
+          "description": "Working in conjunction with the updated front floor fences arrangement, with the objective of improving flow quality towards the back of the car",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 5,
+          "component": "Floor Edge",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Rearward floor edge volume increased",
+          "description": "This minor geometrical update is an optimization around the improved flow energy coming from upstream, returning local load gains whilst controlling the vorticity release in the diffuser",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 6,
+          "component": "Diffuser",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Reworked diffuser / boat / keel expansion",
+          "description": "Benefitting from tidier upstream flow structures, the diffuser expansion, together with boat and keel volumes optimization, has allowed to extract more local load gains",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 7,
+          "component": "Halo",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Updated halo trailing edge and cockpit device",
+          "description": "Following the geometry introduced in Imola, the cockpit device has been further optimized and is another step at improving the management of the losses travelling downstream",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "MCLAREN FORMULA 1 TEAM",
+      "pages": [
+        7
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "ASTON MARTIN ARAMCO FORMULA ONE TEAM",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Suspension",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Suspension fairings with revised twist distribution.",
+          "description": "The update to the front corner geometry improves the local interactions between the suspension fairings and the external duct to improve local load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Front Corner",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Brake duct scoop and exit update to a new shape.",
+          "description": "The update to the front corner geometry improves the local interactions between the suspension fairings and the external duct to improve local load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Rear Corner",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Lower deflector position modified with a different lower edge trim applied.",
+          "description": "The revised position of the lower deflector in combination with the changes to the lower edge offer increased load on the device and surrounding areas.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT ALPINE F1 TEAM",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "WILLIAMS RACING",
+      "pages": [
+        11
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "VISA CASH APP RB FORMULA ONE TEAM",
+      "pages": [
+        12,
+        13
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "The front brake cooling duct has been reverted to the specificiation used prior to Monaco.",
+          "description": "The reduced brake cooling requirement for Spain vs Monaco or Canda allows smaller ducts to be used. With less air needed for cooling, that energy can be used for efficient downforce generation elsewhere on the car.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        },
+        {
+          "item": 2,
+          "component": "Coke/Engine Cover",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "The engine cover top surface and lower surface in the area of the sidepods has been reprofiled.",
+          "description": "The combined change of bodywork & sidepod inlet helps to condition the flow over the top of the bodywork and around the side to improve the flow to the rear of the car and to the floor edge, improving the performance of the floor and rear wing.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Sidepod Inlet",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "The sidepod leading edge has been reprofiled to suit the new bodywork.",
+          "description": "In combination with the bodywork, this helps improve flow quality passing down the side of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 4,
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The height and shape of the forward floor has been updated, with the fences modified to suit.",
+          "description": "The changes made across the forward floor and fences modify the load distribution of the forward floor, generating additional local load whilst minimising any negative effects on downstream flow quality.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 5,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "A new rear wing for medium-high downforce tracks. Rear wing profiles have been redesigned to improve the pressure coefficient (Cp) profiles for efficiency.",
+          "description": "Improved efficient load generation of the rear wing, targeting a drag level of interest at this & future events.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 6,
+          "component": "Beam Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Compared to Monaco, the camber & incidence of the elements is reduced, positioning this wing as an intermediate step between that used at previous high & medium downforce circuits.",
+          "description": "The loading of the beam wing is designed to work in combination with the upper wings expected to be used at Spain, to target the appropriate drag level and provide aerodynamic support to the upper wing and diffuser.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "STAKE F1 TEAM KICK SAUBER",
+      "pages": [
+        14,
+        15
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Redesigned pylon, main plane and flap with detached outboard tips.",
+          "description": "Together with the previously introduced mono pylon, the updated rear wing is linked to the new generation of rear wings and is characterised by a new version of flap, improving the aerodynamic efficiency of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Front Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Redesigned exit ducts of the front brake duct.",
+          "description": "The updated front brake ducts are being introduced to further improve the aerodynamic flow and answer the cooling needs of the car in this weekend's race.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        16
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Impact Structure",
+          "reason": "Local Load",
+          "geometricDifferences": "Upwashing Flick on RIS trailing edge",
+          "description": "Introduction of a small winglet on the RIS, which increases the local upwash resulting in a marginal load increase.",
+          "reasonCategory": "Local Load",
+          "reasonDetail": null
+        }
+      ]
+    }
+  ]
+}

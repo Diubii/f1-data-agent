@@ -1,7 +1,7 @@
 """Tools the ReAct agent can call.
 
-The data source is chosen per run: the FIA PDFs in Data/UpdateData ("pdf", the default) or the
-JSON extracted from them in Data/Extracted ("json", see json_tools.py). Web search and race data
+The data source is chosen per run: the FIA PDFs in sources/pdf ("pdf", the default) or the
+JSON extracted from them in sources/json ("json", see json_tools.py). Web search and race data
 (OpenF1, see openf1_tools.py) are optional and off by default: with both off, the answer can only come
 from the FIA documents.
 """
@@ -37,16 +37,16 @@ def _rel(path: Path) -> str:
 
 
 def _resolve(path: str) -> Path:
-    """Accept a repo-relative path of an FIA PDF and refuse anything outside Data/UpdateData."""
+    """Accept a repo-relative path of an FIA PDF and refuse anything outside sources/pdf."""
     candidate = (REPO_ROOT / path).resolve()
     if not candidate.is_relative_to(DATA_DIR.resolve()) or candidate.suffix.lower() != ".pdf":
-        raise ValueError(f"Not an FIA document path: {path}. Use the repo-relative path of an existing document, e.g. Data/UpdateData/<season>/<file>.pdf.")
+        raise ValueError(f"Not an FIA document path: {path}. Use the repo-relative path of an existing document, e.g. sources/pdf/<season>/<file>.pdf.")
     if not candidate.is_file():
         raise ValueError(f"Document not found: {path}" + did_you_mean(path, [_rel(f) for f in DATA_DIR.rglob("*.pdf")]))
     return candidate
 
 
-_STOP_WORDS = {"data", "updatedata", "extracted", "pdf", "json", "grand", "prix", "car", "presentation", "submissions"}
+_STOP_WORDS = {"sources", "pdf", "json", "grand", "prix", "car", "presentation", "submissions"}
 
 
 def _words(text: str) -> set[str]:
@@ -210,7 +210,7 @@ def list_documents(season: int | None = None, grand_prix: str | None = None) -> 
         lines.append(f"Season {s}: {len(files)} document(s)")
         lines.extend(f"- {_rel(f)}" for f in files)
     if not any(line.startswith("- ") for line in lines):
-        lines.append("No documents found. The PDFs may not have been downloaded yet (Scripts/DownloadCarPresentationSubmissions).")
+        lines.append("No documents found. The PDFs may not have been downloaded yet (scripts/download-sources).")
     return "\n".join(lines)
 
 
@@ -219,7 +219,7 @@ def read_document(path: str, team: str | None = None, page: int | None = None) -
     """Read one FIA Car Presentation Submissions PDF: a team's submission, one page, or the page index.
 
     Args:
-        path: the repo-relative path of the PDF, e.g. Data/UpdateData/<season>/<file>.pdf.
+        path: the repo-relative path of the PDF, e.g. sources/pdf/<season>/<file>.pdf.
         team: the team whose submission you want, e.g. "Ferrari" or "Red Bull": returns all its pages.
         page: 1-based page number, to read one page. With neither team nor page: an index of the pages
             (one line each, with the team each page belongs to).

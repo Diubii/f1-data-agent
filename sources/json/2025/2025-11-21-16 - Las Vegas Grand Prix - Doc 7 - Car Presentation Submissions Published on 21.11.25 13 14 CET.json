@@ -1,0 +1,157 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-11-21-16 - Las Vegas Grand Prix - Doc 7 - Car Presentation Submissions Published on 21.11.25 13 14 CET.pdf",
+    "path": "sources/pdf/2025/2025-11-21-16 - Las Vegas Grand Prix - Doc 7 - Car Presentation Submissions Published on 21.11.25 13 14 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 LAS VEGAS GRAND PRIX",
+  "eventDates": "20 - 22 November 2025",
+  "documentNumber": 7,
+  "publishedDate": "2025-11-20",
+  "publishedTime": "13:54",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "Trimmed Front Wing Flap",
+          "description": "A trim has been applied to the front wing flap in order to extend balance range in combination with the low downforce rear wing.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Reduced Chord Rear Wing Flap",
+          "description": "Two options of reduced chord rear wing flap providing the ability to reduce drag and downforce further the low downforce wing assembly.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        4
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        5,
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front wing",
+          "reason": "Balance range",
+          "geometricDifferences": "Front wing flaps with reduced cambers and chords",
+          "description": "To meet the expected balance requirements of the circuit in Las Vegas for a range of rear wing levels, a make from front wing flap has been prepared with reduced cambers and chords.",
+          "reasonCategory": "Balance range",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        7
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        8
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        9
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MoneyGram Haas F1 Team",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        11,
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Updated rear wing flap profile.",
+          "description": "The upper rear wing flap has been changed to meet the needs of the target downforce & efficiency level for the circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS RACING",
+      "pages": [
+        13
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "Stake F1 Team KICK Sauber",
+      "pages": [
+        14
+      ],
+      "noUpdates": true,
+      "updates": []
+    }
+  ]
+}

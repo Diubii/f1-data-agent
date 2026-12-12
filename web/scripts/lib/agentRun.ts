@@ -53,7 +53,7 @@ export function envUrl(): string | null {
 /** Highest `## improvement-N` of the tool improvement log, as in vite.config.ts. */
 export function latestImprovement(): number {
   try {
-    const log = readFileSync(join(ROOT, "Documents/ToolImprovements.md"), "utf-8");
+    const log = readFileSync(join(ROOT, "documents/tool-improvements.md"), "utf-8");
     const numbers = [...log.matchAll(/^## improvement-(\d+)/gm)].map((m) => Number(m[1]));
     return numbers.length ? Math.max(...numbers) : 0;
   } catch {

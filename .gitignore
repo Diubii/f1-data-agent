@@ -6,14 +6,15 @@
 __pycache__/
 
 #Ignore the original PDFs can be DOWNLOADED via the script from the FIA website
-Data/UpdateData/
+sources/pdf/
 
 #Ignore the Graphs that can be recreated via script
-DataElaboration/grafici_confronto/
-DataElaboration/grafici_improvement/
+data-elaboration/results/grafici-confronto/
+data-elaboration/grafici-improvement/
+data-elaboration/runs/grafici-improvement/
 
 
 .agents/
 .claude/
 # Output of web/scripts/campaign.ts and batch.ts
-DataElaboration/AutoRuns/
+data-elaboration/campaign/

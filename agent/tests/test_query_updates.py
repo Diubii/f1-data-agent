@@ -5,7 +5,7 @@ from f1agent.json_tools import query_updates, read_event
 
 
 def event(season, name, team, updates):
-    pdf = f"Data/UpdateData/{season}/{name}.pdf"
+    pdf = f"sources/pdf/{season}/{name}.pdf"
     return {
         "season": season,
         "event": name,
@@ -40,8 +40,8 @@ class QueryUpdatesTest(unittest.TestCase):
             "Source: FIA Car Presentation Submissions",
         ])
         self.assertEqual([(source["path"], source["page"]) for source in result.artifact], [
-            ("Data/UpdateData/2024/Miami Grand Prix.pdf", 7),
-            ("Data/UpdateData/2024/Monaco Grand Prix.pdf", 7),
+            ("sources/pdf/2024/Miami Grand Prix.pdf", 7),
+            ("sources/pdf/2024/Monaco Grand Prix.pdf", 7),
         ])
 
     def test_requested_breakdowns_cover_the_filtered_total(self):

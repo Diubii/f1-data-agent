@@ -9,13 +9,13 @@ import type { RunRecord } from "../store/runs";
  *
  * - querySet: `standard` (queries.json), `analytic` (queriesAnalythic.json), `test` (queries.test.json),
  *   `mixed` when the runs are not all from one of them (free queries included).
- * - N: latest improvement in Documents/ToolImprovements.md, read at build time (`__IMPROVEMENT__`).
+ * - N: latest improvement in documents/tool-improvements.md, read at build time (`__IMPROVEMENT__`).
  * - tools: the data the runs could use, `pdf`, `json` and `web` joined by `-` (`pdf-json-web`).
  *   `alltools` when race data was on or all three were used, `custom` when a run switched off
  *   only part of a tool group (or every tool of one group, as for math tools).
  * - model: the agent model id, several joined by `+`.
  *
- * DataElaboration/Plots.py and PlotsImprovements.py parse this name: keep them in step.
+ * data-elaboration/scripts/PlotsImprovements.py parse this name: keep them in step.
  */
 
 const QUERY_SET_NAMES: Record<string, string> = {

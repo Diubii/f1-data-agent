@@ -1,0 +1,218 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2026-07-03-07 - British Grand Prix - Doc 13 - Car Presentation Submissions Published on 03.07.26 11 00 CET.pdf",
+    "path": "sources/pdf/2026/2026-07-03-07 - British Grand Prix - Doc 13 - Car Presentation Submissions Published on 03.07.26 11 00 CET.pdf"
+  },
+  "season": 2026,
+  "event": "2026 BRITISH GRAND PRIX",
+  "eventDates": "03 - 05 July 2026",
+  "documentNumber": 13,
+  "publishedDate": "2026-07-03",
+  "publishedTime": "09:54",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Mastercard F1 Team",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "New Front Brake Duct",
+          "description": "A new front brake duct design is introduced at this event, resulting in improved flow conditioning and gain in aerodynamic load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Floor Furniture",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Revised Floor Board and Furniture",
+          "description": "The floor board and various elements of the floor furniture have been revised, resulting in an improvement of flow physics and gain in overall efficiency.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        4
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Oracle Red Bull Racing",
+      "pages": [
+        5,
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Corner",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Rear wheel bodywork winglets",
+          "description": "Inboard of the rear rims and as part of the rear wheel bodywork assembly, the cascade wings have been revised by changing the number of elements to improve the load characteristics and stability.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        7,
+        8
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Corner",
+          "reason": "Performance - Local Load and Cooling",
+          "geometricDifferences": "Increased cooling inlet and outlet sections, updated lower deflector, re-optimized rearward winglet cluster",
+          "description": "This update has 2 main objectives: corner cooling via increased inlet/outlet sections, and local loading via lower deflector redesign and winglet loading optimisation, maximizing aerodynamic efficiency",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load and Cooling"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "Williams",
+      "pages": [
+        9,
+        10
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance – Flow Conditioning",
+          "geometricDifferences": "A new front wing geometry with updated profiles and endplate surfaces.",
+          "description": "An updated front wing assembly has been developed, which aims to generate an increase in local loading combined with an improved flow field interaction with downstream components.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        11,
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Edge & Diffuser",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Updated floor corner & diffuser geometry",
+          "description": "The combined updates optimise the flow around the rear floor, allowing it to generate more load and provide increased performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Rear Corner",
+          "reason": "Performance – Flow Conditioning",
+          "geometricDifferences": "New forward deflector geometry",
+          "description": "In combination with the above, the new deflector targets an improvement in local flow conditioning and improved floor performance.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        13
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "TGR HAAS F1 TEAM",
+      "pages": [
+        14,
+        15
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "New Rear Wing profiles",
+          "description": "The rear wing profiles were comprehensively revised, with particular emphasis placed on the optimisation of flap geometry, leading to an increase in aerodynamic load while preserving a high level of overall efficiency across the operating range.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing Endplate",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Rear Wing Endplate with external protrusions",
+          "description": "The Rear Wing Endplates were refined through the introduction of localized protrusions aimed at promoting upwash, contributing to the increase of load of this assembly.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "audi",
+      "teamLabel": "Audi",
+      "teamNameAsPrinted": "Audi Revolut F1 Team",
+      "pages": [
+        16
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        17
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "cadillac",
+      "teamLabel": "Cadillac",
+      "teamNameAsPrinted": "Cadillac",
+      "pages": [
+        18
+      ],
+      "noUpdates": true,
+      "updates": []
+    }
+  ]
+}

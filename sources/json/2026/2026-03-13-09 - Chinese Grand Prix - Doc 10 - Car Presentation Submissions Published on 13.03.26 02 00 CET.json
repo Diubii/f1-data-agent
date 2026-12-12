@@ -1,0 +1,197 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2026-03-13-09 - Chinese Grand Prix - Doc 10 - Car Presentation Submissions Published on 13.03.26 02 00 CET.pdf",
+    "path": "sources/pdf/2026/2026-03-13-09 - Chinese Grand Prix - Doc 10 - Car Presentation Submissions Published on 13.03.26 02 00 CET.pdf"
+  },
+  "season": 2026,
+  "event": "2026 CHINESE GRAND PRIX",
+  "eventDates": "13 - 15 March 2026",
+  "documentNumber": 10,
+  "publishedDate": "2026-03-13",
+  "publishedTime": "08:54",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Mastercard F1 Team",
+      "pages": [
+        2
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        3
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Oracle Red Bull Racing",
+      "pages": [
+        4
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "Scuderia Ferrari HP",
+      "pages": [
+        5,
+        6
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Halo",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Winglet added to the halo pillar",
+          "description": "Introducing a winglet element to the halo pillar as a minor update. Not event specific, it simply returns a small aerodynamic load benefit",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS F1",
+      "pages": [
+        7
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Corner",
+          "reason": "Performance – Flow Conditioning",
+          "geometricDifferences": "Profile modification to brake duct winglets.",
+          "description": "The winglet geometry change helps improve the flow management at the back of the car and around the rear tyre.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "TGR HAAS F1 TEAM",
+      "pages": [
+        11
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Impact Structure",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Small winglet placed on top of the Rear Impact Structure",
+          "description": "The winglet is shaped to promote upwash, which in turn improves the local aerodynamic characteristics and results in a corresponding increase in load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "audi",
+      "teamLabel": "Audi",
+      "teamNameAsPrinted": "Audi Revolut F1 Team",
+      "pages": [
+        12,
+        13
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Updated front wing flap and end plate geometry",
+          "description": "The new flap and end plate lead to improved flow characteristics travelling further downstream along the car – locally and globally more efficient.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Nose",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Updated nose design",
+          "description": "In combination with the above mentioned step, the updated nose design allows a more efficient load extraction all along the slope.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        14
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "cadillac",
+      "teamLabel": "Cadillac",
+      "teamNameAsPrinted": "Cadillac",
+      "pages": [
+        15,
+        16
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Diffuser",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Trailing edge detail changes on diffuser winglet cascade",
+          "description": "Modifications made to the trailing edge lead to an increase in the local aerodynamic load acting on the winglet cascade, consequently increasing the overall aerodynamic load at the rear of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Mirror Stay",
+          "reason": "Structural Improvement",
+          "geometricDifferences": "Small leading edge surface changes",
+          "description": "Aerodynamic surface geometry has been revised in order to accommodate and integrate the latest structural improvements made to the component.",
+          "reasonCategory": "Structural Improvement",
+          "reasonDetail": null
+        }
+      ]
+    }
+  ]
+}

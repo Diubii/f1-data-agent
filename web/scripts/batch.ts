@@ -42,7 +42,7 @@ const HELP = `Usage: bun scripts/batch.ts --model <id[,id…]> [options]
   --no-eval     Skip the post-hoc evaluation
   --suite       full | judge          (default full)
   --repeat, -r  Repeat the whole set K times, one file per repetition (-run1, -run2…)
-  --out, -o     Output folder (default DataElaboration/AutoRuns)
+  --out, -o     Output folder (default data-elaboration/campaign)
   --url         Backend URL (default VITE_AGENT_URL from .env, else http://localhost:8000)
   --list        Print models and tools, then exit
 `;
@@ -124,7 +124,7 @@ async function main() {
   if (unknownTools.length) fail(`unknown tools: ${unknownTools.join(", ")}`);
   const baseSettings = { dataSource, webSearch: opts.web, raceData: opts.race, disabledTools: disabled };
 
-  const outDir = resolve(opts.out ?? join(ROOT, "DataElaboration/AutoRuns"));
+  const outDir = resolve(opts.out ?? join(ROOT, "data-elaboration/campaign"));
   mkdirSync(outDir, { recursive: true });
   const improvement = latestImprovement();
   const sets = namedSets(allSets);

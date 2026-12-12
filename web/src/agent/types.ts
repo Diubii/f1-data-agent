@@ -41,7 +41,7 @@ export interface AgentStep {
 export interface SourceRef {
   /** Human-readable name of the document or table. */
   label: string;
-  /** Path in the repo, e.g. `Data/UpdateData/2025/...pdf`. */
+  /** Path in the repo, e.g. `sources/pdf/2025/...pdf`. */
   path?: string;
   /** Web page, when the source comes from web search. */
   url?: string;

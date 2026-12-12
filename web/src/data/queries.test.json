@@ -19,7 +19,7 @@
     {
       "id": "t-read-document",
       "tool": "read_document",
-      "text": "Read the FIA document Data/UpdateData/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf and tell me what geometric difference Ferrari declared for its rear wing update. Quote it.",
+      "text": "Read the FIA document sources/pdf/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf and tell me what geometric difference Ferrari declared for its rear wing update. Quote it.",
       "category": "traceability",
       "seasons": [2024],
       "teams": ["Ferrari"],
@@ -28,7 +28,7 @@
         "answer": "Addition of rear wing pylon side winglets",
         "minSteps": 3,
         "sources": [
-          "Data/UpdateData/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf"
+          "sources/pdf/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf"
         ]
       }
     },
@@ -72,7 +72,7 @@
         "answer": "There is a larger exit available for the front brake duct",
         "minSteps": 3,
         "sources": [
-          "Data/UpdateData/2025/2025-05-23-19 - Monaco Grand Prix - Doc 11 - Car Presentation Submissions Published on 23.05.25 11 30 CET.pdf"
+          "sources/pdf/2025/2025-05-23-19 - Monaco Grand Prix - Doc 11 - Car Presentation Submissions Published on 23.05.25 11 30 CET.pdf"
         ]
       }
     },
@@ -88,7 +88,7 @@
         "answer": "Rear Corner",
         "minSteps": 5,
         "sources": [
-          "Data/UpdateData/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf"
+          "sources/pdf/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf"
         ]
       }
     },
@@ -104,7 +104,7 @@
         "answer": "Front Wing",
         "minSteps": 3,
         "sources": [
-          "Data/UpdateData/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf"
+          "sources/pdf/2024/2024-03-22-02 - Australian Grand Prix - Car Presentation Submissions Published on 22.03.24 00 33 CET.pdf"
         ]
       }
     },
