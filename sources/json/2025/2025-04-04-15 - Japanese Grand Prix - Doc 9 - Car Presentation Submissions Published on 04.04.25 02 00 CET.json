@@ -1,0 +1,215 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-04-04-15 - Japanese Grand Prix - Doc 9 - Car Presentation Submissions Published on 04.04.25 02 00 CET.pdf",
+    "path": "sources/pdf/2025/2025-04-04-15 - Japanese Grand Prix - Doc 9 - Car Presentation Submissions Published on 04.04.25 02 00 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 JAPANESE GRAND PRIX",
+  "eventDates": "04 - 06 April 2025",
+  "documentNumber": 9,
+  "publishedDate": "2025-04-04",
+  "publishedTime": "08:50",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        3
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Coke/Engine Cover",
+          "reason": "Reliability",
+          "geometricDifferences": "Revision to central exit aspect ratio",
+          "description": "Subtle changes to reduce the losses incurred by the upper and lower rear wings for more cooling.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        },
+        {
+          "item": 2,
+          "component": "Rear corner",
+          "reason": "Reliability",
+          "geometricDifferences": "Enlarged exit duct with blanking options",
+          "description": "In preparation for upcoming races, a larger exit duct has been prepared with scope to blank primarily for Suzuka",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        },
+        {
+          "item": 3,
+          "component": "Rear Suspension",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Mild revision to lower wishbone shroud and fairing into the rear wheel bodywork.",
+          "description": "Gap between races allowed a revised wishbone shroud better aligned to the local flow conditions to be applied with attendant fairing into the brake duct assembly.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        6
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        7
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        8
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MONEYGRAM HAAS F1 TEAM",
+      "pages": [
+        9,
+        10
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Central floor re-shaped",
+          "description": "This geometry changes the floor volume in floor proximity, aiming to improve stability when the car is running at low ride-heights in high speed corners.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        11,
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Halo",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Reprofiled Halo shroud and interface to chassis.",
+          "description": "The airflow passing over the Halo passes towards the back of the car and can influence the rear wing and floor performance. This update improves the flow quality downstream of the Halo.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS RACING",
+      "pages": [
+        13,
+        14
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing Flap",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "The rearward most element of the front wing has an updated outboard geometry. The flap has a slightly longer chord length and features a more pronounced ‘dip’ in its profile. The details of the connection to the endplate are also updated slightly.",
+          "description": "The updated flap geometry produces more local load, which allows us to efficiently rebalance more load from the rear wing. The interaction of the subsequent flow with the front suspension and brake duct furniture is different, which leads to improved control of the front wheel wake.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Front Wing Endplate",
+          "reason": "Performance – Flow Conditioning",
+          "geometricDifferences": "The new endplate has a reprofiled lower rear edge and a slightly modified connection to the front wing flap.",
+          "description": "Working in conjunction with the new flap, the revisions to the endplate modify the flow leaving the front wing assembly and improve its interaction with the downstream aero devices.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "Stake F1 Team KICK Sauber",
+      "pages": [
+        15,
+        16
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Body",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Changes to several areas of the floor: floor fence, outboard floor and diffuser.",
+          "description": "All changes together are aiming to have better flow field entering the underfloor and improving flow quality all along the floor.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Rear Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Changes to main plane.",
+          "description": "Changes to the main plane geometry to increase overall efficiency and improved cleanliness of the rear wing assembly.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Beam Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Adding an upper element to the already existing beam wing main plane.",
+          "description": "The addition of the forward element leads to an efficient load increase as well as a positive response on characteristics.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    }
+  ]
+}

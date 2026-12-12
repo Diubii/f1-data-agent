@@ -1,0 +1,166 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-08-01-13 - Hungarian Grand Prix - Doc 8 - Car Presentation Submissions Published on 01.08.25 11 00 CET.pdf",
+    "path": "sources/pdf/2025/2025-08-01-13 - Hungarian Grand Prix - Doc 8 - Car Presentation Submissions Published on 01.08.25 11 00 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 HUNGARIAN GRAND PRIX",
+  "eventDates": "01 - 03 August 2025",
+  "documentNumber": 8,
+  "publishedDate": "2025-08-01",
+  "publishedTime": "10:49",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        3
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Longer chord front wing flap",
+          "description": "Given the expected rear wing level for the Hungaroring circuit, a longer chord second element for the front wing flap has been produced, adding load to the wing.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Front corner",
+          "reason": "Reliability",
+          "geometricDifferences": "Enlarged and re-profiled scoop intake and exit duct",
+          "description": "To offer more intake and exit areas to the wheel bodywork for increased brake cooling, the scoop can be larger than previous versions and the exit re- profiled to match the inlet.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        6
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        7,
+        8
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "A new more aggressive front wing flap for the new front wing introduced at the last event.",
+          "description": "The more aggressive design increases the total amount of load the wing can generate to be used with the higher downforce rear wing that will be used at this event.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        9
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MoneyGram Haas F1 Team",
+      "pages": [
+        10
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        11,
+        12
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Corner",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Updated front corner surfaces.",
+          "description": "The shape of the front brake drum components has been modified to improve the flow conditioning of the air passing towards the rear of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Cooling Louvres",
+          "reason": "Circuit specific - Cooling Range",
+          "geometricDifferences": "Larger louvre panel.",
+          "description": "The louvre panels used at circuits with high engine cooling requirements have been made larger to increase engine cooling.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Cooling Range"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS RACING",
+      "pages": [
+        13
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "Stake F1 Team KICK Sauber",
+      "pages": [
+        14
+      ],
+      "noUpdates": true,
+      "updates": []
+    }
+  ]
+}

@@ -159,7 +159,7 @@ export function createMockAgentClient(): AgentClient {
         answer,
         sources: (seasons.length ? seasons : [2024, 2025, 2026]).map((s) => ({
           label: `Car Presentation Submissions ${s} (simulated reference)`,
-          path: `Data/UpdateData/${s}/`,
+          path: `sources/pdf/${s}/`,
         })),
         usage: {
           inputTokens: systemPrompt + estimateTokens(req.query),

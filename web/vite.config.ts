@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 /** Highest `## improvement-N` heading of the tool improvement log, 0 when there is none. */
 function latestImprovement(): number {
   try {
-    const log = readFileSync(new URL("../Documents/ToolImprovements.md", import.meta.url), "utf-8");
+    const log = readFileSync(new URL("../documents/tool-improvements.md", import.meta.url), "utf-8");
     const numbers = [...log.matchAll(/^## improvement-(\d+)/gm)].map((m) => Number(m[1]));
     return numbers.length ? Math.max(...numbers) : 0;
   } catch {

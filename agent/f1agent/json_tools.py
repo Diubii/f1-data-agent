@@ -1,6 +1,6 @@
-"""Tools over the extracted JSON (Data/Extracted, schema f1-car-presentation/v1).
+"""Tools over the extracted JSON (sources/json, schema f1-car-presentation/v1).
 
-The extractor (Scripts/ExtractCarPresentationSubmissions) turns each FIA PDF into one JSON file per
+The extractor (scripts/convert-to-json) turns each FIA PDF into one JSON file per
 Grand Prix. With these tools the agent reads structured rows instead of raw PDF text: counting is done
 here, not by the model, and every row keeps the PDF path and page so answers stay traceable to the
 FIA document.
@@ -110,7 +110,7 @@ def list_events(season: int | None = None, grand_prix: str | None = None) -> tup
         return msg, []
     events = _filter_events(season, grand_prix)
     if not events:
-        return "No extracted events found. Run Scripts/ExtractCarPresentationSubmissions to create Data/Extracted.", []
+        return "No extracted events found. Run scripts/convert-to-json to create sources/json.", []
     lines = []
     for e in events:
         counts = ", ".join(

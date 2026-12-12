@@ -1,0 +1,474 @@
+{
+  "version": 1,
+  "notes": "Run combinations from 'Combinazioni di RUN da Fare.xlsx'. improvement 4 means the main branch. tools lists the tool groups left on (pdf, json, web, math, openf1); every other tool is switched off. Llama never gets math tools (enforced by campaign.ts). Tool tests (queries.test.json) use the per-tool settings of the dashboard and skip the math tests for Llama. evaluation: toolTest (no judge), judge (LLM judge alone), full (RAGAS + LLM judge), always run on the main backend. status: todo, done or skip.",
+  "judge": "qwen3.5-4b",
+  "mainRef": "main",
+  "outDir": "results/campaign",
+  "runs": [
+    {
+      "id": 1,
+      "owner": "Alessandro",
+      "model": "llama3.2-3b",
+      "improvement": 4,
+      "querySet": "queries.test.json",
+      "evaluation": "toolTest",
+      "status": "todo"
+    },
+    {
+      "id": 2,
+      "owner": "Alessandro",
+      "model": "qwen3.5-4b",
+      "improvement": 4,
+      "querySet": "queries.test.json",
+      "evaluation": "toolTest",
+      "status": "todo"
+    },
+    {
+      "id": 3,
+      "owner": "Alessandro",
+      "model": "gemini-3.5-flash-lite",
+      "improvement": 4,
+      "querySet": "queries.test.json",
+      "evaluation": "toolTest",
+      "status": "todo"
+    },
+    {
+      "id": 4,
+      "owner": "Mattia",
+      "model": "llama3.2-3b",
+      "improvement": 4,
+      "querySet": "queries.json",
+      "dataSource": "pdf",
+      "web": false,
+      "race": false,
+      "tools": [
+        "pdf",
+        "math"
+      ],
+      "evaluation": "judge",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "owner": "Mattia",
+      "model": "qwen3.5-4b",
+      "improvement": 4,
+      "querySet": "queries.json",
+      "dataSource": "pdf",
+      "web": false,
+      "race": false,
+      "tools": [
+        "pdf",
+        "math"
+      ],
+      "evaluation": "judge",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "owner": "Alessandro",
+      "model": "gemini-3.5-flash-lite",
+      "improvement": 4,
+      "querySet": "queries.json",
+      "dataSource": "pdf",
+      "web": false,
+      "race": false,
+      "tools": [
+        "pdf",
+        "math"
+      ],
+      "evaluation": "judge",
+      "status": "todo"
+    },
+    {
+      "id": 7,
+      "owner": "Mattia",
+      "model": "llama3.2-3b",
+      "improvement": 4,
+      "querySet": "queries.json",
+      "dataSource": "pdf",
+      "web": true,
+      "race": false,
+      "tools": [
+        "web"
+      ],
+      "evaluation": "judge",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "owner": "Mattia",
+      "model": "qwen3.5-4b",
+      "improvement": 4,
+      "querySet": "queries.json",
+      "dataSource": "pdf",
+      "web": true,
+      "race": false,
+      "tools": [
+        "web"
+      ],
+      "evaluation": "judge",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "owner": "Alessandro",
+      "model": "gemini-3.5-flash-lite",
+      "improvement": 4,
+      "querySet": "queries.json",
+      "dataSource": "pdf",
+      "web": true,
+      "race": false,
+      "tools": [
+        "web"
+      ],
+      "evaluation": "judge",
+      "status": "todo"
+    },
+    {
+      "id": 10,
+      "owner": "Mattia",
+      "model": "llama3.2-3b",
+      "improvement": 1,
+      "querySet": "queries.json",
+      "dataSource": "json",
+      "web": false,
+      "race": false,
+      "tools": [
+        "json",
+        "math"
+      ],
+      "evaluation": "full",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "owner": "Mattia",
+      "model": "qwen3.5-4b",
+      "improvement": 1,
+      "querySet": "queries.json",
+      "dataSource": "json",
+      "web": false,
+      "race": false,
+      "tools": [
+        "json",
+        "math"
+      ],
+      "evaluation": "full",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "owner": "Alessandro",
+      "model": "gemini-3.5-flash-lite",
+      "improvement": 1,
+      "querySet": "queries.json",
+      "dataSource": "json",
+      "web": false,
+      "race": false,
+      "tools": [
+        "json",
+        "math"
+      ],
+      "evaluation": "judge",
+      "status": "todo"
+    },
+    {
+      "id": 13,
+      "owner": "Mattia",
+      "model": "llama3.2-3b",
+      "improvement": 2,
+      "querySet": "queries.json",
+      "dataSource": "json",
+      "web": false,
+      "race": false,
+      "tools": [
+        "json",
+        "math"
+      ],
+      "evaluation": "judge",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "owner": "Mattia",
+      "model": "qwen3.5-4b",
+      "improvement": 2,
+      "querySet": "queries.json",
+      "dataSource": "json",
+      "web": false,
+      "race": false,
+      "tools": [
+        "json",
+        "math"
+      ],
+      "evaluation": "judge",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "owner": "Alessandro",
+      "model": "gemini-3.5-flash-lite",
+      "improvement": 2,
+      "querySet": "queries.json",
+      "dataSource": "json",
+      "web": false,
+      "race": false,
+      "tools": [
+        "json",
+        "math"
+      ],
+      "evaluation": "judge",
+      "status": "todo"
+    },
+    {
+      "id": 16,
+      "owner": "Mattia",
+      "model": "llama3.2-3b",
+      "improvement": 3,
+      "querySet": "queries.json",
+      "dataSource": "json",
+      "web": false,
+      "race": false,
+      "tools": [
+        "json",
+        "math"
+      ],
+      "evaluation": "judge",
+      "status": "done"
+    },
+    {
+      "id": 17,
+      "owner": "Mattia",
+      "model": "qwen3.5-4b",
+      "improvement": 3,
+      "querySet": "queries.json",
+      "dataSource": "json",
+      "web": false,
+      "race": false,
+      "tools": [
+        "json",
+        "math"
+      ],
+      "evaluation": "judge",
+      "status": "done"
+    },
+    {
+      "id": 18,
+      "owner": "Alessandro",
+      "model": "gemini-3.5-flash-lite",
+      "improvement": 3,
+      "querySet": "queries.json",
+      "dataSource": "json",
+      "web": false,
+      "race": false,
+      "tools": [
+        "json",
+        "math"
+      ],
+      "evaluation": "judge",
+      "status": "todo"
+    },
+    {
+      "id": 19,
+      "owner": "Mattia",
+      "model": "llama3.2-3b",
+      "improvement": 4,
+      "querySet": "queries.json",
+      "dataSource": "json",
+      "web": false,
+      "race": false,
+      "tools": [
+        "json",
+        "math"
+      ],
+      "evaluation": "judge",
+      "status": "done"
+    },
+    {
+      "id": 20,
+      "owner": "Mattia",
+      "model": "qwen3.5-4b",
+      "improvement": 4,
+      "querySet": "queries.json",
+      "dataSource": "json",
+      "web": false,
+      "race": false,
+      "tools": [
+        "json",
+        "math"
+      ],
+      "evaluation": "judge",
+      "status": "done"
+    },
+    {
+      "id": 21,
+      "owner": "Alessandro",
+      "model": "gemini-3.5-flash-lite",
+      "improvement": 4,
+      "querySet": "queries.json",
+      "dataSource": "json",
+      "web": false,
+      "race": false,
+      "tools": [
+        "json",
+        "math"
+      ],
+      "evaluation": "judge",
+      "status": "todo"
+    },
+    {
+      "id": 22,
+      "owner": "Mattia",
+      "model": "llama3.2-3b",
+      "improvement": 1,
+      "querySet": "queries.analytic.json",
+      "dataSource": "json",
+      "web": false,
+      "race": true,
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
+      "evaluation": "judge",
+      "status": "done"
+    },
+    {
+      "id": 23,
+      "owner": "Mattia",
+      "model": "qwen3.5-4b",
+      "improvement": 1,
+      "querySet": "queries.analytic.json",
+      "dataSource": "json",
+      "web": false,
+      "race": true,
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
+      "evaluation": "judge",
+      "status": "done"
+    },
+    {
+      "id": 24,
+      "owner": "Alessandro",
+      "model": "gemini-3.5-flash-lite",
+      "improvement": 1,
+      "querySet": "queries.analytic.json",
+      "dataSource": "json",
+      "web": false,
+      "race": true,
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
+      "evaluation": "judge",
+      "status": "todo"
+    },
+    {
+      "id": 25,
+      "owner": "Mattia",
+      "model": "llama3.2-3b",
+      "improvement": 3,
+      "querySet": "queries.analytic.json",
+      "dataSource": "json",
+      "web": false,
+      "race": true,
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
+      "evaluation": "judge",
+      "status": "done"
+    },
+    {
+      "id": 26,
+      "owner": "Mattia",
+      "model": "qwen3.5-4b",
+      "improvement": 3,
+      "querySet": "queries.analytic.json",
+      "dataSource": "json",
+      "web": false,
+      "race": true,
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
+      "evaluation": "judge",
+      "status": "done"
+    },
+    {
+      "id": 27,
+      "owner": "Alessandro",
+      "model": "gemini-3.5-flash-lite",
+      "improvement": 3,
+      "querySet": "queries.analytic.json",
+      "dataSource": "json",
+      "web": false,
+      "race": true,
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
+      "evaluation": "judge",
+      "status": "todo"
+    },
+    {
+      "id": 28,
+      "owner": "Alessandro",
+      "model": "llama3.2-3b",
+      "improvement": 4,
+      "querySet": "queries.analytic.json",
+      "dataSource": "json",
+      "web": false,
+      "race": true,
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
+      "evaluation": "full",
+      "status": "todo"
+    },
+    {
+      "id": 29,
+      "owner": "Alessandro",
+      "model": "qwen3.5-4b",
+      "improvement": 4,
+      "querySet": "queries.analytic.json",
+      "dataSource": "json",
+      "web": false,
+      "race": true,
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
+      "evaluation": "full",
+      "status": "todo"
+    },
+    {
+      "id": 30,
+      "owner": "Alessandro",
+      "model": "gemini-3.5-flash-lite",
+      "improvement": 4,
+      "querySet": "queries.analytic.json",
+      "dataSource": "json",
+      "web": false,
+      "race": true,
+      "tools": [
+        "json",
+        "math",
+        "openf1"
+      ],
+      "evaluation": "full",
+      "status": "todo"
+    }
+  ]
+}

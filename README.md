@@ -45,15 +45,15 @@ cd f1-data-agent
 
 ### 3. Download the FIA documents
 
-The PDFs are not in git. Download them with the scraper (details in [`Scripts/DownloadCarPresentationSubmissions/Documentation.md`](Scripts/DownloadCarPresentationSubmissions/Documentation.md)):
+The PDFs are not in git. Download them with the scraper (details in [`scripts/download-sources/README.md`](scripts/download-sources/README.md)):
 
 ```bash
 python3 -m pip install playwright
 python3 -m playwright install chromium
-python3 Scripts/DownloadCarPresentationSubmissions/DownloadCarPresentationSubmissions.py
+python3 scripts/download-sources/downloadSources.py
 ```
 
-The files land in `Data/UpdateData/<season>/`. On race weekends, `--latest` fetches only the new documents.
+The files land in `sources/pdf/<season>/`. On race weekends, `--latest` fetches only the new documents.
 
 ### 4. Configure the environment
 
@@ -125,7 +125,7 @@ Open <http://localhost:5173>.
 | The browser console shows a CORS error | `AGENT_CORS_ORIGINS` must contain the exact dashboard address, e.g. `http://localhost:5173` |
 | Gemini models are disabled | `GOOGLE_API_KEY` is missing in `.env`; restart the backend after setting it |
 | A local model says “Model not pulled” | run `ollama pull <model>` with the name shown in the message |
-| The agent finds no documents | the PDFs are missing in `Data/UpdateData/`: run step 3 |
+| The agent finds no documents | the PDFs are missing in `sources/pdf/`: run step 3 |
 
 ---
 

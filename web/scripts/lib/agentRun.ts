@@ -53,7 +53,7 @@ export function envUrl(): string | null {
 /** Highest `## improvement-N` of the tool improvement log, as in vite.config.ts. */
 export function latestImprovement(): number {
   try {
-    const log = readFileSync(join(ROOT, "Documents/ToolImprovements.md"), "utf-8");
+    const log = readFileSync(join(ROOT, "documents/tool-improvements.md"), "utf-8");
     const numbers = [...log.matchAll(/^## improvement-(\d+)/gm)].map((m) => Number(m[1]));
     return numbers.length ? Math.max(...numbers) : 0;
   } catch {
@@ -69,7 +69,7 @@ export function loadSet(file: string): PresetQuery[] {
 }
 
 /** Query set names of the export file name, as in src/lib/exportName.ts. */
-export const SET_FILES = { standard: "queries.json", analytic: "queriesAnalythic.json", test: "queries.test.json" } as const;
+export const SET_FILES = { standard: "queries.json", analytic: "queries.analytic.json", test: "queries.test.json" } as const;
 
 export function namedSets(sets: Record<string, PresetQuery[]>) {
   return Object.entries(SET_FILES).map(([name, file]) => ({ name, ids: new Set((sets[file] ?? []).map((q) => q.id)) }));

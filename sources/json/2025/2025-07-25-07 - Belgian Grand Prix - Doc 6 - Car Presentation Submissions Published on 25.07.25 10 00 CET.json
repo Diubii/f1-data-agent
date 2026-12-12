@@ -1,0 +1,360 @@
+{
+  "schema": "f1-car-presentation/v1",
+  "source": {
+    "file": "2025-07-25-07 - Belgian Grand Prix - Doc 6 - Car Presentation Submissions Published on 25.07.25 10 00 CET.pdf",
+    "path": "sources/pdf/2025/2025-07-25-07 - Belgian Grand Prix - Doc 6 - Car Presentation Submissions Published on 25.07.25 10 00 CET.pdf"
+  },
+  "season": 2025,
+  "event": "2025 BELGIAN GRAND PRIX",
+  "eventDates": "25 - 27 July 2025",
+  "documentNumber": 6,
+  "publishedDate": "2025-07-25",
+  "publishedTime": "09:50",
+  "teams": [
+    {
+      "team": "mclaren",
+      "teamLabel": "McLaren",
+      "teamNameAsPrinted": "McLaren Formula 1 Team",
+      "pages": [
+        2,
+        3
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "New Low Downforce Rear Wing",
+          "description": "Updated version of the low downforce rear wing assembly, improving overall efficiency across a similar drag range, suitable for multiple circuits.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "ferrari",
+      "teamLabel": "Ferrari",
+      "teamNameAsPrinted": "SCUDERIA FERRARI HP",
+      "pages": [
+        4,
+        5
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Suspension",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Updated Rear Suspension geometry and rear corner winglet elements",
+          "description": "This revision of the rear suspension geometry triggered a re-optimisation of wishbone fairings as well as lower and upper winglet cascades, with the aim to maximize aerodynamic efficiency",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Rear Corner",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Updated Rear Suspension geometry and rear corner winglet elements",
+          "mergedFrom": {
+            "geometricDifferences": 1,
+            "description": 1
+          },
+          "description": "This revision of the rear suspension geometry triggered a re-optimisation of wishbone fairings as well as lower and upper winglet cascades, with the aim to maximize aerodynamic efficiency",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Rear wing flap element trim",
+          "description": "Given the aerodynamic efficiency requirements of the Spa-Francorchamps circuit, a lower downforce modulation will be made available, reducing the chord of the rear wing flap element",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "red-bull",
+      "teamLabel": "Red Bull Racing",
+      "teamNameAsPrinted": "Red Bull Racing",
+      "pages": [
+        6,
+        7
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "First and second elements both have revised camber and incidence. As a consequence of the regulations, elements three and four had to be adapted.",
+          "description": "The geometric changes revise the pressure distribution across primarily the first two elements of the assembled wing raising the overall load derived from the assembly.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 2,
+          "component": "Sidepod Inlet",
+          "reason": "Reliability",
+          "geometricDifferences": "Two inlets merged into one and the upper portion has widened",
+          "description": "Noting the tracks approaching which challenge the Power Unit cooling systems, the inlet to the sidepod radiators has been enlarged to exploit better pressure now available.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        },
+        {
+          "item": 3,
+          "component": "Coke/Engine Cover",
+          "reason": "Reliability",
+          "geometricDifferences": "Changed by consequence of the sidepod inlet revisions to align and then blend to the floor.",
+          "description": "Having changed the sidepod inlet and therefore the split lines to the sidepod part of the topbody, the engine cover has been revised to link the sidepod to the floor, maintaining the same cooling exit louvre options. The inboard rear suspension shrouds have been revised to suit the new topbody despite attaching to the bonded gearbox assembly.",
+          "reasonCategory": "Reliability",
+          "reasonDetail": null
+        },
+        {
+          "item": 4,
+          "component": "Front suspension",
+          "reason": "Flow conditioning",
+          "geometricDifferences": "Revised inboard fairings on the top wishbone adding more camber",
+          "description": "These fairings blending between suspension and chassis surfaces aid the pressure available at the new sidepod inlet, therefore enhancing the cooling.",
+          "reasonCategory": "Flow conditioning",
+          "reasonDetail": null
+        },
+        {
+          "item": 5,
+          "component": "Rear corner",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Mirror changes to the profile of the lower cascade to add camber",
+          "description": "The rear wheel bodywork lower cascade wing assembly has locally more camber and a trailing edge trim to the endplate adding load whilst maintaining flow stability.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "mercedes",
+      "teamLabel": "Mercedes",
+      "teamNameAsPrinted": "Mercedes-AMG PETRONAS F1 Team",
+      "pages": [
+        8,
+        9
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Performance – Flow Conditioning",
+          "geometricDifferences": "Increased chord of endplate second element.",
+          "description": "Increasing the chord on the front wing second element local to the endplate (and reducing the forward element chord), redistributes the tip vorticity and improves tyre squirt and lower wake control.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Rear Corner",
+          "reason": "Performance – Local Load",
+          "geometricDifferences": "Drum lip moved inboard.",
+          "description": "Moving the drum lip inboard increases vorticity shed off the top edge resulting in more outwash and improved rear tyre upper wake control.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        }
+      ]
+    },
+    {
+      "team": "aston-martin",
+      "teamLabel": "Aston Martin",
+      "teamNameAsPrinted": "Aston Martin Aramco F1 Team",
+      "pages": [
+        10,
+        11
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Front Wing",
+          "reason": "Circuit specific - Balance Range",
+          "geometricDifferences": "Front wing flap for the front wing used at the previous event with reduced chord.",
+          "description": "The front wing flap lowers the loading on the front wing to achieve the necessary balance with the lower rear wing expected to be used at this event.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Balance Range"
+        },
+        {
+          "item": 2,
+          "component": "Front Wing",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Front wing assy based on a previous version with modified sections to suit the revised nose. At this event it is introduced with a low powered flap.",
+          "description": "The front end package improves the flow on the front wing assy generating improved performance through the operating range of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Nose",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "Shorter nose with the wing mounted from the second element.",
+          "description": "The front end package improves the flow on the front wing assy generating improved performance through the operating range of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 4,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Upper rear wing with smaller sections for reduced front view area.",
+          "description": "The rear wing and beam wing are less loaded than previous options to reduce drag in line with the expected setup for this circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 5,
+          "component": "Beam Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Single element beam wing.",
+          "description": "The rear wing and beam wing are less loaded than previous options to reduce drag in line with the expected setup for this circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        }
+      ]
+    },
+    {
+      "team": "alpine",
+      "teamLabel": "Alpine",
+      "teamNameAsPrinted": "BWT Alpine F1 Team",
+      "pages": [
+        12,
+        13
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear wing",
+          "reason": "Circuit specific – Drag range",
+          "geometricDifferences": "Low downforce top rear wing",
+          "description": "The top rear wing has been redesigned and is less loaded. This reduces the drag efficiently and is an option for the upcoming tracks.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag range"
+        },
+        {
+          "item": 2,
+          "component": "Beam wing",
+          "reason": "Circuit specific – Drag range",
+          "geometricDifferences": "Low downforce rear beam wing",
+          "description": "The beam wing has also been updated to offer an efficient alternative rear wing assembly, suitable for high efficiency tracks.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag range"
+        }
+      ]
+    },
+    {
+      "team": "haas",
+      "teamLabel": "Haas",
+      "teamNameAsPrinted": "MoneyGram Haas F1 Team",
+      "pages": [
+        14
+      ],
+      "noUpdates": true,
+      "updates": []
+    },
+    {
+      "team": "racing-bulls",
+      "teamLabel": "Racing Bulls",
+      "teamNameAsPrinted": "Visa Cash App Racing Bulls",
+      "pages": [
+        15,
+        16
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Rear Wing",
+          "reason": "Circuit specific - Drag Range",
+          "geometricDifferences": "Updated rear wing profiles.",
+          "description": "The upper rear wing has been changed to meet the needs of the target downforce & efficiency level for the circuit.",
+          "reasonCategory": "Circuit specific",
+          "reasonDetail": "Drag Range"
+        },
+        {
+          "item": 2,
+          "component": "Rear Corner",
+          "reason": "Performance – Flow Conditioning",
+          "geometricDifferences": "The geometry of the winglets on the rear corner has been updated.",
+          "description": "The rear brake duct winglets have been modified in order to improve the flow conditioning around the rear of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 3,
+          "component": "Diffuser",
+          "reason": "Performance – Flow Conditioning",
+          "geometricDifferences": "Diffuser geometry has been updated.",
+          "description": "The shape of the diffuser has been revised in order to improve the flow conditioning around the rear of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "williams",
+      "teamLabel": "Williams",
+      "teamNameAsPrinted": "ATLASSIAN WILLIAMS RACING",
+      "pages": [
+        17,
+        18
+      ],
+      "noUpdates": false,
+      "updates": [
+        {
+          "item": 1,
+          "component": "Floor Fences",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "Each of the forward floor fences have been reprofiled to change their camber. The detailed geometry at the trailing edge of each fence has also been updated.",
+          "description": "The revised fence geometries redistribute the balance of loading through the floor fence channels. This increases the local front of floor loading as well as improving the potential for the downstream flow.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 2,
+          "component": "Floor Edge",
+          "reason": "Performance - Local Load",
+          "geometricDifferences": "The floor edge wing and spat have been reprofiled with a more complex curvature. The lateral hole at the rear of the spat has also been subtly reshaped.",
+          "description": "These modified geometries capitalise on the revised local onset flow to not only improve local load along the edge of the floor but also to benefit the inlet condition to the main diffuser.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Local Load"
+        },
+        {
+          "item": 3,
+          "component": "Sidepod Inlet",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "The lower lip of the sidepod cooling inlet has been modified and is now lower at the inboard end and higher at the outboard end. This supports the revisions to the bodywork described below whilst maintaining the same inlet cooling flow.",
+          "description": "The revisions to the sidepod inlet work in combination with the downstream changes to the floor edges and sidepod coke line. Whilst maintaining the required level of internal PU cooling flow, we have also improved the level of potential flow energy to the rear of the car.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        },
+        {
+          "item": 4,
+          "component": "Coke/Engine Cover",
+          "reason": "Performance - Flow Conditioning",
+          "geometricDifferences": "There is a deeper undercut to the bodywork, which is married to a modified floor upstand. This is achieved by raising the lower surface of the main sidepod belly. This in turn is achievable because of the changes to the sidepod inlet described above.",
+          "description": "The changes to the external sidepod-floor undercut help improve the flow distribution to the floor edge and spat region where it is utilised to improve the local floor load.",
+          "reasonCategory": "Performance",
+          "reasonDetail": "Flow Conditioning"
+        }
+      ]
+    },
+    {
+      "team": "sauber",
+      "teamLabel": "Sauber",
+      "teamNameAsPrinted": "KICK Sauber F1 Team",
+      "pages": [
+        19
+      ],
+      "noUpdates": true,
+      "updates": []
+    }
+  ]
+}
