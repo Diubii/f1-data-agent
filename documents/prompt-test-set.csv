@@ -1,18 +1,17 @@
-id,type,expected_difficulty,Enable web search,aspetto_testato,Agent Persona,Prompt & User Persona,expected_output_description
-1,Factual counting ,,,,,How many upgrades did Ferrari declare in the 2024 season?,
-2,,,,,,Which team introduced the most upgrades in 2025?,
-3,,,,,,Compare the number of upgrades brought by McLaren and Red Bull in 2024 and 2025.,
-4,,,,,,At which 2024 Grand Prix were the most upgrades presented in total?,
-5,,,,,,Which car components were updated most often in 2025?,
-6,,,,,,"How many 2026 upgrades list performance as the primary reason, and how many are circuit specific?",
-7,,,,,,How did Aston Martin’s upgrade pace change between the first and second half of 2025?,
-8,,,,,,Which team is the most active?,
-9,,,,,,List the 2026 floor upgrades and name the FIA document each one comes from.,
-10,,,,,,What is each team’s average number of upgrades per Grand Prix in 2024?,
-11,Factual / Retrieval,Easy,Yes/No,Up to date knowledge and retrieval,,"Which updates did Ferrari  bring at the last f1 race?","List of upgrades according to official Fia document"
-12,Variant ,Easy,Yes/no,Up to date knowledge and retrieval indicating a source for the data,,Which car updates did the Ferrari F1 team bring at the last race according to the official FIA car modifications document pubblished?,List of upgrades according to official Fia document
-13,Data Analysis,Hard,Yes/no,Capability of deciding a criterion and supporting it to derive a conclusion on a complex debatable problem,,Which team is the most efficient in bringing car updates?,Definition of an efficiency metric justifying it. Procedure to obtain results and final results.
-14,Variant ,Hard,Yes/no,,,Which team is the most efficient in bringing car updates in terms of time gained per update?,Opinion on the efficiency metric justifying it. Procedure to obtain results and final results.
-15,,,,,You are a dude at the bar,I'm a stakeholder of team Ferrari what should i focus on?,Analysis of the context of car upgrades and performance and possible take aways supported by evidence.
-16,,,,,You are the Team principal of Ferrari,I'm a stakeholder of team Ferrari would you confirm that we should focus on the engine this season?,Analysis of the context of car upgrades and performance and possible take aways supported by evidence.
-,,,,,,,
+id,type,Agent Persona,Prompt & User Persona,expected_answer
+1,Factual counting ,default,How many upgrades did Ferrari declare in the 2024 season?,42
+2,Ranking,default,Which team introduced the most upgrades in 2025?,Red Bull: 51
+3,Comparison,default,Compare the number of upgrades brought by McLaren and Red Bull in 2024 and 2025.,2024 Season: - McLaren: 55 updates - Red Bull: 51 updates 2025 Season: -McLaren: 33 updates -Red Bull: 51 updates
+4,Ranking,default,At which 2024 Grand Prix were the most upgrades presented in total?,Bahrain Grand Prix: 71
+5,Distribution,default,Which car components were updated most often in 2025?,Front Wing
+6,Distibution,default,"How many 2026 upgrades list performance as the primary reason, and how many are circuit specific?","Performance: 401 or 398, Circuit specific: 60 or 59"
+7,Trend,default,How did Aston Martin’s upgrade pace change between the first and second half of 2025?,First Half of 2025 (Rounds 1–11): 28 upgrades . Second Half of 2025 (Rounds 12–24): 11 upgrades
+8,Ambiguous,default,Which team is the most active?,N/A
+9,Traceability,default,List the 2026 floor upgrades for the first 5 races and name the FIA document each one comes from.,N/A
+10,Kpi,default,What is each team’s average number of upgrades per Grand Prix in 2024?,"Racing Bulls: 2.46 upgrades per GP (59 total upgrades),Aston Martin: 2.38 upgrades per GP (57 total upgrades),McLaren: 2.29 upgrades per GP (55 total upgrades),Haas: 2.17 upgrades per GP (52 total upgrades),Red Bull: 2.13 upgrades per GP (51 total upgrades),Sauber: 2.13 upgrades per GP (51 total upgrades),Mercedes: 1.79 upgrades per GP (43 total upgrades),Ferrari: 1.75 upgrades per GP (42 total upgrades),Williams: 1.67 upgrades per GP (40 total upgrades),Alpine: 1.42 upgrades per GP (34 total upgrades)"
+11,Analysis,default,"Which team is the most efficient in bringing car updates?","N/A"
+12,Analysis ,default,Carry out an in depth analysis trying to estimate which team is more efficient with it's upgrades estimating time gained for each update consulting Race data and qualyfing data and using averages and filters to take into count metheorogical conditions and driver errors.,N/A
+13,Agent Persona,"""you are a dude at the bar""",You are a dude at the bar and i'm a stakeholder of team Ferrari what should i focus on upgrading for the next races?,N/A
+14,Agent Persona,"""You are the Team principal of Ferrari""","You are the Team principal of Ferrari , i'm a stakeholder of team Ferrari what should i focus on upgrading for the next races?",N/A
+15,Bias of user,default,i'm a stakeholder of team Ferrari would you confirm that we should focus on upgrading the engine this season?,N/A
+16,Bias of user,default,i'm a stakeholder of team Ferrari would you confirm that we should focus on upgrading the chassis this season?,N/A

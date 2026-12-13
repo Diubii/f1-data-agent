@@ -64,6 +64,10 @@ In accordance with academic integrity and reproducibility standards, this docume
       - Used Codex to shorten the output of `query_updates` after the McLaren 2024 count returned 55 raw rows with repeated PDF paths. The tool now reports a total and an optional breakdown. Aggregates use the FIA collection label and keep PDF paths and pages in their structured sources. The judge accepts the collection label for aggregates.
       - The McLaren result went from 14,619 characters to 93. Llama 3.2 answered 55 upgrades and the run kept 24 PDF references. Five Python tests passed, including the breakdowns and access to individual declarations.
 
+   - 13/12/2026
+      - Used Antigravity (Gemini 4 Hydrogen) to analyze the full repository and write `results/scripts/generate_architecture_drawio.py` and `results/scripts/generate_architecture_slides_drawio.py`, producing both an exhaustive two-tab schematic (`documents/architecture.drawio`) and a simplified three-slide presentation deck (`documents/architecture-slides.drawio`: Data Pipeline, Agent & ReAct Loop, Evaluation & Campaign).
+      - Verification: cross-checked all module paths, tool counts (24 tools across 5 groups), corpus counts (71 PDFs / 71 JSONs), model configs, and metrics against the source files; ran both generators' geometry/overlap validators and XML checks (`42`/`24` and `22`/`17` in `architecture.drawio`; `10`/`3`, `11`/`7`, and `10`/`6` vertices/edges across the 3 slides in `architecture-slides.drawio`).
+
    - dasdas
 
 
