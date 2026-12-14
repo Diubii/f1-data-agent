@@ -18,7 +18,6 @@ def ensure_out_dir(folder_name: str) -> Path:
 
 
 def _normalize_model_key(raw_label: str | None, model_id: str | None) -> str:
-    """Normalizza l'ID modello nelle chiavi canoniche di plot_style.MODEL_ORDER."""
     text = f"{raw_label or ''} {model_id or ''}".lower()
     if "llama" in text:
         return "llama3.2-3b"
@@ -30,7 +29,6 @@ def _normalize_model_key(raw_label: str | None, model_id: str | None) -> str:
 
 
 def _resolve_source_key(r: dict, meta_tools: str, run_id: int | None = None) -> str:
-    """Ricava il DataSource canonico ('pdf' | 'web' | 'json') dando priorità a tools/webSearch."""
     if meta_tools == "web" or r.get("webSearch") or run_id in (7, 8, 9):
         return "web"
     if meta_tools == "pdf" or run_id in (4, 5, 6):
@@ -78,29 +76,32 @@ def load_all_runs(folder: str | Path | None = None) -> pd.DataFrame:
             imp_key = f"imp{meta['imp']}"
             source_key = _resolve_source_key(r, meta["tools"], run_id)
 
-            rows.append({
+            row = {
                 "file": path.name,
                 "runId": run_id,
-                "set": meta["set"],               # standard | analytic | test
-                "imp": imp_key,                   # imp1 | imp2 | imp3 | imp4
+                "set": meta["set"],
+                "imp": imp_key,
                 "impNum": meta["imp"],
                 "tools": meta["tools"],
-                "model": model_key,               # llama3.2-3b | qwen3.5-4b | gemini-3.5-flash-lite
-                "source": source_key,             # pdf | web | json
+                "model": model_key,
+                "source": source_key,
                 "noMath": no_math,
                 "queryId": r.get("queryId"),
                 "status": r.get("status"),
-                "judgeScore": judge_val,
-                "supervisedScore": sup_raw,
-                "supervisedNorm": sup_norm,
                 "finalScore": final_score,
-                "faithfulness": metrics.get("faithfulness"),
-                "answerRelevancy": metrics.get("answerRelevancy"),
-                "contextUtilization": metrics.get("contextUtilization"),
-                "factualCorrectness": metrics.get("factualCorrectness"),
-                "e2eLatencyMs": metrics.get("e2eLatencyMs"),
-                "steps": metrics.get("steps"),
-            })
+                "supervisedNorm": sup_norm,
+            }
+
+            # Importa tutte le metriche numeriche/booleane presenti nel JSON
+            for k, v in metrics.items():
+                if isinstance(v, bool):
+                    row[k] = float(v)
+                elif isinstance(v, (int, float)) and v is not None:
+                    row[k] = float(v)
+                elif k not in row:
+                    row[k] = None
+
+            rows.append(row)
 
     if not rows:
         raise ValueError(f"Found {len(json_files)} .json files in {runs_path}, but none matched naming.py")
