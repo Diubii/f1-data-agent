@@ -131,3 +131,7 @@ Before committing AI-assisted code or text to the repository, we applied the fol
 - [x] **Data Integrity:** Input/output row counts and data types are explicitly verified after every transformation.
 - [x] **Citation Audit:** 100% of external references have been opened and verified by a team member.
 - [ ] **Authorship:** Team members can explain every line of code and every analytical claim during the December 17 presentation.
+
+#### Updating the project README
+
+Codex replaces the course template with setup, data and evaluation guidance for issue #47. It checks the Ferrari example against both the extracted declarations and the JSON tool, and previews a two-question campaign without calling a model.
