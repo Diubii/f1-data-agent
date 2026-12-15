@@ -112,7 +112,7 @@ def plot_pareto_configs_metric(sub: pd.DataFrame, metric: str):
             ax.set_title(CLEAN_SOURCE_LABELS[src_key], pad=10)
             continue
 
-        # Compute Median & IQR per model first so axis bounds always contain the IQR bars cleanly
+        # Compute Mean & SD per model so axis bounds always contain the error bars cleanly
         stats = []
         for model_key in MODEL_ORDER:
             m_df = s_df[s_df["model"] == model_key]
@@ -120,30 +120,45 @@ def plot_pareto_configs_metric(sub: pd.DataFrame, metric: str):
                 continue
             xs = m_df[metric].to_numpy(dtype=float)
             ys = m_df["finalScore"].to_numpy(dtype=float)
+
+            mean_x = float(np.mean(xs))
+            sd_x = float(np.std(xs, ddof=1)) if len(xs) > 1 else 0.0
+            mean_y = float(np.mean(ys))
+            sd_y = float(np.std(ys, ddof=1)) if len(ys) > 1 else 0.0
+
+            is_unit_metric = (xs.min() >= -1e-6) and (xs.max() <= 1.0 + 1e-6)
+            x_low = max(0.0, mean_x - sd_x) if xs.min() >= 0 else (mean_x - sd_x)
+            x_high = min(1.0, mean_x + sd_x) if is_unit_metric else (mean_x + sd_x)
+
+            y_low = max(0.0, mean_y - sd_y)
+            y_high = min(1.0, mean_y + sd_y)
+
             stats.append({
                 "model": model_key,
-                "med_x": float(np.median(xs)),
-                "q25_x": float(np.percentile(xs, 25)),
-                "q75_x": float(np.percentile(xs, 75)),
-                "med_y": float(np.median(ys)),
-                "q25_y": float(np.percentile(ys, 25)),
-                "q75_y": float(np.percentile(ys, 75)),
+                "mean_x": mean_x,
+                "x_low": x_low,
+                "x_high": x_high,
+                "mean_y": mean_y,
+                "y_low": y_low,
+                "y_high": y_high,
             })
 
-        all_q25 = [st["q25_x"] for st in stats]
-        all_q75 = [st["q75_x"] for st in stats]
-        min_x = min(all_q25)
-        max_x = max(all_q75)
+        all_x_low = [st["x_low"] for st in stats]
+        all_x_high = [st["x_high"] for st in stats]
+        min_x = min(all_x_low)
+        max_x = max(all_x_high)
         is_unit_x = (min_x >= -1e-6) and (max_x <= 1.0 + 1e-6)
 
         # Use log scale when values span >= 8x (e.g. latency 1.6s..171s or tokens 1.9k..681k)
-        use_log = (not is_unit_x) and (min_x > 0) and (max_x / max(min_x, 1e-6) >= 8.0)
+        pos_x_lows = [v for v in all_x_low if v > 0]
+        min_pos_x = min(pos_x_lows) if pos_x_lows else min(st["mean_x"] for st in stats if st["mean_x"] > 0)
+        use_log = (not is_unit_x) and (min_pos_x > 0) and (max_x / max(min_pos_x, 1e-6) >= 8.0)
 
         if is_unit_x:
             x_lo, x_hi = -0.06, 1.06
         elif use_log:
             ax.set_xscale("log")
-            x_lo = min_x * 0.65
+            x_lo = min_pos_x * 0.65
             x_hi = max_x * 1.45
             ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: _compact_num(v, is_ms=is_ms)))
         else:
@@ -165,21 +180,22 @@ def plot_pareto_configs_metric(sub: pd.DataFrame, metric: str):
 
         ax.axhline(0.70, color="#94A3B8", linestyle=":", linewidth=1.2, zorder=1)
 
-        # Sort by med_y so vertical label offsets alternate cleanly when points are close
-        stats_sorted = sorted(stats, key=lambda d: d["med_y"])
+        # Sort by mean_y so vertical label offsets alternate cleanly when points are close
+        stats_sorted = sorted(stats, key=lambda d: d["mean_y"])
         for rank, st in enumerate(stats_sorted):
             model_key = st["model"]
             color = MODEL_PALETTES[model_key]["primary"]
             marker = MODEL_MARKERS[model_key]
 
-            med_x, med_y = st["med_x"], st["med_y"]
-            xerr_lo = max(0.0, med_x - st["q25_x"])
-            xerr_hi = max(0.0, st["q75_x"] - med_x)
-            yerr_lo = max(0.0, med_y - st["q25_y"])
-            yerr_hi = max(0.0, st["q75_y"] - med_y)
+            mean_x, mean_y = st["mean_x"], st["mean_y"]
+            eff_x_low = max(st["x_low"], x_lo * 1.05) if use_log else st["x_low"]
+            xerr_lo = max(0.0, mean_x - eff_x_low)
+            xerr_hi = max(0.0, st["x_high"] - mean_x)
+            yerr_lo = max(0.0, mean_y - st["y_low"])
+            yerr_hi = max(0.0, st["y_high"] - mean_y)
 
             ax.errorbar(
-                med_x, med_y,
+                mean_x, mean_y,
                 xerr=[[xerr_lo], [xerr_hi]],
                 yerr=[[yerr_lo], [yerr_hi]],
                 fmt=marker, color=color, markersize=9.5,
@@ -190,14 +206,14 @@ def plot_pareto_configs_metric(sub: pd.DataFrame, metric: str):
             )
 
             # Alternate label placement above/below to prevent collisions
-            y_offset = -14 if (rank == 0 and len(stats_sorted) > 1 and (stats_sorted[1]["med_y"] - med_y) < 0.18) else 7
-            x_offset = -6 if (med_x > (np.sqrt(x_lo * x_hi) if use_log else 0.72 * x_hi)) else 6
+            y_offset = -14 if (rank == 0 and len(stats_sorted) > 1 and (stats_sorted[1]["mean_y"] - mean_y) < 0.18) else 7
+            x_offset = -6 if (mean_x > (np.sqrt(x_lo * x_hi) if use_log else 0.72 * x_hi)) else 6
             ha_align = "right" if x_offset < 0 else "left"
 
-            val_txt = f"({_compact_num(med_x, is_ms=is_ms)}, {med_y:.2f})"
+            val_txt = f"({_compact_num(mean_x, is_ms=is_ms)}, {mean_y:.2f})"
             ax.annotate(
                 val_txt,
-                xy=(med_x, med_y),
+                xy=(mean_x, mean_y),
                 xytext=(x_offset, y_offset),
                 textcoords="offset points",
                 fontsize=8,
@@ -215,8 +231,8 @@ def plot_pareto_configs_metric(sub: pd.DataFrame, metric: str):
 
     metric_label = _format_metric_label(metric)
     direction_hint = "Lower is faster/cheaper" if lower_better else "Higher is better"
-    fig.supxlabel(f"{metric_label}  [{direction_hint}] — Median & IQR", fontsize=10.5, y=0.02)
-    axes[0].set_ylabel("Overall Score  [Higher is better]")
+    fig.supxlabel(f"{metric_label}  [{direction_hint}] — Mean & SD", fontsize=10.5, y=0.02)
+    axes[0].set_ylabel("Mean Overall Score  [Higher is better]")
 
     # Keep legend in canonical MODEL_ORDER
     handles_map = {}
@@ -235,7 +251,7 @@ def plot_pareto_configs_metric(sub: pd.DataFrame, metric: str):
         )
 
     fig.suptitle(
-        f"Trade-off by Data Source: {metric_label} vs Overall Score",
+        f"Trade-off by Data Source: Mean {metric_label} vs Overall Score",
         fontsize=13.5, fontweight="bold", y=1.01
     )
     plt.tight_layout(rect=[0, 0.04, 1, 0.89])
