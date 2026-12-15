@@ -22,9 +22,12 @@ MODEL_LABELS = {
 # Coherent per-model color palette
 MODEL_PALETTES = {
     "llama3.2-3b": {
-        "primary": "#1D4ED8",    # Deep blue (Meta/Llama)
-        "secondary": "#93C5FD",  # Light blue
-        "tertiary": "#E2E8F0",   # Very light slate-blue
+        #"primary": "#1D4ED8",    # Deep blue (Meta/Llama)
+        #"secondary": "#93C5FD",  # Light blue
+        #"tertiary": "#E2E8F0",   # Very light slate-blue
+        "primary": "#92D11D",    # Rich saddle brown (Llama coat)
+        "secondary": "#D6B899",  # Warm sand / beige
+        "tertiary": "#F5EFE6",   # Soft cream / fleece tint
     },
     "qwen3.5-4b": {
         "primary": "#6D28D9",    # Deep violet (Qwen)
@@ -32,9 +35,12 @@ MODEL_PALETTES = {
         "tertiary": "#EDE9FE",   # Very light lavender
     },
     "gemini-3.5-flash-lite": {
-        "primary": "#0F766E",    # Deep teal (Gemini)
-        "secondary": "#5EEAD4",  # Light aquamarine
-        "tertiary": "#CCFBF1",   # Very light mint
+        "primary": "#CF441A",    # Deep teal (Gemini)
+        "secondary": "#DF912C",  # Light aquamarine
+        "tertiary": "#FBDDCC",   # Very light mint
+        #"primary": "#9F1239",    # Deep rose / burgundy
+        #"secondary": "#FDA4AF",  # Soft rose
+        #"tertiary": "#FFE4E6",   # Pale blush
     },
 }
 
@@ -58,16 +64,16 @@ SOURCE_PALETTES = {
         "secondary": "#FCD34D",
     },
     "web": {
-        "primary": "#0284C7",    # Sky blue / cyan
-        "secondary": "#7DD3FC",
-    },
-    "json_imp1": {
-        "primary": "#4ADE80",    # Soft mint green (initial JSON baseline)
+        "primary": "#4ADE80",    #  Soft mint green
         "secondary": "#BBF7D0",
     },
+    "json_imp1": {
+        "primary": "#93C5FD",    # (initial JSON baseline)
+        "secondary": "#DBEAFE",
+    },
     "json": {
-        "primary": "#15803D",    # Deep emerald / forest green (final JSON Imp 4)
-        "secondary": "#86EFAC",
+        "primary": "#1E1B4B",    # Deep emerald / forest green (final JSON Imp 4)
+        "secondary": "#6366F1",
     },
 }
 
