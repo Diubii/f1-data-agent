@@ -101,11 +101,11 @@ strong, b { color: var(--ink); font-weight: 700; }
 
 /* ——— Title ——— */
 .s-title .bar { left: 90px; top: 308px; width: 80px; height: 5px; background: var(--accent); }
-.s-title .car { left: 281px; top: 514px; width: 1291px; height: 285px; object-fit: contain; object-position: left bottom; opacity: 0.9; }
+.s-title .car { left: 281px; top: 532px; width: 1291px; height: 266px; }
 .s-title .line { left: 0; right: 0; top: 798px; height: 1px; background: var(--rule); }
 
 /* ——— Motivation ——— */
-.stage-box { padding: 20px 26px 0; }
+.stage-box { padding: 20px 26px 20px; height: auto !important; min-height: 98px; }
 .stage-box .t { font-size: 22.5px; font-weight: 700; color: var(--ink); }
 .stage-box .d { font-size: 20.5px; color: var(--muted); margin-top: 4px; }
 
@@ -136,37 +136,25 @@ strong, b { color: var(--ink); font-weight: 700; }
 .s-fans .f-d { grid-column: 4; grid-row: 1 / span 2; }
 .s-fans .f-e { grid-column: 2 / span 2; }
 
-/* ——— Research questions ——— */
-.rq { font-size: 25px; color: var(--ink); white-space: nowrap; }
-.rq .id { font-weight: 700; margin-right: 10px; }
+/* ——— Research questions: one question branching into five ——— */
+.rq-lead { font-size: 38px; font-weight: 700; color: var(--ink); text-align: center; line-height: 1.2; }
+.rq-tree path { fill: none; stroke: var(--ink); stroke-width: 2; }
+.rq-tree rect { fill: var(--accent); }
+.rq-grid { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 39px; }
+.rq-grid li { background: var(--paper-2); border-top: 4px solid var(--ink); padding: 22px 24px 26px; min-height: 290px; }
+.rq-grid .n { display: block; font-family: var(--font-display); font-size: 64px; line-height: 1; color: var(--ink); }
+.rq-grid .kick { display: block; margin-top: 14px; white-space: normal; }
+.rq-grid p { margin-top: 12px; font-size: 23px; line-height: 1.35; color: var(--ink-2); }
 
 /* ——— Models ——— */
 .model-box { display: flex; flex-direction: column; }
 .model-box .say { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px 32px; font-size: 30px; line-height: 1.25; color: var(--ink-2); }
 .model-box .say b { font-size: 34px; margin-right: 8px; }
 .specs { display: grid; border-top: 1px solid var(--rule); font-size: 20px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
-.specs span { padding: 0 14px; display: flex; align-items: center; border-left: 1px solid var(--rule); }
+.specs span { padding: 0 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-left: 1px solid var(--rule); }
+.specs .aside { font-size: 15px; color: var(--muted); }
 .specs span:first-child { border-left: 0; font-weight: 700; }
 .logo { object-fit: contain; }
-
-/* ——— Metrics ——— */
-.metric-list li { padding: 14px 0 14px 26px; border-bottom: 1px solid var(--rule); }
-.metric-list li::before { top: calc(14px + 0.6em); }
-.metric-list li:first-child { border-top: 1px solid var(--rule); }
-.metric-list .m { font-size: 26px; font-weight: 700; color: var(--ink); }
-.metric-list .d { font-size: 20px; color: var(--muted); }
-.score-circle {
-  border-radius: 50%; background: var(--ink); color: var(--paper);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 44px;
-}
-.score-circle .ttl { color: var(--paper); font-size: 50px; }
-.score-circle p { font-size: 20px; line-height: 1.35; margin-top: 10px; color: oklch(88% 0.01 80); }
-.bands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--rule); }
-.bands div { padding: 12px 16px; border-left: 1px solid var(--rule); }
-.bands div:first-child { border-left: 0; }
-.bands .b { font-size: 20px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 10px; }
-.bands .b i { width: 14px; height: 14px; display: inline-block; }
-.bands .r { font-size: 19px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* ——— Synthesis ——— */
 .syn { font-size: 22.5px; color: var(--ink); line-height: 1.38; }
@@ -221,7 +209,7 @@ body.show-nav .nav, .nav:focus-within { opacity: 1; }
 
 <!-- 01 Title (original slide 1) -->
 <section class="slide s-title" aria-label="Title">
-  <span class="a kick" style="left:90px; top:70px;">Politecnico di Milano 1863</span>
+  <img class="a" src="assets/img/polimi-logo.png" style="left:90px; top:46px; height:72px; width:auto;" alt="Politecnico di Milano 1863">
   <span class="a kick quiet" style="right:90px; top:70px;">Data agents &amp; empirical evaluation</span>
   <span class="a bar" aria-hidden="true"></span>
   <h1 class="a ttl" style="left:90px; top:336px; font-size:76px;">Decoding the F1 Development Race</h1>
@@ -300,15 +288,18 @@ body.show-nav .nav, .nav:focus-within { opacity: 1; }
 <section class="slide" aria-label="Research questions">
   <span class="a kick" style="left:80px; top:55px;">Problem formulation</span>
   <h2 class="a ttl s" style="left:80px; top:80px;">From One to Five Core Research Questions</h2>
-  <div class="a card" style="left:80px; top:278px; width:1440px; height:417px;"></div>
-  <p class="a h" style="left:137px; top:300px; font-size:36px;">How do we build and evaluate a data agent specialized on F1 team upgrades?</p>
-  <ul class="a bl" style="left:137px; top:372px; display:grid; gap:23px;">
-    <li class="rq"><span class="id">RQ1</span><b>Data Format:</b> Does structured JSON outperform raw FIA PDFs?</li>
-    <li class="rq"><span class="id">RQ2</span><b>Evaluation:</b> Can automatic metrics reliably score open analytical queries?</li>
-    <li class="rq"><span class="id">RQ3</span><b>Tool Impact:</b> How much do iterative tool refinements (Imp 1 to Imp 4) boost accuracy?</li>
-    <li class="rq"><span class="id">RQ4</span><b>Data vs. Web:</b> Does local data access beat live web search?</li>
-    <li class="rq"><span class="id">RQ5</span><b>Local Privacy:</b> Can a 4B local model match a remote LLM?</li>
-  </ul>
+  <p class="a rq-lead" style="left:80px; top:262px; width:1440px;">How do we build and evaluate a data agent specialized on F1 team upgrades?</p>
+  <svg class="a rq-tree" style="left:0; top:0;" width="1600" height="900" viewBox="0 0 1600 900" aria-hidden="true">
+    <path d="M800,330 V368 M208,368 H1392 M208,368 V404 M504,368 V404 M800,368 V404 M1096,368 V404 M1392,368 V404"/>
+    <rect x="794" y="324" width="12" height="12"/>
+  </svg>
+  <ol class="a rq-grid" style="left:80px; top:404px; width:1440px;">
+    <li><span class="n">RQ1</span><span class="kick">Data format</span><p>Does structured JSON outperform raw FIA PDFs?</p></li>
+    <li><span class="n">RQ2</span><span class="kick">Evaluation</span><p>Can automatic metrics reliably score open analytical queries?</p></li>
+    <li><span class="n">RQ3</span><span class="kick">Tool impact</span><p>How much do iterative tool refinements (Imp 1 to Imp 4) boost accuracy?</p></li>
+    <li><span class="n">RQ4</span><span class="kick">Data vs. web</span><p>Does local data access beat live web search?</p></li>
+    <li><span class="n">RQ5</span><span class="kick">Local privacy</span><p>Can a 4B local model match a remote LLM?</p></li>
+  </ol>
 </section>
 
 <!-- 06 Models (original slides 12–14, one build step per slide) -->
@@ -317,7 +308,7 @@ body.show-nav .nav, .nav:focus-within { opacity: 1; }
   <div class="a card tint model-box" style="left:385px; top:67px; width:1157px; height:189px;">
     <p class="say"><span><b>Llama 3.2 3B:</b> spits tokens as fast as a llama but is also as smart as a llama</span></p>
     <div class="specs" style="height:76px; grid-template-columns: 6.4fr 20.2fr 9.1fr 19.4fr 11.5fr;">
-      <span>Local</span><span>~3.21 billion parameters</span><span>Text only</span><span>128,000 token context</span><span>No reasoning (and it shows)</span>
+      <span>Local</span><span>~3.21 billion parameters</span><span>Text only</span><span>128,000 token context</span><span>No reasoning <small class="aside">(and it shows)</small></span>
     </div>
   </div>
 
@@ -351,32 +342,6 @@ body.show-nav .nav, .nav:focus-within { opacity: 1; }
   <img class="a fit" src="assets/img/architecture.png" style="left:66px; top:132px; width:1506px; height:753px;" alt="Architecture: the user asks a question, the ReAct agent loops between Reason and Act until it writes an answer with sources. The system prompt holds rules for PDF, JSON, web search, math and race data; tools reach the data sources PDF, JSON, Web and OpenF1. Tool improvement stages V1 to V4.">
 </section>
 
-<!-- 08 Evaluation metrics (original slide 17) -->
-<section class="slide" aria-label="Evaluation metrics">
-  <span class="a kick big" style="left:67px; top:45px;">Evaluation framework</span>
-  <h2 class="a ttl m" style="left:67px; top:76px;">Evaluation Metrics &amp; Overall Score</h2>
-
-  <p class="a h" style="left:305px; top:250px; font-size:30px;">Important metrics</p>
-  <ul class="a bl metric-list" style="left:305px; top:306px; width:620px;">
-    <li><div class="m">Overall score</div><div class="d">The single quality score of an answer, explained on the right.</div></li>
-    <li><div class="m">E2E latency</div><div class="d">From sending the query to the complete answer. Lower is better.</div></li>
-    <li><div class="m">Input tokens</div><div class="d">The prompt over every model call: instructions, question, tool results.</div></li>
-    <li><div class="m">Output tokens</div><div class="d">Generated tokens, reasoning included, as the provider reports them.</div></li>
-    <li><div class="m">Loop count</div><div class="d">Iterations of the ReAct loop, one model call each.</div></li>
-  </ul>
-
-  <div class="a score-circle" style="left:1053px; top:95px; width:365px; height:365px;">
-    <span class="ttl">Overall score</span>
-    <p>Supervised score when a person graded the answer, otherwise the LLM judge score</p>
-  </div>
-  <p class="a" style="left:1003px; top:500px; width:465px; font-size:21px; color:var(--ink-2);">Supervised score: 0–10, rescaled to 0–1. LLM judge score: the mean of six rubric criteria (groundedness, completeness, scope, interpretation, citation, correctness), rescaled to 0–1.</p>
-  <div class="a bands" role="list" style="left:1003px; top:680px; width:465px;">
-    <div role="listitem"><span class="b"><i style="background:var(--success)"></i>Passed</span><span class="r">≥ 0.70</span></div>
-    <div role="listitem"><span class="b"><i style="background:var(--partial)"></i>Partial</span><span class="r">0.40–0.69</span></div>
-    <div role="listitem"><span class="b"><i style="background:var(--accent)"></i>Failed</span><span class="r">&lt; 0.40</span></div>
-  </div>
-  <p class="a muted" style="left:1003px; top:770px; width:465px; font-size:19px;">Some charts show the same score on a 1–10 scale.</p>
-</section>
 
 <!-- 09 Standard benchmark (original slide 18) -->
 <section class="slide" aria-label="Standard benchmark">
