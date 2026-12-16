@@ -8,7 +8,7 @@ The agent answers natural-language questions about the technical upgrades that F
 
 ## 1. Project summary
 
-**Research question.** How do the choice of language model, the format of the evidence and the set of tools available to the agent affect answer accuracy, traceability, latency and token usage?
+How do the choice of language model, the format of the evidence and the set of tools available to the agent affect answer accuracy, traceability, latency and token usage?
 
 **Dataset.** At every Grand Prix, each team submits a *Car Presentation Submission* to the FIA, listing the updated components and the reason for each change (performance, circuit specific, reliability and others). We collected these documents with a scraper and converted them into structured JSON: 71 events in total (24 in 2024, 24 in 2025, 23 in 2026), kept in [`sources/json/`](sources/json/). Each record retains the path and page of the original PDF. The schema and the manual corrections applied to unreadable tables are documented in the [extraction guide](scripts/convert-to-json/README.md). One upgrade is one item in a team's list of declared updates; counts therefore measure declared development activity, not its effect on lap time.
 
