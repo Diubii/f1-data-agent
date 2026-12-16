@@ -1,4 +1,4 @@
-# F1 Data Agent
+# F1 Upgrade Agent
 
 **An LLM agent for verifiable questions on the technical upgrades of Formula 1 teams**
 
