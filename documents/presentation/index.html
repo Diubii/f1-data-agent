@@ -199,6 +199,8 @@ body.show-nav .nav, .nav:focus-within { opacity: 1; }
   .deck { position: static; transform: none !important; width: auto; height: auto; }
   .slide { position: relative; width: var(--w); height: var(--h); visibility: visible; opacity: 1; break-after: page; page-break-after: always; transition: none; }
   .step { opacity: 1; transition: none; }
+  /* ?steps: one page per build step, for the PDF export */
+  body.export-steps .step:not(.is-on) { opacity: 0; }
   .hud, .nav { display: none; }
 }
 </style>
@@ -520,6 +522,25 @@ body.show-nav .nav, .nav:focus-within { opacity: 1; }
 <script>
 (() => {
   const deck = document.getElementById('deck');
+  // ?steps: before printing, repeat each slide once per build step,
+  // so the PDF shows the animations page by page.
+  const exporting = new URLSearchParams(location.search).has('steps');
+  if (exporting) {
+    document.body.classList.add('export-steps');
+    [...deck.querySelectorAll('.slide')].forEach(slide => {
+      const els = [...slide.querySelectorAll('.step')];
+      const groups = [];
+      let n = 0;
+      els.forEach(el => { const k = el.dataset.step ? Number(el.dataset.step) - 1 : n; (groups[k] = groups[k] || []).push(el); n = k + 1; });
+      const g = groups.filter(Boolean);
+      for (let k = 0; k <= g.length; k++) {
+        const copy = k === g.length ? slide : slide.cloneNode(true);
+        const copyEls = [...copy.querySelectorAll('.step')];
+        g.forEach((grp, j) => grp.forEach(el => copyEls[els.indexOf(el)].classList.toggle('is-on', j < k)));
+        if (copy !== slide) slide.before(copy);
+      }
+    });
+  }
   const slides = [...deck.querySelectorAll('.slide')];
   const total = slides.length;
 
@@ -546,7 +567,7 @@ body.show-nav .nav, .nav:focus-within { opacity: 1; }
       const on = i === cur;
       s.classList.toggle('is-current', on);
       s.setAttribute('aria-hidden', on ? 'false' : 'true');
-      steps[i].forEach((g, j) => g.forEach(el => el.classList.toggle('is-on', i < cur || (on && j < step))));
+      if (!exporting) steps[i].forEach((g, j) => g.forEach(el => el.classList.toggle('is-on', i < cur || (on && j < step))));
     });
     document.getElementById('bar').style.transform = 'scaleX(' + ((cur + 1) / total) + ')';
     document.getElementById('prev').disabled = cur === 0 && step === 0;
