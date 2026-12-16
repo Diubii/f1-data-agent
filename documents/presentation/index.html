@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decoding the F1 development race</title>
+<meta name="description" content="Design and empirical evaluation of a tool-augmented data agent for F1 team upgrades, FIA seasons 2024–2026 and OpenF1.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Tokens: the dashboard's Manifesto palette (web/src/styles/tokens.css),
+   turned to a light ground. Optical white slides, warm near-black ink, one red. */
+:root {
+  color-scheme: light;
+  --paper: oklch(100% 0 0);
+  --paper-2: oklch(96.8% 0.005 80);
+  --paper-3: oklch(92.5% 0.008 75);
+  --ink: oklch(16% 0.01 60);
+  --ink-2: oklch(31% 0.012 60);
+  --muted: oklch(49% 0.016 65);
+  --rule: oklch(87% 0.008 70);
+  --accent: oklch(56% 0.228 28);
+  --accent-text: oklch(50% 0.21 28);
+  --accent-ink: oklch(98.5% 0.004 90);
+  --success: oklch(52% 0.13 150);
+  --partial: oklch(76% 0.15 75);
+  --font-display: "Anton", "Impact", sans-serif;
+  --font-body: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --w: 1600px;
+  --h: 900px;
+  --pad-x: 88px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--paper-3);
+  color: var(--ink-2);
+  font-family: var(--font-body);
+  font-size: 26px;
+  line-height: 1.4;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; }
+
+/* Stage: a fixed 1600 × 900 canvas scaled to the window. */
+.stage { position: fixed; inset: 0; overflow: hidden; }
+.deck { position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--h); transform: translate(-50%, -50%); transform-origin: center; }
+.slide {
+  position: absolute; inset: 0;
+  background: var(--paper);
+  padding: 64px var(--pad-x) 96px;
+  display: flex; flex-direction: column;
+  visibility: hidden; opacity: 0;
+  transition: opacity var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short);
+}
+.slide.is-current { visibility: visible; opacity: 1; transition: opacity var(--dur-short) var(--ease-out); }
+
+/* Build steps */
+.step { opacity: 0; transform: translateY(14px); transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+.step.is-on { opacity: 1; transform: none; }
+
+/* Type */
+.kicker { font-size: 22px; font-weight: 600; color: var(--accent-text); line-height: 1.2; }
+.kicker.quiet { color: var(--muted); }
+h1, h2, .display {
+  font-family: var(--font-display); font-weight: 400; text-transform: uppercase;
+  color: var(--ink); letter-spacing: 0.004em; line-height: 0.95; text-wrap: balance;
+}
+h2 { font-size: 68px; margin-top: 10px; }
+h3 { font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1.15; }
+.label { font-size: 20px; font-weight: 600; color: var(--muted); }
+.lead { font-size: 30px; color: var(--ink-2); line-height: 1.35; max-width: 30em; }
+.small { font-size: 20px; color: var(--muted); line-height: 1.4; }
+strong { color: var(--ink); font-weight: 700; }
+.num { font-variant-numeric: tabular-nums; }
+.head { flex: none; margin-bottom: 40px; }
+.body { flex: 1; min-height: 0; }
+
+/* Footer */
+.foot {
+  position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: 32px;
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-top: 1px solid var(--rule); padding-top: 14px;
+  font-size: 17px; color: var(--muted);
+}
+.wordmark { font-family: var(--font-display); font-size: 18px; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
+.wordmark b { font-weight: 400; color: var(--accent); }
+.foot .page { font-variant-numeric: tabular-nums; }
+
+/* Panels: square, ruled, no shadow */
+.panel { background: var(--paper-2); padding: 32px 36px; }
+.ruled { border: 1px solid var(--rule); }
+figure { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+figcaption { font-size: 18px; color: var(--muted); line-height: 1.35; }
+.chart { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+
+/* ——— 01 Title ——— */
+.s-title { padding: 0; }
+.s-title .top {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 40px var(--pad-x) 22px; border-bottom: 4px solid var(--ink);
+  font-size: 20px; font-weight: 600;
+}
+.s-title .top .uni { color: var(--accent-text); }
+.s-title .top .course { color: var(--muted); }
+.s-title .main { padding: 92px var(--pad-x) 0; }
+.s-title h1 { font-size: 132px; max-width: 1180px; }
+.s-title .sub { font-size: 32px; color: var(--ink-2); margin-top: 28px; max-width: 32em; }
+.s-title .car { position: absolute; right: 56px; bottom: 104px; width: 760px; opacity: 0.9; }
+.s-title .bottom {
+  position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: 40px;
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-top: 1px solid var(--rule); padding-top: 18px;
+}
+.s-title .authors { font-size: 24px; font-weight: 600; color: var(--ink); }
+.s-title .scope { font-size: 20px; color: var(--muted); }
+
+/* ——— 02 Motivation ——— */
+.s-motivation .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; }
+.bottleneck { display: flex; flex-direction: column; gap: 22px; }
+.issues { list-style: none; display: grid; gap: 14px; font-size: 22px; line-height: 1.4; }
+.issues li { padding-left: 22px; position: relative; }
+.issues li::before { content: ""; position: absolute; left: 0; top: 0.58em; width: 8px; height: 8px; background: var(--ink); }
+.fia { border: 1px solid var(--rule); }
+.fia img { width: 100%; }
+.pipeline { display: flex; flex-direction: column; }
+.pipeline h3 { margin: 6px 0 28px; }
+.stages { list-style: none; display: grid; gap: 0; counter-reset: s; }
+.stages li {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 24px; align-items: start;
+  padding: 22px 0; border-top: 1px solid var(--rule);
+}
+.stages li:last-child { border-bottom: 1px solid var(--rule); }
+.stages .n { font-family: var(--font-display); font-size: 56px; line-height: 0.9; color: var(--ink); }
+.stages .t { font-size: 26px; font-weight: 700; color: var(--ink); }
+.stages .d { font-size: 21px; color: var(--muted); margin-top: 4px; }
+.output-tag {
+  margin-top: 28px; display: flex; align-items: center; gap: 16px;
+  font-size: 22px; font-weight: 600; color: var(--ink);
+}
+.output-tag .arrow { width: 56px; height: 2px; background: var(--ink); position: relative; }
+.output-tag .arrow::after { content: ""; position: absolute; right: -2px; top: -6px; border: 7px solid transparent; border-left: 10px solid var(--ink); border-right: 0; }
+
+/* ——— 03 Who asks ——— */
+.s-who { padding: 0; }
+.who-photo { position: absolute; overflow: hidden; background: var(--paper-2); }
+.who-photo img { width: 100%; height: 100%; object-fit: cover; }
+.who-photo .tag {
+  position: absolute; left: 0; top: 0; background: var(--accent); color: var(--accent-ink);
+  font-family: var(--font-display); font-size: 40px; line-height: 1; padding: 10px 14px 8px;
+}
+.who-photo .name {
+  position: absolute; left: 0; bottom: 0; background: var(--ink); color: var(--paper);
+  font-size: 17px; font-weight: 600; padding: 6px 12px;
+}
+.quote {
+  position: absolute; background: var(--paper-2); border: 1px solid var(--rule);
+  padding: 26px 34px; font-size: 38px; font-weight: 700; color: var(--ink); line-height: 1.2;
+}
+.quote::before {
+  content: ""; position: absolute; width: 22px; height: 22px; background: var(--paper-2);
+  border: 1px solid var(--rule); border-right: 0; border-bottom: 0;
+}
+.quote.tail-left::before { left: -12px; top: 34px; transform: rotate(-45deg); }
+.quote.tail-right::before { right: -12px; top: 34px; transform: rotate(135deg); }
+.quote.tail-left-low::before { left: -12px; bottom: 34px; transform: rotate(-45deg); }
+.who-photo.swap { transition-duration: 380ms; }
+
+/* ——— 04 Fans ——— */
+.s-fans .body {
+  display: grid; gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 0.9fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+}
+.s-fans .body > div { overflow: hidden; background: var(--paper-2); }
+.s-fans img { width: 100%; height: 100%; object-fit: cover; }
+.s-fans .f-a { grid-row: span 2; }
+.s-fans .f-d { grid-column: 4; grid-row: 1 / span 2; }
+.s-fans .f-e { grid-column: 2 / span 2; }
+
+/* ——— 05 Research questions ——— */
+.s-rq .lead { margin-bottom: 30px; }
+.rqs { list-style: none; border-top: 1px solid var(--rule); }
+.rqs li {
+  display: grid; grid-template-columns: 120px 260px minmax(0, 1fr); gap: 28px; align-items: baseline;
+  padding: 17px 0; border-bottom: 1px solid var(--rule);
+}
+.rqs .id { font-family: var(--font-display); font-size: 44px; color: var(--ink); line-height: 1; }
+.rqs .topic { font-size: 23px; font-weight: 700; color: var(--accent-text); }
+.rqs .q { font-size: 25px; color: var(--ink-2); }
+
+/* ——— 06 Models ——— */
+.s-models .body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.model { display: flex; flex-direction: column; min-height: 0; }
+.model .pic { position: relative; height: 290px; overflow: hidden; background: var(--paper-2); }
+.model .pic > img { width: 100%; height: 100%; object-fit: cover; }
+.model .logo { position: absolute; right: 0; bottom: 0; width: 84px; height: 84px; background: var(--ink); padding: 10px; }
+.model .logo img { width: 100%; height: 100%; object-fit: contain; }
+.model .where {
+  position: absolute; left: 0; top: 0; background: var(--ink); color: var(--paper);
+  font-size: 17px; font-weight: 600; padding: 6px 12px;
+}
+.model .where.remote { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); }
+.model h3 { margin-top: 20px; font-size: 32px; }
+.model .tagline { font-style: italic; font-size: 21px; color: var(--muted); margin-top: 6px; min-height: 3.6em; line-height: 1.35; }
+.specs { list-style: none; margin-top: 14px; border-top: 1px solid var(--rule); }
+.specs li { display: flex; justify-content: space-between; gap: 18px; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 19px; }
+.specs .k { color: var(--muted); }
+.specs .v { color: var(--ink); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ——— 07 Architecture ——— */
+.s-arch .body { display: flex; align-items: center; justify-content: center; }
+.s-arch img { max-height: 100%; width: auto; }
+
+/* ——— 08 Metrics ——— */
+.s-metrics .body { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; }
+.score-def { display: flex; flex-direction: column; gap: 22px; }
+.formula { font-size: 25px; color: var(--ink-2); line-height: 1.45; }
+.formula .eq { font-family: var(--font-display); font-size: 46px; color: var(--ink); text-transform: uppercase; line-height: 1; display: block; margin-bottom: 18px; }
+.bands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--rule); background: var(--paper); }
+.bands div { padding: 16px 18px; border-left: 1px solid var(--rule); }
+.bands div:first-child { border-left: 0; }
+.bands .b { font-size: 20px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 10px; }
+.bands .b i { width: 14px; height: 14px; display: inline-block; }
+.bands .r { font-size: 19px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.metric-list { list-style: none; border-top: 1px solid var(--rule); }
+.metric-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.metric-list .m { font-size: 26px; font-weight: 700; color: var(--ink); }
+.metric-list .dir { font-size: 18px; color: var(--muted); align-self: center; white-space: nowrap; }
+.metric-list .d { grid-column: 1 / -1; font-size: 20px; color: var(--muted); }
+
+/* ——— 09 Standard benchmark ——— */
+.s-standard .body { display: flex; flex-direction: column; gap: 22px; }
+.s-standard figure { flex: 1; }
+.zeros { width: 100%; border-collapse: collapse; font-size: 20px; font-variant-numeric: tabular-nums; }
+.zeros th, .zeros td { padding: 8px 14px; text-align: right; border-bottom: 1px solid var(--rule); }
+.zeros th:first-child, .zeros td:first-child { text-align: left; }
+.zeros thead th { font-weight: 600; color: var(--muted); font-size: 18px; }
+.zeros td { color: var(--ink); }
+.zeros td.best { font-weight: 700; color: var(--success); }
+.zeros caption { caption-side: top; text-align: left; font-size: 20px; font-weight: 700; color: var(--ink); padding-bottom: 6px; }
+
+/* ——— 10 Multi-metric ——— */
+.s-multi .body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: stretch; }
+.callouts { display: flex; flex-direction: column; justify-content: center; gap: 0; border-top: 1px solid var(--rule); }
+.callout { padding: 22px 0; border-bottom: 1px solid var(--rule); }
+.callout .v { font-family: var(--font-body); font-weight: 700; font-size: 64px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.callout .k { font-size: 19px; color: var(--muted); margin-top: 6px; }
+
+/* ——— 11 Analytical ——— */
+.s-analytic .head { margin-bottom: 24px; }
+.s-analytic .body { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 20px 36px; }
+.s-analytic .note { grid-column: 1 / -1; max-width: none; }
+.s-analytic .main-chart { grid-column: 1; grid-row: 2; }
+.s-analytic .minis { grid-column: 2; grid-row: 2; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; min-height: 0; }
+
+/* ——— 12 Synthesis ——— */
+.s-synth .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+.answers h3 { font-size: 22px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+.answers ul { list-style: none; border-top: 1px solid var(--rule); }
+.answers li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--rule); font-size: 22px; line-height: 1.38; }
+.answers .id { font-family: var(--font-display); font-size: 32px; color: var(--ink); line-height: 1; }
+.answers .t { font-weight: 700; color: var(--ink); }
+.impact { margin-top: 26px; background: var(--ink); color: var(--paper); padding: 24px 28px; font-size: 22px; line-height: 1.4; }
+.impact strong { color: var(--paper); }
+.thanks { position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: 78px; display: flex; justify-content: space-between; align-items: baseline; }
+.thanks .display { font-size: 44px; }
+.thanks a { font-size: 22px; color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+/* ——— Appendix divider ——— */
+.s-divider { justify-content: flex-end; padding-bottom: 150px; }
+.s-divider .display { font-size: 150px; }
+.s-divider .lead { margin-top: 24px; }
+
+/* ——— Appendix slides ——— */
+.s-orig .rqs li { grid-template-columns: 120px minmax(0, 1fr); padding: 14px 0; }
+.s-orig .rqs .q { font-size: 22.5px; line-height: 1.38; }
+
+.s-dash .body { display: grid; grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.shot { border: 1px solid var(--ink); background: var(--ink); }
+.shot img { width: 100%; }
+
+.s-dash2 .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+.feature-list { list-style: none; border-top: 1px solid var(--rule); margin-top: 14px; }
+.feature-list li { padding: 18px 0; border-bottom: 1px solid var(--rule); font-size: 22px; }
+.feature-list .t { display: block; font-size: 25px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+
+.s-ragas .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; }
+
+.s-suite .body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); gap: 26px 36px; }
+.suite-card { border-top: 4px solid var(--ink); padding-top: 18px; }
+.suite-card .label { color: var(--accent-text); }
+.suite-card h3 { margin: 4px 0 8px; font-size: 28px; }
+.suite-card p { font-size: 20px; color: var(--muted); }
+.example { background: var(--paper-2); padding: 22px 24px; font-size: 19px; line-height: 1.42; color: var(--ink-2); align-self: start; }
+.example .label { display: block; margin-bottom: 8px; font-size: 17px; }
+.example p + p { margin-top: 10px; }
+.example .verbatim { font-size: 15px; color: var(--muted); margin-top: 10px; }
+
+.s-limits .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; gap: 56px 56px; }
+.limit { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 28px; align-items: start; border-top: 4px solid var(--ink); padding-top: 32px; }
+.limit .ico { width: 96px; height: 96px; background: var(--paper-2); display: grid; place-items: center; }
+.limit .ico svg { width: 44px; height: 44px; stroke: var(--ink); fill: none; stroke-width: 1.8; stroke-linecap: square; }
+.limit h3 { font-size: 34px; }
+.limit p { font-size: 25px; color: var(--muted); margin-top: 10px; }
+
+/* HUD: progress and controls, outside the slide */
+.hud {
+  position: fixed; left: 0; right: 0; bottom: 0; height: 3px; background: transparent; z-index: 5;
+}
+.hud .bar { height: 100%; background: var(--ink); width: 100%; transform: scaleX(0); transform-origin: left; transition: transform var(--dur-short) var(--ease-out); }
+.nav {
+  position: fixed; right: 16px; bottom: 14px; z-index: 6; display: flex; gap: 6px;
+  opacity: 0; transition: opacity var(--dur-short) var(--ease-out);
+}
+body.show-nav .nav, .nav:focus-within { opacity: 1; }
+.nav button {
+  width: 40px; height: 40px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
+  font: 600 18px/1 var(--font-body); cursor: pointer; transition: background-color var(--dur-micro), border-color var(--dur-micro);
+}
+.nav button:hover { background: var(--paper-2); border-color: var(--ink); }
+.nav button:active { background: var(--paper-3); }
+.nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nav button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide, .step, .hud .bar, .nav { transition: none !important; }
+  .step { transform: none; }
+}
+
+/* Print: one slide per page, every step shown */
+@page { size: 1600px 900px; margin: 0; }
+@media print {
+  body { overflow: visible; background: var(--paper); }
+  .stage { position: static; display: block; }
+  .deck { position: static; transform: none !important; width: auto; height: auto; }
+  .slide { position: relative; width: var(--w); height: var(--h); visibility: visible; opacity: 1; break-after: page; page-break-after: always; transition: none; }
+  .step { opacity: 1; transform: none; transition: none; }
+  .who-photo.swap-out { opacity: 0; }
+  .hud, .nav { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="stage">
+<main class="deck" id="deck" aria-live="polite">
+
+<!-- 01 Title -->
+<section class="slide s-title" data-label="Title" aria-label="Title">
+  <div class="top"><span class="uni">Politecnico di Milano 1863</span><span class="course">Data agents and empirical evaluation</span></div>
+  <div class="main">
+    <h1>Decoding the F1 development race</h1>
+    <p class="sub">Design and empirical evaluation of a tool-augmented data agent</p>
+  </div>
+  <img class="car" src="assets/img/car-lineart.png" alt="Line drawing of a Formula 1 car in profile">
+  <div class="bottom">
+    <span class="authors">Mattia Marra and Alessandro Giuseppe Gioia</span>
+    <span class="scope">FIA seasons 2024–2026 + OpenF1</span>
+  </div>
+</section>
+
+<!-- 02 Motivation -->
+<section class="slide s-motivation" data-label="Motivation">
+  <header class="head">
+    <p class="kicker">Motivation and data pipeline</p>
+    <h2>Why an F1 upgrade data agent?</h2>
+  </header>
+  <div class="body">
+    <div class="bottleneck">
+      <div>
+        <p class="label">The bottleneck</p>
+        <h3>Unstructured sources</h3>
+      </div>
+      <ul class="issues">
+        <li><strong>Multi-column FIA PDFs.</strong> At every Grand Prix each team files a Car Presentation Submission with the FIA: which components changed and why (performance, circuit specific, reliability).</li>
+        <li><strong>Siloed dashboards</strong> lack telemetry integration and programmatic queries.</li>
+        <li><strong>Missing APIs.</strong> Fastlytics and OpenF1 omit car upgrade tables.</li>
+      </ul>
+      <figure class="fia">
+        <img src="assets/img/fia-submission.jpg" alt="Excerpt of an FIA Car Presentation Submission: a table of updated components, primary reason, geometric differences and a description of how each update works">
+      </figure>
+    </div>
+    <div class="pipeline">
+      <p class="label">Our automated ETL pipeline</p>
+      <h3>Structured JSON + OpenF1</h3>
+      <ol class="stages">
+        <li><span class="n">1</span><div><div class="t">Auto downloader</div><div class="d">A Playwright scraper collects the 2024–2026 FIA PDFs.</div></div></li>
+        <li><span class="n">2</span><div><div class="t">Layout-aware parser</div><div class="d">pdfplumber extracts team, component, reason and geometry.</div></div></li>
+        <li><span class="n">3</span><div><div class="t">Telemetry fusion</div><div class="d">Joins upgrade records with 13 OpenF1 endpoints.</div></div></li>
+      </ol>
+      <p class="output-tag"><span class="arrow" aria-hidden="true"></span>One queryable dataset for the agent</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 Who asks (slides 3–9 of the original, as build steps) -->
+<section class="slide s-who" data-label="Who asks">
+  <div class="who-photo" style="left:152px; top:56px; width:300px; height:300px;">
+    <img src="assets/img/vasseur.jpg" alt="Ferrari team principal smiling in the paddock">
+  </div>
+  <div class="who-photo step swap" style="left:152px; top:56px; width:300px; height:300px;">
+    <img src="assets/img/horner.jpg" alt="Magazine cover: “Would I consider Ferrari? It’s the dream.”">
+    <span class="tag">??</span>
+  </div>
+  <p class="quote tail-left step" style="left:500px; top:96px; width:820px;">What should we change on our cars to actually win?</p>
+  <div class="who-photo step" style="left:1200px; top:300px; width:300px; height:300px;">
+    <img src="assets/img/engineer.jpg" alt="Race engineer with headset on the pit wall">
+  </div>
+  <p class="quote tail-right step" style="left:380px; top:380px; width:770px;">Did Ferrari gain performance with the new upgrades?</p>
+  <div class="who-photo step" style="left:88px; top:520px; width:470px; height:320px;">
+    <img src="assets/img/drivers.jpg" alt="Two Ferrari drivers sitting dejected on chairs">
+  </div>
+  <p class="quote tail-left-low step" style="left:606px; top:660px; width:770px;">What team should I drive for next year to win?</p>
+</section>
+
+<!-- 04 Fans -->
+<section class="slide s-fans" data-label="Fans">
+  <header class="head">
+    <p class="kicker">Who it is for</p>
+    <h2>But mainly, of course, F1 fans</h2>
+  </header>
+  <div class="body">
+    <div class="f-a"><img src="assets/img/fans-2.jpg" alt="Packed grandstand at Monza"></div>
+    <div><img src="assets/img/fans-3.jpg" alt="Fans waving flags in the grandstand"></div>
+    <div><img src="assets/img/fans-1.jpg" alt="Cheering crowd behind a barrier"></div>
+    <div class="f-d"><img src="assets/img/fans-4.jpg" alt="Fans holding cut-out driver faces"></div>
+    <div class="f-e"><img src="assets/img/fans-5.jpg" alt="Crowd with giant cut-outs of a driver’s face"></div>
+  </div>
+</section>
+
+<!-- 05 Problem formulation -->
+<section class="slide s-rq" data-label="Research questions">
+  <header class="head">
+    <p class="kicker">Problem formulation</p>
+    <h2>From one to five core research questions</h2>
+  </header>
+  <div class="body">
+    <p class="lead">How do we build and evaluate a data agent specialized on F1 team upgrades?</p>
+    <ol class="rqs">
+      <li><span class="id">RQ1</span><span class="topic">Data format</span><span class="q">Does structured JSON outperform raw FIA PDFs?</span></li>
+      <li><span class="id">RQ2</span><span class="topic">Evaluation</span><span class="q">Can automatic metrics reliably score open analytical queries?</span></li>
+      <li><span class="id">RQ3</span><span class="topic">Tool impact</span><span class="q">How much do iterative tool refinements (Imp 1 to Imp 4) boost accuracy?</span></li>
+      <li><span class="id">RQ4</span><span class="topic">Data vs. web</span><span class="q">Does local data access beat live web search?</span></li>
+      <li><span class="id">RQ5</span><span class="topic">Local privacy</span><span class="q">Can a 4B local model match a remote LLM?</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 06 Models (slides 12–14 of the original, as build steps) -->
+<section class="slide s-models" data-label="Models">
+  <header class="head">
+    <p class="kicker">Models under test</p>
+    <h2>Three models, one agent</h2>
+  </header>
+  <div class="body">
+    <article class="model">
+      <div class="pic">
+        <img src="assets/img/llama.jpg" alt="A llama grinning at the camera">
+        <span class="where">Local</span>
+      </div>
+      <h3>Llama 3.2 3B</h3>
+      <p class="tagline">Spits tokens as fast as a llama, but is also as smart as a llama.</p>
+      <ul class="specs">
+        <li><span class="k">Parameters</span><span class="v">~3.21 billion</span></li>
+        <li><span class="k">Input</span><span class="v">Text only</span></li>
+        <li><span class="k">Context</span><span class="v">128,000 tokens</span></li>
+        <li><span class="k">Reasoning</span><span class="v">No (and it shows)</span></li>
+      </ul>
+    </article>
+    <article class="model step">
+      <div class="pic">
+        <img src="assets/img/meme-overthinking.jpg" alt="Cartoon of a man clutching his head while overthinking" style="object-position: 50% 60%;">
+        <span class="where">Local</span>
+        <span class="logo"><img src="assets/img/qwen-logo.png" alt="Qwen logo"></span>
+      </div>
+      <h3>Qwen 3.5 4B</h3>
+      <p class="tagline">The overthinking king, thanks to its reasoning ability.</p>
+      <ul class="specs">
+        <li><span class="k">Parameters</span><span class="v">~4.7 billion</span></li>
+        <li><span class="k">Input</span><span class="v">Text and images</span></li>
+        <li><span class="k">Context</span><span class="v">262,000 tokens</span></li>
+        <li><span class="k">Reasoning</span><span class="v">Yes</span></li>
+      </ul>
+    </article>
+    <article class="model step">
+      <div class="pic">
+        <img src="assets/img/meme-money.jpg" alt="Painting meme: “When you see somebody who owes you money”" style="object-position: 50% 70%;">
+        <span class="where remote">Remote</span>
+        <span class="logo"><img src="assets/img/gemini-logo.png" alt="Gemini logo"></span>
+      </div>
+      <h3>Gemini 3.5 Flash-Lite</h3>
+      <p class="tagline">May steal your data and also your money, but will work well.</p>
+      <ul class="specs">
+        <li><span class="k">Parameters</span><span class="v">Way more than 5B (it’s secret)</span></li>
+        <li><span class="k">Input</span><span class="v">Text, images, audio, video</span></li>
+        <li><span class="k">Context</span><span class="v">1,000,000 tokens</span></li>
+        <li><span class="k">Reasoning</span><span class="v">Yes</span></li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<!-- 07 Architecture -->
+<section class="slide s-arch" data-label="Architecture">
+  <header class="head">
+    <p class="kicker">System design</p>
+    <h2>F1 ReAct agent architecture</h2>
+  </header>
+  <div class="body">
+    <img src="assets/img/architecture.png" alt="Architecture: the user asks a question, the ReAct agent loops between Reason and Act until it writes an answer with sources. The system prompt holds rules for PDF, JSON, web search, math and race data; tools reach the data sources PDF, JSON, Web and OpenF1. Tool improvement stages V1 to V4.">
+  </div>
+</section>
+
+<!-- 08 Evaluation metrics -->
+<section class="slide s-metrics" data-label="Metrics">
+  <header class="head">
+    <p class="kicker">Evaluation framework</p>
+    <h2>Evaluation metrics and overall score</h2>
+  </header>
+  <div class="body">
+    <div class="score-def panel">
+      <p class="label">How we score an answer</p>
+      <p class="formula">
+        <span class="eq">Overall score</span>
+        The <strong>supervised score</strong> (0–10, rescaled to 0–1) when a person graded the answer; otherwise the <strong>LLM judge score</strong>: the mean of six rubric criteria (groundedness, completeness, scope, interpretation, citation, correctness) rescaled to 0–1.
+      </p>
+      <div class="bands" role="list">
+        <div role="listitem"><span class="b"><i style="background: var(--success)"></i>Passed</span><span class="r">≥ 0.70</span></div>
+        <div role="listitem"><span class="b"><i style="background: var(--partial)"></i>Partial</span><span class="r">0.40–0.69</span></div>
+        <div role="listitem"><span class="b"><i style="background: var(--accent)"></i>Failed</span><span class="r">&lt; 0.40</span></div>
+      </div>
+      <p class="small">Some charts show the same score on a 1–10 scale.</p>
+    </div>
+    <div>
+      <p class="label">What it costs to get there</p>
+      <ul class="metric-list" style="margin-top: 14px;">
+        <li><span class="m">E2E latency</span><span class="dir">lower is better</span><span class="d">From sending the query to the complete answer, measured by the dashboard.</span></li>
+        <li><span class="m">Input tokens</span><span class="dir">lower is better</span><span class="d">The prompt over every model call: instructions, question, tool results.</span></li>
+        <li><span class="m">Output tokens</span><span class="dir">lower is better</span><span class="d">Generated tokens, reasoning included, as the provider reports them.</span></li>
+        <li><span class="m">Loop count</span><span class="dir">lower is better</span><span class="d">Iterations of the ReAct loop, one model call each.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 09 Standard benchmark -->
+<section class="slide s-standard" data-label="Standard benchmark">
+  <header class="head">
+    <p class="kicker">Standard benchmark (10 queries)</p>
+    <h2>Structured JSON drives quality</h2>
+  </header>
+  <div class="body">
+    <figure>
+      <img class="chart" src="assets/charts/score-distribution.svg" alt="Raincloud plots of the overall score per model across PDF, web and JSON data sources at improvements 1 and 4.">
+    </figure>
+    <table class="zeros">
+      <caption>Answers scored zero, out of 10</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">PDF (Imp 4)</th><th scope="col">Web (Imp 4)</th><th scope="col">JSON (Imp 1)</th><th scope="col">JSON (Imp 4)</th></tr></thead>
+      <tbody>
+        <tr><td>Llama 3.2 (3B)</td><td>6</td><td>5</td><td>3</td><td class="best">0</td></tr>
+        <tr><td>Qwen 3.5 (4B)</td><td>8</td><td>1</td><td>3</td><td class="best">0</td></tr>
+        <tr><td>Gemini 3.5 Flash-Lite</td><td>2</td><td>4</td><td>1</td><td class="best">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 10 Multi-metric -->
+<section class="slide s-multi" data-label="Cost and accuracy">
+  <header class="head">
+    <p class="kicker">Multi-metric benchmark</p>
+    <h2>Cost and latency vs. accuracy</h2>
+  </header>
+  <div class="body">
+    <figure>
+      <img class="chart" src="assets/charts/multi-metric-butterfly.svg" alt="Butterfly chart per model and configuration: input tokens, output tokens, latency and loop count on log scales, next to the mean overall score.">
+    </figure>
+    <div class="callouts">
+      <p class="label" style="padding-bottom: 10px;">Mean overall score<br>JSON (Imp 4)</p>
+      <div class="callout"><div class="v">0.97</div><div class="k">Qwen 3.5 (4B)</div></div>
+      <div class="callout"><div class="v">0.92</div><div class="k">Gemini 3.5 Flash-Lite</div></div>
+      <div class="callout"><div class="v">0.51</div><div class="k">Llama 3.2 (3B)</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Analytical set -->
+<section class="slide s-analytic" data-label="Analytical set">
+  <header class="head">
+    <p class="kicker">Trade-offs or not?</p>
+    <h2>Analytical set: score and cost</h2>
+  </header>
+  <div class="body">
+    <p class="note lead" style="font-size: 27px;">Here the trend is reversed: <strong>higher scores come with more loops and more tokens</strong>. The improvement steps let the agent keep its context and carry out a deeper analysis.</p>
+    <figure class="main-chart">
+      <img class="chart" src="assets/charts/analytical-overallScore.svg" alt="Bar chart: average overall score on the analytical set by model and improvement. Qwen rises from 5.17 to 8.75, Gemini from 6.50 to 8.42, Llama stays below 2.1.">
+    </figure>
+    <div class="minis">
+      <figure><img class="chart" src="assets/charts/analytical-inputTokens.svg" alt="Bar chart: mean input tokens by model and improvement on the analytical set. Qwen reaches 424,296 at improvement 4."></figure>
+      <figure><img class="chart" src="assets/charts/analytical-loops.svg" alt="Bar chart: mean loops by model and improvement on the analytical set. Qwen reaches 27.3 at improvement 4."></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Synthesis -->
+<section class="slide s-synth" data-label="Synthesis">
+  <header class="head">
+    <p class="kicker">Synthesis</p>
+    <h2>Answers to the research questions</h2>
+  </header>
+  <div class="body">
+    <div class="answers">
+      <h3>Data and tooling</h3>
+      <ul>
+        <li><span class="id">RQ1</span><span><span class="t">Format.</span> Pre-extracted JSON removes the PDF parsing failure modes.</span></li>
+        <li><span class="id">RQ2</span><span><span class="t">Evaluation.</span> Combine automated judges with human review on open queries.</span></li>
+        <li><span class="id">RQ3</span><span><span class="t">Tooling.</span> Human-shaped tools lift scores and improve metrics across the board.</span></li>
+      </ul>
+    </div>
+    <div class="answers">
+      <h3>Deployment and baselines</h3>
+      <ul>
+        <li><span class="id">RQ4</span><span><span class="t">Web search.</span> Generic web search trails structured JSON in precision on this dataset, even though it is publicly available.</span></li>
+        <li><span class="id">RQ5</span><span><span class="t">Local viability.</span> Local Qwen 4B (<span class="num">0.97</span>) matches Gemini Flash-Lite (<span class="num">0.92</span>).</span></li>
+      </ul>
+      <p class="impact"><strong>Enterprise impact:</strong> confidential, on-premise data agents with no data leaving for the cloud.</p>
+    </div>
+  </div>
+  <div class="thanks">
+    <span class="display">Thank you for your attention</span>
+    <a href="https://github.com/Diubii/f1-data-agent">github.com/Diubii/f1-data-agent</a>
+  </div>
+</section>
+
+<!-- Appendix -->
+<section class="slide s-divider" data-label="Appendix">
+  <p class="kicker quiet">Extra</p>
+  <p class="display">Q&amp;A appendix</p>
+  <p class="lead">Original research questions, the testing dashboard, RAGAS faithfulness, the benchmark suite, limitations.</p>
+</section>
+
+<section class="slide s-orig s-rq" data-label="Original questions">
+  <header class="head">
+    <p class="kicker">Extra: Q&amp;A appendix</p>
+    <h2>The original questions</h2>
+  </header>
+  <div class="body">
+    <ol class="rqs">
+      <li><span class="id">RQ1</span><span class="q">How should the data be formatted? The original sources are PDFs: how should we feed them to the agent?</span></li>
+      <li><span class="id">RQ2</span><span class="q">How should we evaluate the agent, possibly automatically?</span></li>
+      <li><span class="id">RQ3</span><span class="q">What kind of tools should we implement to navigate the chosen data format, and what is their impact?</span></li>
+      <li><span class="id">RQ4</span><span class="q">Does feeding the data directly, as in a data agent paradigm, give a visible advantage over just giving the agent web search tools, since the FIA documents are publicly available?</span></li>
+      <li><span class="id">RQ5</span><span class="q">Can an agent with more tools built on a local or smaller LLM compete with a simpler one built on a better LLM? Data agents are mostly deployed for internal use, so for data security reasons a remotely deployed LLM may not be a viable option.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide s-dash" data-label="Testing dashboard">
+  <header class="head">
+    <p class="kicker">Extra: Q&amp;A appendix</p>
+    <h2>Testing dashboard</h2>
+  </header>
+  <div class="body">
+    <figure>
+      <div class="shot"><img src="assets/img/dashboard.png" alt="The evaluation dashboard: model settings on the left, metrics tabs and an analytical answer with its reasoning on the right."></div>
+      <figcaption>Run record: question, collapsed reasoning, answer with sources and per-run metrics.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><img src="assets/img/dashboard-evaluation.png" alt="Dashboard evaluation settings: evaluate answers toggle, LLM judge or RAGAS plus judge, judge model picker and preset queries."></div>
+      <figcaption>Evaluation settings: judge model, RAGAS + LLM judge, preset query sets.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide s-dash2" data-label="Dashboard features">
+  <header class="head">
+    <p class="kicker">Extra: Q&amp;A appendix</p>
+    <h2>One tool to run and score every experiment</h2>
+  </header>
+  <div class="body">
+    <div>
+      <p class="label">SolidJS evaluation dashboard</p>
+      <h3>Interactive experiment control</h3>
+      <ul class="feature-list">
+        <li><span class="t">Live toggles</span>Switch models, PDF or JSON sources, and the active tools.</li>
+        <li><span class="t">Trace inspector</span>Step-by-step ReAct reasoning, tool calls and citations.</li>
+        <li><span class="t">Human scoring</span>Supervised 0–10 scores alongside the LLM judge.</li>
+      </ul>
+    </div>
+    <div>
+      <p class="label">Reproducible campaign runner</p>
+      <h3>Version-controlled benchmarks</h3>
+      <ul class="feature-list">
+        <li><span class="t">Git tag checkout</span>Benchmarks the Imp 1 to Imp 4 commits automatically.</li>
+        <li><span class="t">Batch execution</span>Runs all 10 standard and 6 analytical queries.</li>
+        <li><span class="t">JSON artifacts</span>Exports full run logs, latency and token metrics.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide s-ragas" data-label="RAGAS faithfulness">
+  <header class="head">
+    <p class="kicker">Extra: Q&amp;A appendix</p>
+    <h2>RAGAS faithfulness, analytical set</h2>
+  </header>
+  <p class="lead" style="margin: -16px 0 24px; font-size: 26px;"><strong>Faithfulness:</strong> the share of the answer’s claims supported by the tool observations.</p>
+  <div class="body">
+    <figure><img class="chart" src="assets/charts/faithfulness-gemini.svg" alt="Gemini 3.5 Flash-Lite faithfulness per analytical prompt at improvement 4: 0.55, 0.41, 0.56, 0.31, 0.86, 0.83; mean 0.58."></figure>
+    <figure><img class="chart" src="assets/charts/faithfulness-qwen.svg" alt="Qwen 3.5 4B faithfulness per analytical prompt at improvement 4: 0.84, 0.65, not available, 0.90, 0.88, 0.70; mean 0.79."></figure>
+  </div>
+</section>
+
+<section class="slide s-suite" data-label="Benchmark suite">
+  <header class="head">
+    <p class="kicker">Extra: Q&amp;A appendix</p>
+    <h2>16-query benchmark suite</h2>
+  </header>
+  <div class="body">
+    <div class="suite-card">
+      <p class="label">Queries 01–10</p>
+      <h3>Standard upgrade set</h3>
+      <p>Count, ranking, comparison, trend and ambiguous upgrade prompts.</p>
+    </div>
+    <div class="suite-card">
+      <p class="label">Queries 11–16</p>
+      <h3>Analytical fusion set</h3>
+      <p>Multi-hop correlation between upgrades and OpenF1 lap pace.</p>
+    </div>
+    <div class="suite-card">
+      <p class="label">Unit validation</p>
+      <h3>24 tool sanity tests</h3>
+      <p>Gemini 24/24, Qwen 23/24, Llama 17/24 passed.</p>
+    </div>
+    <div class="example">
+      <span class="label">Examples</span>
+      <p>What is each team’s average number of upgrades per Grand Prix in 2024?</p>
+      <p>Which car components were updated most often in 2025?</p>
+    </div>
+    <div class="example">
+      <span class="label">Example</span>
+      <p>“Carry out an in depth analysis trying to estimate which team is more efficient with it's upgrades estimating time gained for each update consulting Race data and qualyfing data and using averages and filters to take into count metheorogical conditions and driver errors.”</p>
+      <p class="verbatim">Quoted as sent to the agent.</p>
+    </div>
+    <figure style="min-height: 0;">
+      <img class="chart" src="assets/charts/passed-queries.svg" alt="Bar chart: tool tests passed out of 24. Llama 17, Qwen 23, Gemini 24.">
+    </figure>
+  </div>
+</section>
+
+<section class="slide s-limits" data-label="Limitations">
+  <header class="head">
+    <p class="kicker">Extra: Q&amp;A appendix</p>
+    <h2>Limitations and future work</h2>
+  </header>
+  <div class="body">
+    <div class="limit">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M4 7h16M7 7l-3 7h6zM17 7l-3 7h6z"/></svg></span>
+      <div><h3>Judge leniency and bias</h3><p>LLM judges reward groundedness over completeness; risk of Qwen self-bias.</p></div>
+    </div>
+    <div class="limit">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>
+      <div><h3>Compute and step caps</h3><p>A 65k context limit and a 200-step ceiling constrain complex analytical runs.</p></div>
+    </div>
+    <div class="limit">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg></span>
+      <div><h3>Local energy footprint</h3><p>The 8-hour local Qwen benchmark used 3.2 kWh (about €1 of electricity).</p></div>
+    </div>
+    <div class="limit">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></svg></span>
+      <div><h3>Next experimental steps</h3><p>Independent judges, persona-bias stress tests and larger RAGAS runs.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="hud" aria-hidden="true"><div class="bar" id="bar"></div></div>
+<nav class="nav" aria-label="Slide navigation">
+  <button type="button" id="prev" aria-label="Previous">←</button>
+  <button type="button" id="next" aria-label="Next">→</button>
+  <button type="button" id="full" aria-label="Full screen">⛶</button>
+</nav>
+
+<script>
+(() => {
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const total = slides.length;
+  const pad = n => String(n).padStart(2, '0');
+
+  // Footer on every slide but the title and the divider
+  slides.forEach((s, i) => {
+    if (s.classList.contains('s-title') || s.classList.contains('s-divider')) return;
+    const f = document.createElement('footer');
+    f.className = 'foot';
+    f.innerHTML = '<span class="wordmark"><b>F1</b> Upgrade Agent</span><span class="page">' + pad(i + 1) + ' / ' + pad(total) + '</span>';
+    s.appendChild(f);
+  });
+
+  const steps = slides.map(s => [...s.querySelectorAll('.step')]);
+  let cur = 0, step = 0;
+
+  function fit() {
+    const k = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    deck.style.transform = 'translate(-50%, -50%) scale(' + k + ')';
+  }
+
+  function render() {
+    slides.forEach((s, i) => {
+      const on = i === cur;
+      s.classList.toggle('is-current', on);
+      s.setAttribute('aria-hidden', on ? 'false' : 'true');
+      steps[i].forEach((el, j) => el.classList.toggle('is-on', i < cur || (on && j < step)));
+    });
+    document.getElementById('bar').style.transform = 'scaleX(' + ((cur + 1) / total) + ')';
+    document.getElementById('prev').disabled = cur === 0 && step === 0;
+    document.getElementById('next').disabled = cur === total - 1 && step === steps[cur].length;
+    const h = '#' + (cur + 1);
+    if (location.hash !== h) history.replaceState(null, '', h);
+  }
+
+  function next() {
+    if (step < steps[cur].length) step++;
+    else if (cur < total - 1) { cur++; step = 0; }
+    render();
+  }
+  function prev() {
+    if (step > 0) step--;
+    else if (cur > 0) { cur--; step = steps[cur].length; }
+    render();
+  }
+  function go(i, all) { cur = Math.max(0, Math.min(total - 1, i)); step = all ? steps[cur].length : 0; render(); }
+
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(total - 1, true); }
+    else if (k === 'f' || k === 'F') toggleFull();
+  });
+
+  deck.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    const r = deck.getBoundingClientRect();
+    (e.clientX - r.left < r.width / 3) ? prev() : next();
+  });
+
+  let tx = null;
+  window.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  window.addEventListener('touchend', e => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 40) (dx < 0 ? next : prev)();
+  });
+
+  function toggleFull() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+  document.getElementById('prev').addEventListener('click', prev);
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('full').addEventListener('click', toggleFull);
+
+  let idle;
+  window.addEventListener('mousemove', () => {
+    document.body.classList.add('show-nav');
+    clearTimeout(idle);
+    idle = setTimeout(() => document.body.classList.remove('show-nav'), 1800);
+  });
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => {
+    const n = parseInt(location.hash.slice(1), 10);
+    if (n && n - 1 !== cur) go(n - 1);
+  });
+
+  const start = parseInt(location.hash.slice(1), 10);
+  cur = start >= 1 && start <= total ? start - 1 : 0;
+  fit();
+  render();
+})();
+</script>
+</body>
+</html>
