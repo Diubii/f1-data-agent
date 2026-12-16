@@ -135,3 +135,5 @@ Before committing AI-assisted code or text to the repository, we applied the fol
 #### Updating the project README
 
 Codex replaces the course template with setup, data and evaluation guidance for issue #47. It checks the Ferrari example against both the extracted declarations and the JSON tool, and previews a two-question campaign without calling a model.
+
+Claude Code (Claude Opus 5.5) then reviews the draft and restructures it into an academic README: authors and supervisors, a project summary (research question, dataset, agent, evaluation, experiments), setup instructions and troubleshooting. It checks the dataset counts, the run plan and every local link against the repository.
